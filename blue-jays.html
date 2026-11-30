@@ -190,6 +190,50 @@
       }
     }
 
+    /* phones: fit the schedule table to the screen so it never scrolls sideways */
+    @media (max-width: 600px) {
+      .col-schedule table {
+        min-width: 0;
+        font-size: 0.82rem;
+      }
+
+      .col-schedule th,
+      .col-schedule td {
+        padding: 10px 5px;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      .col-schedule th { font-size: 0.64rem; letter-spacing: 0.3px; }
+
+      .col-schedule th:nth-child(1) { width: 27%; }
+      .col-schedule th:nth-child(2) { width: 40%; }
+      .col-schedule th:nth-child(3) { width: 18%; }
+      .col-schedule th:nth-child(4) { width: 15%; }
+
+      .col-schedule td:nth-child(4),
+      .col-schedule th:nth-child(4) { text-align: center; }
+
+      .col-schedule .team-logo { width: 20px; height: 20px; margin-right: 5px; }
+
+      .col-schedule .tag { padding: 2px 5px; font-size: 0.66rem; letter-spacing: 0; white-space: nowrap; }
+    }
+
+    /* very narrow phones: drop the small logos so long team names still fit */
+    @media (max-width: 370px) {
+      .col-schedule th,
+      .col-schedule td { padding: 9px 4px; }
+
+      .col-schedule th { font-size: 0.6rem; letter-spacing: 0; }
+
+      .col-schedule th:nth-child(1) { width: 25%; }
+      .col-schedule th:nth-child(2) { width: 39%; }
+      .col-schedule th:nth-child(3) { width: 19%; }
+      .col-schedule th:nth-child(4) { width: 17%; }
+
+      .col-schedule .team-logo { display: none; }
+    }
+
     /* ===== MLB standings ===== */
     .standings .div-block { margin-bottom: 20px; }
 

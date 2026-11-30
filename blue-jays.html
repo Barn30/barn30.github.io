@@ -149,6 +149,91 @@
       color: var(--muted);
     }
 
+    /* "Show the rest of the season" dropdown under the current month */
+    .more-games > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      margin-bottom: 0;
+      border: 2px solid var(--blue);
+      border-radius: var(--radius);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+      user-select: none;
+    }
+    .more-games > summary::-webkit-details-marker { display: none; }
+    .more-games > summary:hover { background: var(--blue-light); }
+    .more-games > summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    .more-games[open] > summary { background: var(--blue); color: var(--white); margin-bottom: 28px; }
+
+    .more-games .chev { width: 18px; height: 18px; flex-shrink: 0; }
+    .more-games[open] .chev { transform: rotate(180deg); }
+
+    .more-games[open] .when-closed,
+    .more-games:not([open]) .when-open { display: none; }
+    /* ===== "Jump to" bar (only when the columns are stacked) ===== */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* land section headings just below the sticky nav + jump bar */
+    .col-schedule, .col-news, .standings {
+      scroll-margin-top: calc(var(--nav-h, 56px) + var(--toc-h, 60px) + 12px);
+    }
+
+    .toc { display: none; }
+
+    @media (max-width: 1280px) {
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        position: sticky;
+        top: var(--nav-h, 56px);
+        z-index: 5;
+        margin: -12px 0 24px;
+        padding: 10px 0;
+        background: var(--page-bg);
+        border-bottom: 1px solid #dfe5f0;
+      }
+
+      .toc .toc-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+        margin-right: 2px;
+      }
+
+      .toc a {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--blue);
+        background: var(--white);
+        color: var(--blue);
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-decoration: none;
+      }
+      .toc a:hover { background: var(--blue); color: var(--white); }
+      .toc a:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    }
+
+    /* phones: compact jump bar that fits on one row */
+    @media (max-width: 600px) {
+      .toc { gap: 6px; padding: 8px 0; flex-wrap: nowrap; }
+      .toc .toc-label { display: none; }
+      .toc a { flex: 1 1 0; text-align: center; padding: 6px 4px; font-size: 0.85rem; white-space: nowrap; }
+    }
     /* ===== Three-column layout: schedule left, news middle, standings right ===== */
     main.with-sidebar,
     body.theme-jays .banner-inner { max-width: 1480px; }
@@ -179,14 +264,14 @@
       }
     }
 
-    /* phones: one column (schedule, news, standings) */
+    /* phones: one column (schedule, standings, news) */
     @media (max-width: 1000px) {
       .page-layout {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
           "schedule"
-          "news"
-          "standings";
+          "standings"
+          "news";
       }
     }
 
@@ -322,9 +407,16 @@
       </div>
     </div>
 
+    <nav class="toc" aria-label="Jump to section">
+      <span class="toc-label">Jump to</span>
+      <a href="#sec-schedule">Schedule</a>
+      <a href="#standings">Standings</a>
+      <a href="#sec-news">News</a>
+    </nav>
+
     <div class="page-layout">
 
-    <section class="col-news" aria-labelledby="news-title">
+    <section class="col-news" id="sec-news" aria-labelledby="news-title">
     <h2 class="section-title" id="news-title">Latest News</h2>
     <p class="section-sub">A busy offseason in Toronto.</p>
     <p class="updated">Updated Nov 30, 2026</p>
@@ -381,7 +473,7 @@
     </div>
     </section><!-- /.col-news -->
 
-    <section class="col-schedule" aria-labelledby="schedule-title">
+    <section class="col-schedule" id="sec-schedule" aria-labelledby="schedule-title">
     <h2 class="section-title" id="schedule-title">2027 Schedule</h2>
     <p class="section-sub">Listed by series. Game times are still to be announced for most games.</p>
 
@@ -527,18 +619,31 @@
         return;
       }
 
-      const byMonth = new Map();
+      const box = document.getElementById("schedule");
+
+      // Group series by the month they start in (the list is already in date order)
+      const groups = [];
       for (const s of list) {
-        const key = fmtMonth(s.start);
-        if (!byMonth.has(key)) byMonth.set(key, []);
-        byMonth.get(key).push(s);
+        const key = s.start.getFullYear() * 12 + s.start.getMonth();
+        let grp = groups[groups.length - 1];
+        if (!grp || grp.key !== key) {
+          grp = { key, label: fmtMonth(s.start), rows: [] };
+          groups.push(grp);
+        }
+        grp.rows.push(s);
       }
 
-      const out = [];
-      for (const [month, rows] of byMonth) {
-        out.push(`<section class="month"><h3>${month}</h3><div class="table-wrap"><table>
-          <thead><tr><th>Dates</th><th>Opponent</th><th>Where</th><th>Games</th></tr></thead><tbody>`);
-        for (const s of rows) {
+      // Show this month's series; if this month has none (e.g. the offseason),
+      // the next month that does; if the season is over, the last month.
+      const nowKey = today.getFullYear() * 12 + today.getMonth();
+      let fi = groups.findIndex(grp => grp.key === nowKey);
+      if (fi === -1) fi = groups.findIndex(grp => grp.key > nowKey);
+      if (fi === -1) fi = groups.length - 1;
+
+      const monthHtml = grp => {
+        const out = [`<section class="month"><h3>${grp.label}</h3><div class="table-wrap"><table>
+          <thead><tr><th>Dates</th><th>Opponent</th><th>Where</th><th>Games</th></tr></thead><tbody>`];
+        for (const s of grp.rows) {
           out.push(`<tr>
             <td>${dateRange(s)}</td>
             <td><div class="team-cell">${logo(s.opp)}<div>${s.home ? "vs" : "@"} ${s.opp}${s.note ? `<span class="extra">${s.note}</span>` : ""}</div></div></td>
@@ -546,9 +651,28 @@
             <td>${s.games}</td></tr>`);
         }
         out.push(`</tbody></table></div></section>`);
-      }
-      document.getElementById("schedule").innerHTML = out.join("");
+        return out.join("");
+      };
+
+      const rest = groups.filter((_, i) => i !== fi);
+      const restCount = rest.reduce((n, grp) => n + grp.rows.length, 0);
+
+      box.innerHTML = monthHtml(groups[fi]) + (rest.length ? `
+        <details class="more-games"${restOpen ? " open" : ""}>
+          <summary>
+            <span class="when-closed">Show the rest of the season (${restCount} more series)</span>
+            <span class="when-open">Hide the rest of the season</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          ${rest.map(monthHtml).join("")}
+        </details>` : "");
+
+      const det = box.querySelector("details.more-games");
+      if (det) det.addEventListener("toggle", () => { restOpen = det.open; });
     }
+
+    // remembers whether "rest of the season" is open when switching filters
+    let restOpen = false;
 
     document.querySelectorAll(".filter").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -673,6 +797,27 @@
         status.textContent = `${label} · Updated ${time}`;
       } catch (err) {
         status.textContent = "Couldn't load the standings right now. Try refreshing, or use the MLB.com link below.";
+      }
+    })();
+  </script>
+  <script>
+    // Keep the "Jump to" bar and jump targets just below the sticky nav,
+    // whose height changes when its links wrap on small screens.
+    (function () {
+      const nav = document.querySelector(".site-nav");
+      const toc = document.querySelector(".toc");
+      const root = document.documentElement.style;
+      const update = () => {
+        if (nav) root.setProperty("--nav-h", nav.offsetHeight + "px");
+        if (toc) root.setProperty("--toc-h", toc.offsetHeight + "px");
+      };
+      update();
+      window.addEventListener("resize", update);
+      window.addEventListener("load", update);
+      if ("ResizeObserver" in window) {
+        const ro = new ResizeObserver(update);
+        if (nav) ro.observe(nav);
+        if (toc) ro.observe(toc);
       }
     })();
   </script>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gaming · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ===== GTA 6 theme: Vice City night, neon pink, sunset orange, purple ===== */
+    body.theme-gta {
+      --gta-night: #120922;
+      --gta-deep: #1e0f38;
+      --gta-purple: #3b1466;
+      --gta-magenta: #c0267f;
+      --gta-pink: #ff4fa0;
+      --gta-orange: #ff8a3d;
+      --gta-peach: #ffc27a;
+      --gta-teal: #2ee6d6;
+
+      --blue: var(--gta-pink);
+      --blue-mid: var(--gta-magenta);
+      --blue-bright: var(--gta-pink);
+      --blue-light: rgba(255,79,160,0.15);
+      --page-bg: var(--gta-night);
+      --footer-bg: #0b0516;
+      --ink: #f7eefe;
+      --muted: #c9b6e0;
+
+      /* sunset banner to match the page */
+      --banner-bg:
+        radial-gradient(circle at 85% 120%, rgba(255,194,122,0.55) 0, transparent 45%),
+        linear-gradient(135deg, var(--gta-purple) 0%, var(--gta-magenta) 55%, var(--gta-orange) 100%);
+      --banner-stripe: var(--gta-orange);
+      --banner-ring: var(--gta-pink);
+    }
+
+    /* neon pink-to-orange hem stripes: the same two stripes as the
+       other pages, just drawn as gradients */
+    body.theme-gta .banner::after {
+      bottom: 6px;
+      height: 18px;
+      box-shadow: none;
+      background:
+        linear-gradient(90deg, var(--gta-pink), var(--gta-orange), var(--gta-peach)) top / 100% 6px no-repeat,
+        linear-gradient(90deg, var(--gta-pink), var(--gta-orange), var(--gta-peach)) bottom / 100% 6px no-repeat;
+    }
+
+    body.theme-gta .section-title {
+      background: linear-gradient(90deg, var(--gta-pink), var(--gta-orange));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    body.theme-gta .card,
+    body.theme-gta .game-list li {
+      background: var(--gta-deep);
+      border-color: rgba(255,79,160,0.25);
+      box-shadow: none;
+    }
+
+    body.theme-gta .card:hover,
+    body.theme-gta .game-list li:hover {
+      box-shadow: 0 12px 28px rgba(255,79,160,0.25);
+    }
+
+    body.theme-gta .card .emoji-icon {
+      background: rgba(46,230,214,0.12);
+      color: var(--gta-teal);
+    }
+
+    body.theme-gta .rank { color: var(--gta-orange); }
+
+    body.theme-gta .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+
+    body.theme-gta footer { border-top: 2px solid var(--gta-pink); }
+    /* GTA 6 feature: sunset Vice City colours */
+    .feature {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 40px 36px;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 80% 110%, rgba(255,190,90,0.55) 0, transparent 45%),
+        linear-gradient(160deg, #2a0f4f 0%, #8a1f6e 45%, #ff6a5c 80%, #ffb36b 100%);
+      box-shadow: 0 16px 40px rgba(42,15,79,0.35);
+      margin-bottom: 48px;
+    }
+
+    /* palm-tree silhouettes */
+    .feature::after {
+      content: "";
+      position: absolute;
+      right: -10px; bottom: -6px;
+      width: 260px; height: 200px;
+      background: no-repeat bottom right / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 200'%3E%3Cg fill='%23200a3a' opacity='.55'%3E%3Cpath d='M150 200c4-50 10-90 26-130l6 2c-14 40-20 80-22 128z'/%3E%3Cpath d='M180 70c-20-14-48-14-70 2 24-4 46 0 70-2zM180 70c-6-24-26-40-52-42 22 10 38 24 52 42zM180 70c14-22 38-32 64-28-24 4-44 14-64 28zM180 70c24-6 50 2 66 22-22-12-44-18-66-22zM180 70c2-24 16-46 40-56-16 16-30 34-40 56z'/%3E%3Cpath d='M70 200c2-36 6-62 16-90l5 2c-8 26-12 54-12 88z'/%3E%3Cpath d='M88 112c-14-10-34-10-50 2 18-3 32 0 50-2zM88 112c-4-18-18-28-38-30 16 8 28 18 38 30zM88 112c10-16 28-22 46-20-18 3-32 10-46 20zM88 112c18-4 36 2 48 16-16-8-32-14-48-16z'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .feature-inner { position: relative; z-index: 1; max-width: 620px; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .feature h2 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      line-height: 1;
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .feature .tagline {
+      font-size: 1.1rem;
+      opacity: 0.92;
+      margin-bottom: 22px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .fact {
+      background: rgba(0,0,0,0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .fact .k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+
+    .fact .v { font-weight: 600; }
+
+    .btn.light {
+      background: var(--white);
+      color: #5a1660;
+    }
+    .btn.light:hover { background: #ffe9f3; }
+
+    /* info cards */
+    .card .emoji-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--blue-light);
+      color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card .emoji-icon svg { width: 24px; height: 24px; }
+
+    /* game list */
+    .game-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .game-list li {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* same hover lift as the cards */
+    .game-list li:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0,32,91,0.14);
+    }
+
+    .game-logo {
+      width: 150px;
+      aspect-ratio: 460 / 215;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .game-logo { width: 100px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .game-list li { transition: none; }
+      .game-list li:hover { transform: none; }
+    }
+
+    .rank {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.6rem;
+      color: var(--blue);
+      width: 32px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .game-list .title { font-weight: 600; }
+    .game-list .sub { font-size: 0.88rem; color: var(--muted); }
+
+    section + section { margin-top: 48px; }
+  </style>
+</head>
+<body class="theme-gta">
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link active" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap">
+        <img src="files/thebarn.png" alt="The Barn logo">
+      </div>
+      <div>
+        <h1>Gaming</h1>
+        <p>What I'm playing right now, plus game news and favourites.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="feature" aria-labelledby="gta-title">
+      <div class="feature-inner">
+        <span class="badge">Current favourite</span>
+        <h2 id="gta-title">Grand Theft Auto VI</h2>
+        <p class="tagline">Rockstar's return to Vice City, and the game I can't put down.</p>
+
+        <div class="facts">
+          <div class="fact"><div class="k">Developer</div><div class="v">Rockstar Games</div></div>
+          <div class="fact"><div class="k">Released</div><div class="v">Nov 19, 2026</div></div>
+          <div class="fact"><div class="k">Platforms</div><div class="v">PS5 · Xbox Series X|S</div></div>
+          <div class="fact"><div class="k">Setting</div><div class="v">State of Leonida</div></div>
+        </div>
+
+        <a class="btn light" href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">
+          Official site &amp; trailers
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">About GTA 6</h2>
+      <p class="section-sub">The basics, in case you haven't jumped in yet.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="emoji-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="8" r="3"/><path d="M21 21v-1.5a3.5 3.5 0 0 0-3-3.46"/></svg>
+          </div>
+          <h3>Lucia &amp; Jason</h3>
+          <p class="desc">Two leads in a Bonnie-and-Clyde style story. Lucia is the first female lead in a main GTA game.</p>
+        </div>
+
+        <div class="card">
+          <div class="emoji-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+          </div>
+          <h3>Vice City &amp; Leonida</h3>
+          <p class="desc">A modern take on Vice City, plus the swamps, keys and small towns of Rockstar's Florida-inspired state.</p>
+        </div>
+
+        <div class="card">
+          <div class="emoji-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </div>
+          <h3>Online mode</h3>
+          <p class="desc">Rockstar has said the new online multiplayer won't launch at the same time as the story game. It's coming later.</p>
+        </div>
+
+        <div class="card">
+          <div class="emoji-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h3>PC version</h3>
+          <p class="desc">Consoles only at launch. Rockstar hasn't announced a PC release date yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">My Top Games</h2>
+      <p class="section-sub">My current rotation.</p>
+
+      <!-- To add a game, copy one <li> block and change the text. -->
+      <ul class="game-list">
+        <li>
+          <div class="rank">1</div>
+          <img class="game-logo" src="files/logos/games/gta6-header.jpg" alt="Grand Theft Auto VI logo">
+          <div>
+            <div class="title">Grand Theft Auto VI</div>
+            <div class="sub">Open world · Rockstar Games · 2026</div>
+          </div>
+        </li>
+        <li>
+          <div class="rank">2</div>
+          <img class="game-logo" src="files/logos/games/cs2-header.jpg" alt="Counter-Strike 2 logo">
+          <div>
+            <div class="title">Counter-Strike 2</div>
+            <div class="sub">Tactical shooter · Valve · 2023</div>
+          </div>
+        </li>
+        <li>
+          <div class="rank">3</div>
+          <img class="game-logo" src="files/logos/games/balatro-header.jpg" alt="Balatro logo">
+          <div>
+            <div class="title">Balatro</div>
+            <div class="sub">Poker roguelike deckbuilder · LocalThunk · 2024</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+</body>
+</html>

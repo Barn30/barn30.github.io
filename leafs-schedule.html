@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maple Leafs 2026/27 Schedule · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* summary tiles */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat .value {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.7rem;
+      color: var(--blue);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .stat .small { font-size: 0.9rem; color: var(--muted); }
+
+    .stat.next {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+    .stat.next .label,
+    .stat.next .small { color: rgba(255,255,255,0.8); }
+    .stat.next .value { color: var(--white); }
+
+    /* filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .filter[aria-pressed="true"] {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .filter:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    /* month tables */
+    .month {
+      margin-bottom: 28px;
+    }
+
+    .month h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1) { width: 22%; }
+    th:nth-child(2) { width: 40%; }
+    th:nth-child(3) { width: 16%; }
+    th:nth-child(4) { width: 22%; }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      background: #f8faff;
+      border-bottom: 1px solid #dfe5f0;
+    }
+
+    tbody tr + tr td { border-top: 1px solid #eef2f8; }
+
+    tr.is-next td { background: #eaf1ff; font-weight: 600; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tag.home { background: var(--blue); color: var(--white); }
+    .tag.away { background: var(--blue-light); color: var(--blue); }
+
+    .res { font-weight: 700; }
+    .res.w { color: #137a3a; }
+    .res.l { color: #b42318; }
+    .res.otl { color: #9a5b00; }
+
+    .note {
+      margin-top: 32px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="theme-leafs">
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link active" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap team">
+        <img src="files/logos/nhl/tor.png" alt="Toronto Maple Leafs logo">
+      </div>
+      <div>
+        <h1>Maple Leafs 2026/27</h1>
+        <p>Full regular season schedule: 84 games, 42 at home and 42 on the road.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat next">
+        <div class="label">Next game</div>
+        <div class="value" id="next-opp">–</div>
+        <div class="small" id="next-when"></div>
+      </div>
+      <div class="stat">
+        <div class="label">Record (W-L-OTL)</div>
+        <div class="value" id="record">–</div>
+        <div class="small" id="points"></div>
+      </div>
+      <div class="stat">
+        <div class="label">Games left</div>
+        <div class="value" id="left">–</div>
+        <div class="small">Season ends Sat, Apr 10 at NY Rangers</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Latest News</h2>
+    <p class="section-sub">What's been happening with the Leafs.</p>
+    <p class="updated">Updated Nov 30, 2026</p>
+
+    <div class="news">
+      <article class="news-item">
+        <div class="news-date">Nov 30, 2026 · Up next</div>
+        <h3>Leafs host the Flyers tonight</h3>
+        <p>Toronto is 10-14-4 heading into tonight's 7:30 PM ET game against Philadelphia at Scotiabank Arena.</p>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 28, 2026</div>
+        <h3>Leafs fall 3-2 in overtime to the Penguins</h3>
+        <p>Sergei Bobrovsky was back in net and played well, but Toronto lost 3-2 in overtime in Pittsburgh.</p>
+        <a class="source" href="https://mapleleafshotstove.com/2026/11/29/game-review-maple-leafs-let-bobrovsky-down-in-lifeless-ot-loss-to-penguins/" target="_blank" rel="noopener">Read more at Maple Leaf Hot Stove &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 28, 2026</div>
+        <h3>Chris Tanev placed on injured reserve</h3>
+        <p>Tanev left the Boston game with a lower-body injury early in the second period and didn't return. The Leafs put him on IR and activated Nick Blankenburg from IR. Jack Roslovic was a game-time decision against Pittsburgh with an upper-body injury.</p>
+        <a class="source" href="https://theleafsnation.com/news/maple-leafs-place-chris-tanev-on-ir-activate-nick-blankenburg-from-ir" target="_blank" rel="noopener">Read more at The Leafs Nation &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 27, 2026</div>
+        <h3>Rielly scores twice as Leafs beat the Bruins 3-1</h3>
+        <p>Morgan Rielly scored his first two goals of the season, Colton Sissons added the third off a pass from Gavin McKenna, and Anthony Stolarz made 28 saves. It was Toronto's second straight win after a nine-game losing streak (0-8-1).</p>
+        <a class="source" href="https://www.nhl.com/news/toronto-maple-leafs-boston-bruins-game-recap-november-27-2026" target="_blank" rel="noopener">Read more at NHL.com &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 27, 2026</div>
+        <h3>Marchenko and Sissons back from injured reserve</h3>
+        <p>The Leafs activated forwards Kirill Marchenko and Colton Sissons from IR and sent Artur Akhtyamov to the AHL's Toronto Marlies.</p>
+        <a class="source" href="https://theleafsnation.com/news/maple-leafs-activate-kirill-marchenko-and-colton-sissons-from-ir-assign-artur-akhtyamov-to-ahls-toronto-marlies" target="_blank" rel="noopener">Read more at The Leafs Nation &rarr;</a>
+      </article>
+    </div>
+
+    <h2 class="section-title">Schedule</h2>
+    <p class="section-sub">Every regular season game.</p>
+
+    <div class="filters" role="group" aria-label="Filter games">
+      <button class="filter" data-filter="all" aria-pressed="true">All games</button>
+      <button class="filter" data-filter="upcoming" aria-pressed="false">Upcoming</button>
+      <button class="filter" data-filter="played" aria-pressed="false">Results</button>
+      <button class="filter" data-filter="home" aria-pressed="false">Home</button>
+      <button class="filter" data-filter="away" aria-pressed="false">Away</button>
+    </div>
+
+    <div id="schedule"></div>
+
+    <p class="note">
+      All times are Eastern. Home games are at Scotiabank Arena. Start times can change, so
+      check <a href="https://www.nhl.com/mapleleafs/schedule" target="_blank" rel="noopener">nhl.com/mapleleafs</a>
+      before heading out. Results are up to date as of Nov 28, 2026.
+    </p>
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+  <script>
+    // date, opponent, home (true) or away (false), time (ET), result if played
+    const games = [
+      ["2026-09-29", "Montreal Canadiens",    true,  "7:00 PM", "L 3-2"],
+      ["2026-09-30", "New York Islanders",    true,  "7:30 PM", "W 2-1"],
+      ["2026-10-03", "Ottawa Senators",       true,  "7:00 PM", "L 3-2"],
+      ["2026-10-06", "Nashville Predators",   true,  "7:00 PM", "W 5-4 OT"],
+      ["2026-10-08", "Vegas Golden Knights",  false, "",        "L 4-3 SO"],
+      ["2026-10-10", "Colorado Avalanche",    false, "",        "W 6-3"],
+      ["2026-10-13", "Utah Mammoth",          false, "",        "L 5-4"],
+      ["2026-10-15", "Buffalo Sabres",        true,  "",        "L 5-4 OT"],
+      ["2026-10-17", "New York Islanders",    true,  "",        "L 4-1"],
+      ["2026-10-19", "San Jose Sharks",       true,  "",        "W 3-1"],
+      ["2026-10-20", "Columbus Blue Jackets", false, "",        "W 6-2"],
+      ["2026-10-22", "New York Rangers",      true,  "",        "W 5-4"],
+      ["2026-10-24", "Edmonton Oilers",       false, "",        "W 7-2"],
+      ["2026-10-26", "Calgary Flames",        false, "",        "L 5-2"],
+      ["2026-10-28", "Seattle Kraken",        false, "",        "L 5-4"],
+      ["2026-10-31", "Vancouver Canucks",     false, "",        "W 4-2"],
+      ["2026-11-03", "Utah Mammoth",          true,  "",        "L 3-2"],
+      ["2026-11-07", "Montreal Canadiens",    true,  "",        "L 4-2"],
+      ["2026-11-08", "New Jersey Devils",     true,  "",        "L 4-0"],
+      ["2026-11-10", "Colorado Avalanche",    true,  "",        "L 6-3"],
+      ["2026-11-12", "Minnesota Wild",        true,  "",        "L 5-2"],
+      ["2026-11-14", "Edmonton Oilers",       true,  "",        "L 1-0"],
+      ["2026-11-17", "Chicago Blackhawks",    false, "",        "L 6-3"],
+      ["2026-11-19", "Los Angeles Kings",     true,  "",        "L 4-3 SO"],
+      ["2026-11-21", "Columbus Blue Jackets", true,  "",        "L 4-3"],
+      ["2026-11-23", "New York Islanders",    false, "",        "W 4-2"],
+      ["2026-11-27", "Boston Bruins",         false, "1:00 PM", "W 3-1"],
+      ["2026-11-28", "Pittsburgh Penguins",   false, "",        "L 3-2 OT"],
+      ["2026-11-30", "Philadelphia Flyers",   true,  "7:30 PM"],
+      ["2026-12-03", "Florida Panthers",      true,  "7:00 PM"],
+      ["2026-12-05", "Carolina Hurricanes",   false, "7:00 PM"],
+      ["2026-12-09", "Dallas Stars",          false, "7:30 PM"],
+      ["2026-12-12", "Vegas Golden Knights",  true,  "7:00 PM"],
+      ["2026-12-13", "Anaheim Ducks",         true,  "7:00 PM"],
+      ["2026-12-15", "Minnesota Wild",        false, "8:00 PM"],
+      ["2026-12-17", "New Jersey Devils",     false, "7:30 PM"],
+      ["2026-12-19", "Tampa Bay Lightning",   true,  "7:00 PM"],
+      ["2026-12-21", "Washington Capitals",   true,  "2:00 PM"],
+      ["2026-12-22", "Detroit Red Wings",     false, "7:00 PM"],
+      ["2026-12-26", "Montreal Canadiens",    false, "7:00 PM"],
+      ["2026-12-29", "Anaheim Ducks",         false, "10:00 PM"],
+      ["2026-12-30", "Los Angeles Kings",     false, "10:00 PM"],
+      ["2027-01-02", "San Jose Sharks",       false, "7:00 PM"],
+      ["2027-01-04", "Washington Capitals",   false, "7:30 PM"],
+      ["2027-01-07", "Philadelphia Flyers",   false, "7:00 PM"],
+      ["2027-01-09", "Philadelphia Flyers",   true,  "7:00 PM"],
+      ["2027-01-11", "Winnipeg Jets",         true,  "7:30 PM"],
+      ["2027-01-14", "Chicago Blackhawks",    true,  "7:00 PM"],
+      ["2027-01-16", "Pittsburgh Penguins",   true,  "7:00 PM"],
+      ["2027-01-18", "St. Louis Blues",       true,  "7:30 PM"],
+      ["2027-01-20", "Ottawa Senators",       false, "7:30 PM"],
+      ["2027-01-23", "St. Louis Blues",       false, "7:00 PM"],
+      ["2027-01-26", "Calgary Flames",        true,  "7:00 PM"],
+      ["2027-01-27", "Detroit Red Wings",     false, "7:30 PM"],
+      ["2027-01-30", "Boston Bruins",         false, "7:00 PM"],
+      ["2027-02-08", "Columbus Blue Jackets", true,  "7:30 PM"],
+      ["2027-02-10", "Boston Bruins",         true,  "7:30 PM"],
+      ["2027-02-13", "Ottawa Senators",       false, "7:00 PM"],
+      ["2027-02-16", "Carolina Hurricanes",   true,  "7:00 PM"],
+      ["2027-02-18", "Nashville Predators",   false, "8:00 PM"],
+      ["2027-02-20", "Tampa Bay Lightning",   false, "7:00 PM"],
+      ["2027-02-23", "Detroit Red Wings",     true,  "7:00 PM"],
+      ["2027-02-25", "Pittsburgh Penguins",   false, "7:00 PM"],
+      ["2027-02-27", "Buffalo Sabres",        false, "7:00 PM"],
+      ["2027-03-01", "Detroit Red Wings",     true,  "7:00 PM"],
+      ["2027-03-03", "Seattle Kraken",        true,  "6:30 PM"],
+      ["2027-03-05", "Carolina Hurricanes",   false, "7:00 PM"],
+      ["2027-03-06", "Florida Panthers",      false, "7:00 PM"],
+      ["2027-03-08", "Dallas Stars",          true,  "7:30 PM"],
+      ["2027-03-11", "Winnipeg Jets",         false, "7:00 PM"],
+      ["2027-03-13", "Vancouver Canucks",     true,  "7:00 PM"],
+      ["2027-03-15", "Florida Panthers",      true,  "7:30 PM"],
+      ["2027-03-17", "Tampa Bay Lightning",   true,  "7:30 PM"],
+      ["2027-03-18", "New York Rangers",      false, "7:00 PM"],
+      ["2027-03-20", "New Jersey Devils",     false, "7:00 PM"],
+      ["2027-03-22", "Montreal Canadiens",    false, "7:30 PM"],
+      ["2027-03-25", "Buffalo Sabres",        false, "7:00 PM"],
+      ["2027-03-27", "Ottawa Senators",       true,  "7:00 PM"],
+      ["2027-03-28", "Washington Capitals",   true,  "7:00 PM"],
+      ["2027-03-30", "Tampa Bay Lightning",   false, "7:00 PM"],
+      ["2027-04-01", "Florida Panthers",      false, "7:00 PM"],
+      ["2027-04-03", "Buffalo Sabres",        true,  "7:00 PM"],
+      ["2027-04-05", "Boston Bruins",         true,  "7:00 PM"],
+      ["2027-04-10", "New York Rangers",      false, "7:00 PM"]
+    ].map(([date, opp, home, time, result]) => ({
+      date: new Date(date + "T12:00:00"),
+      opp, home, time, result: result || null
+    }));
+
+    // ESPN-style abbreviations used for the logo files in files/logos/nhl/
+    const logoCode = {
+      "Anaheim Ducks": "ana", "Boston Bruins": "bos", "Buffalo Sabres": "buf",
+      "Calgary Flames": "cgy", "Carolina Hurricanes": "car", "Chicago Blackhawks": "chi",
+      "Colorado Avalanche": "col", "Columbus Blue Jackets": "cbj", "Dallas Stars": "dal",
+      "Detroit Red Wings": "det", "Edmonton Oilers": "edm", "Florida Panthers": "fla",
+      "Los Angeles Kings": "la", "Minnesota Wild": "min", "Montreal Canadiens": "mtl",
+      "Nashville Predators": "nsh", "New Jersey Devils": "nj", "New York Islanders": "nyi",
+      "New York Rangers": "nyr", "Ottawa Senators": "ott", "Philadelphia Flyers": "phi",
+      "Pittsburgh Penguins": "pit", "San Jose Sharks": "sj", "Seattle Kraken": "sea",
+      "St. Louis Blues": "stl", "Tampa Bay Lightning": "tb", "Utah Mammoth": "utah",
+      "Vancouver Canucks": "van", "Vegas Golden Knights": "vgk", "Washington Capitals": "wsh",
+      "Winnipeg Jets": "wpg"
+    };
+    const logo = name => `<img class="team-logo" src="files/logos/nhl/${logoCode[name]}.png" alt="">`;
+
+    const fmtDay = d => d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+    const fmtMonth = d => d.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+
+    // Record and points from results
+    let w = 0, l = 0, otl = 0;
+    for (const g of games) {
+      if (!g.result) continue;
+      if (g.result.startsWith("W")) w++;
+      else if (/OT|SO/.test(g.result)) otl++;
+      else l++;
+    }
+    document.getElementById("record").textContent = `${w}-${l}-${otl}`;
+    document.getElementById("points").textContent = `${w * 2 + otl} points`;
+
+    const upcoming = games.filter(g => !g.result);
+    document.getElementById("left").textContent = upcoming.length;
+
+    const next = upcoming[0];
+    if (next) {
+      document.getElementById("next-opp").innerHTML = `<span class="team-cell">${logo(next.opp)}${next.home ? "vs" : "@"} ${next.opp}</span>`;
+      document.getElementById("next-when").textContent =
+        fmtDay(next.date) + (next.time ? " · " + next.time + " ET" : "") +
+        (next.home ? " · Scotiabank Arena" : "");
+    }
+
+    function resultClass(r) {
+      if (r.startsWith("W")) return "w";
+      return /OT|SO/.test(r) ? "otl" : "l";
+    }
+
+    function render(filter) {
+      const list = games.filter(g =>
+        filter === "all" ? true :
+        filter === "upcoming" ? !g.result :
+        filter === "played" ? !!g.result :
+        filter === "home" ? g.home : !g.home
+      );
+
+      const byMonth = new Map();
+      for (const g of list) {
+        const key = fmtMonth(g.date);
+        if (!byMonth.has(key)) byMonth.set(key, []);
+        byMonth.get(key).push(g);
+      }
+
+      const out = [];
+      for (const [month, rows] of byMonth) {
+        out.push(`<section class="month"><h3>${month}</h3><div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Opponent</th><th>Where</th><th>Time / Result</th></tr></thead><tbody>`);
+        for (const g of rows) {
+          const last = g.result
+            ? `<span class="res ${resultClass(g.result)}">${g.result}</span>`
+            : (g.time ? g.time + " ET" : "TBA");
+          out.push(`<tr class="${g === next ? "is-next" : ""}">
+            <td>${fmtDay(g.date)}</td>
+            <td><span class="team-cell">${logo(g.opp)}${g.home ? "vs" : "@"} ${g.opp}</span></td>
+            <td><span class="tag ${g.home ? "home" : "away"}">${g.home ? "HOME" : "AWAY"}</span></td>
+            <td>${last}</td></tr>`);
+        }
+        out.push(`</tbody></table></div></section>`);
+      }
+      document.getElementById("schedule").innerHTML = out.join("");
+    }
+
+    document.querySelectorAll(".filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        render(btn.dataset.filter);
+      });
+    });
+
+    render("all");
+  </script>
+</body>
+</html>

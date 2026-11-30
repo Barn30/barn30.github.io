@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blue Jays 2027 Schedule · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat .value {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.7rem;
+      color: var(--blue);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .stat .small { font-size: 0.9rem; color: var(--muted); }
+
+    .stat.next {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+    .stat.next .label,
+    .stat.next .small { color: rgba(255,255,255,0.8); }
+    .stat.next .value { color: var(--white); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .filter[aria-pressed="true"] {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .filter:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    .month { margin-bottom: 28px; }
+
+    .month h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1) { width: 26%; }
+    th:nth-child(2) { width: 38%; }
+    th:nth-child(3) { width: 16%; }
+    th:nth-child(4) { width: 20%; }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      background: #f8faff;
+      border-bottom: 1px solid #dfe5f0;
+    }
+
+    tbody tr + tr td { border-top: 1px solid #eef2f8; }
+
+    td .extra {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tag.home { background: var(--blue); color: var(--white); }
+    .tag.away { background: var(--blue-light); color: var(--blue); }
+
+    .note {
+      margin-top: 32px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body class="theme-jays">
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link active" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap team">
+        <img src="files/logos/mlb/tor.png" alt="Toronto Blue Jays logo">
+      </div>
+      <div>
+        <h1>Blue Jays 2027</h1>
+        <p>Offseason news and the full 162-game schedule: 81 at home, 81 on the road.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat next">
+        <div class="label">Opening Day</div>
+        <div class="value team-cell"><img class="team-logo" src="files/logos/mlb/nyy.png" alt="">@ New York Yankees</div>
+        <div class="small">Thu, Mar 25, 2027 · Yankee Stadium</div>
+      </div>
+      <div class="stat">
+        <div class="label">Home opener</div>
+        <div class="value team-cell"><img class="team-logo" src="files/logos/mlb/sea.png" alt="">vs Seattle Mariners</div>
+        <div class="small">Fri, Apr 2, 2027 · Rogers Centre</div>
+      </div>
+      <div class="stat">
+        <div class="label">Days until Opening Day</div>
+        <div class="value" id="countdown">–</div>
+        <div class="small">Last game: Sun, Sep 26 vs Tampa Bay</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Latest News</h2>
+    <p class="section-sub">A busy offseason in Toronto.</p>
+    <p class="updated">Updated Nov 30, 2026</p>
+
+    <div class="news">
+      <article class="news-item">
+        <div class="news-date">Nov 30, 2026 · Heads up</div>
+        <h3>Possible MLB lockout this week</h3>
+        <p>The league's labour deal (the CBA) expires at the end of Tuesday, Dec 1, and owners and players haven't reached a new one. A lockout is widely expected, which would freeze all signings and trades until there's a deal.</p>
+        <a class="source" href="https://www.mlbtraderumors.com/toronto-blue-jays" target="_blank" rel="noopener">Read more at MLB Trade Rumors &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 29, 2026</div>
+        <h3>Jays sign reliever Adrian Morejón for 5 years, $115 million</h3>
+        <p>The left-handed reliever's deal includes a $15 million signing bonus and no opt-outs.</p>
+        <a class="source" href="https://www.mlb.com/bluejays/news/adrian-morejon-blue-jays-contract" target="_blank" rel="noopener">Read more at MLB.com &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 29, 2026</div>
+        <h3>Jazz Chisholm Jr. joins the Blue Jays</h3>
+        <p>Toronto signed Chisholm to a one-year deal that includes a player option for 2028.</p>
+        <a class="source" href="https://www.mlb.com/bluejays/news/jazz-chisholm-blue-jays-contract" target="_blank" rel="noopener">Read more at MLB.com &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 29, 2026</div>
+        <h3>Drew MacPhail hired as assistant GM</h3>
+        <p>MacPhail will oversee player development and physical and mental performance.</p>
+        <a class="source" href="https://www.mlbtraderumors.com/2026/11/blue-jays-hire-drew-macphail-as-assistant-general-manager.html" target="_blank" rel="noopener">Read more at MLB Trade Rumors &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 27, 2026</div>
+        <h3>Japanese right-hander Kaima Taira signs for 5 years, $80 million</h3>
+        <p>Taira comes over from Japan as its ERA leader. The team officially announced the deal on Friday.</p>
+        <a class="source" href="https://www.mlb.com/bluejays/news/blue-jays-kaima-taira-free-agent-contract" target="_blank" rel="noopener">Read more at MLB.com &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Nov 20, 2026</div>
+        <h3>Davis Schneider non-tendered</h3>
+        <p>The Jays let fan favourite Davis Schneider go after a tough 2026, making him a free agent.</p>
+        <a class="source" href="https://www.mlb.com/bluejays/news/blue-jays-non-tender-davis-schneider" target="_blank" rel="noopener">Read more at MLB.com &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">2026 season recap</div>
+        <h3>Looking to bounce back</h3>
+        <p>After their 2025 American League pennant run, the Jays finished last in the AL East in 2026 and hit the fewest home runs in the majors.</p>
+        <a class="source" href="https://sports.yahoo.com/mlb/article/blue-jays-reassert-themselves-as-free-agent-heavyweights-with-megadeal-for-adrian-morejon-002529959.html" target="_blank" rel="noopener">Read more at Yahoo Sports &rarr;</a>
+      </article>
+    </div>
+
+    <h2 class="section-title">2027 Schedule</h2>
+    <p class="section-sub">Listed by series. Game times are still to be announced for most games.</p>
+
+    <div class="filters" role="group" aria-label="Filter series">
+      <button class="filter" data-filter="all" aria-pressed="true">All series</button>
+      <button class="filter" data-filter="home" aria-pressed="false">Home</button>
+      <button class="filter" data-filter="away" aria-pressed="false">Away</button>
+    </div>
+
+    <div id="schedule"></div>
+
+    <p class="note">
+      Home games are at Rogers Centre unless marked. The schedule assumes MLB and the players reach a new labour deal in time.
+      Check <a href="https://www.mlb.com/bluejays/schedule" target="_blank" rel="noopener">mlb.com/bluejays</a> for game times as they're announced.
+    </p>
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+  <script>
+    // first game, last game, home (true) / away (false), opponent, games, note
+    const series = [
+      ["2027-03-25", "2027-03-28", false, "New York Yankees",      3, "Opening Day · Off day Mar 26"],
+      ["2027-03-29", "2027-04-01", false, "Baltimore Orioles",     3, "Off day Mar 30"],
+      ["2027-04-02", "2027-04-04", true,  "Seattle Mariners",      3, "Home opener"],
+      ["2027-04-05", "2027-04-07", true,  "Milwaukee Brewers",     3],
+      ["2027-04-09", "2027-04-11", false, "Tampa Bay Rays",        3],
+      ["2027-04-13", "2027-04-15", false, "Houston Astros",        3],
+      ["2027-04-16", "2027-04-18", true,  "Athletics",             3],
+      ["2027-04-20", "2027-04-22", true,  "Cleveland Guardians",   3],
+      ["2027-04-23", "2027-04-25", false, "St. Louis Cardinals",   3],
+      ["2027-04-26", "2027-04-28", false, "New York Mets",         3],
+      ["2027-04-30", "2027-05-02", true,  "Tampa Bay Rays",        3],
+      ["2027-05-03", "2027-05-05", false, "Boston Red Sox",        3],
+      ["2027-05-07", "2027-05-09", false, "Kansas City Royals",    3],
+      ["2027-05-10", "2027-05-13", true,  "Boston Red Sox",        4],
+      ["2027-05-14", "2027-05-17", true,  "Baltimore Orioles",     4],
+      ["2027-05-18", "2027-05-20", false, "Texas Rangers",         3],
+      ["2027-05-21", "2027-05-23", false, "Cincinnati Reds",       3],
+      ["2027-05-25", "2027-05-27", true,  "New York Yankees",      3],
+      ["2027-05-28", "2027-05-30", true,  "Minnesota Twins",       3],
+      ["2027-05-31", "2027-06-02", false, "Philadelphia Phillies", 3],
+      ["2027-06-04", "2027-06-06", false, "Pittsburgh Pirates",    3],
+      ["2027-06-08", "2027-06-10", true,  "Arizona Diamondbacks",  3],
+      ["2027-06-11", "2027-06-13", true,  "Philadelphia Phillies", 3],
+      ["2027-06-14", "2027-06-16", false, "Miami Marlins",         3],
+      ["2027-06-18", "2027-06-20", false, "Detroit Tigers",        3],
+      ["2027-06-21", "2027-06-23", true,  "San Francisco Giants",  3],
+      ["2027-06-25", "2027-06-27", true,  "San Diego Padres",      3],
+      ["2027-06-29", "2027-07-01", true,  "Los Angeles Angels",    3, "Canada Day game Jul 1"],
+      ["2027-07-02", "2027-07-04", false, "Colorado Rockies",      3],
+      ["2027-07-05", "2027-07-08", false, "Athletics",             4],
+      ["2027-07-09", "2027-07-11", false, "Los Angeles Angels",    3],
+      ["2027-07-16", "2027-07-18", true,  "Detroit Tigers",        3],
+      ["2027-07-19", "2027-07-22", true,  "Chicago White Sox",     4],
+      ["2027-07-23", "2027-07-25", true,  "Texas Rangers",         3],
+      ["2027-07-26", "2027-07-28", false, "Minnesota Twins",       3],
+      ["2027-07-30", "2027-08-02", false, "New York Yankees",      4],
+      ["2027-08-03", "2027-08-05", false, "Baltimore Orioles",     3],
+      ["2027-08-06", "2027-08-08", true,  "Atlanta Braves",        3],
+      ["2027-08-10", "2027-08-12", true,  "Washington Nationals",  3],
+      ["2027-08-13", "2027-08-15", false, "Cleveland Guardians",   3],
+      ["2027-08-16", "2027-08-18", false, "Boston Red Sox",        3],
+      ["2027-08-19", "2027-08-22", true,  "Chicago Cubs",          3, "Aug 19 at a neutral site · Off day Aug 20"],
+      ["2027-08-24", "2027-08-26", true,  "Kansas City Royals",    3],
+      ["2027-08-27", "2027-08-29", true,  "Baltimore Orioles",     3],
+      ["2027-08-30", "2027-09-02", false, "Tampa Bay Rays",        4],
+      ["2027-09-03", "2027-09-05", false, "Chicago White Sox",     3],
+      ["2027-09-06", "2027-09-08", true,  "Boston Red Sox",        3, "Labour Day Sep 6"],
+      ["2027-09-10", "2027-09-12", true,  "Houston Astros",        3],
+      ["2027-09-13", "2027-09-15", false, "Los Angeles Dodgers",   3],
+      ["2027-09-17", "2027-09-19", false, "Seattle Mariners",      3],
+      ["2027-09-21", "2027-09-23", true,  "New York Yankees",      3],
+      ["2027-09-24", "2027-09-26", true,  "Tampa Bay Rays",        3, "Final series of the season"]
+    ].map(([start, end, home, opp, games, note]) => ({
+      start: new Date(start + "T12:00:00"),
+      end: new Date(end + "T12:00:00"),
+      home, opp, games, note: note || ""
+    }));
+
+    // ESPN-style abbreviations used for the logo files in files/logos/mlb/
+    const logoCode = {
+      "Arizona Diamondbacks": "ari", "Athletics": "ath", "Atlanta Braves": "atl",
+      "Baltimore Orioles": "bal", "Boston Red Sox": "bos", "Chicago Cubs": "chc",
+      "Chicago White Sox": "chw", "Cincinnati Reds": "cin", "Cleveland Guardians": "cle",
+      "Colorado Rockies": "col", "Detroit Tigers": "det", "Houston Astros": "hou",
+      "Kansas City Royals": "kc", "Los Angeles Angels": "laa", "Los Angeles Dodgers": "lad",
+      "Miami Marlins": "mia", "Milwaukee Brewers": "mil", "Minnesota Twins": "min",
+      "New York Mets": "nym", "New York Yankees": "nyy", "Philadelphia Phillies": "phi",
+      "Pittsburgh Pirates": "pit", "San Diego Padres": "sd", "San Francisco Giants": "sf",
+      "Seattle Mariners": "sea", "St. Louis Cardinals": "stl", "Tampa Bay Rays": "tb",
+      "Texas Rangers": "tex", "Washington Nationals": "wsh"
+    };
+    const logo = name => `<img class="team-logo" src="files/logos/mlb/${logoCode[name]}.png" alt="">`;
+
+    const fmtShort = d => d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    const fmtWeekday = d => d.toLocaleDateString("en-CA", { weekday: "short" });
+    const fmtMonth = d => d.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+
+    function dateRange(s) {
+      const sameMonth = s.start.getMonth() === s.end.getMonth();
+      const endText = sameMonth ? s.end.getDate() : fmtShort(s.end);
+      return `${fmtWeekday(s.start)} ${fmtShort(s.start)} – ${fmtWeekday(s.end)} ${endText}`;
+    }
+
+    // Countdown to Opening Day
+    const opening = new Date("2027-03-25T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((opening - today) / 86400000);
+    document.getElementById("countdown").textContent =
+      days > 0 ? days : (days === 0 ? "Today!" : "Season underway");
+
+    function render(filter) {
+      const list = series.filter(s =>
+        filter === "all" ? true : filter === "home" ? s.home : !s.home
+      );
+
+      const byMonth = new Map();
+      for (const s of list) {
+        const key = fmtMonth(s.start);
+        if (!byMonth.has(key)) byMonth.set(key, []);
+        byMonth.get(key).push(s);
+      }
+
+      const out = [];
+      for (const [month, rows] of byMonth) {
+        out.push(`<section class="month"><h3>${month}</h3><div class="table-wrap"><table>
+          <thead><tr><th>Dates</th><th>Opponent</th><th>Where</th><th>Games</th></tr></thead><tbody>`);
+        for (const s of rows) {
+          out.push(`<tr>
+            <td>${dateRange(s)}</td>
+            <td><div class="team-cell">${logo(s.opp)}<div>${s.home ? "vs" : "@"} ${s.opp}${s.note ? `<span class="extra">${s.note}</span>` : ""}</div></div></td>
+            <td><span class="tag ${s.home ? "home" : "away"}">${s.home ? "HOME" : "AWAY"}</span></td>
+            <td>${s.games}</td></tr>`);
+        }
+        out.push(`</tbody></table></div></section>`);
+      }
+      document.getElementById("schedule").innerHTML = out.join("");
+    }
+
+    document.querySelectorAll(".filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        render(btn.dataset.filter);
+      });
+    });
+
+    render("all");
+  </script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+/* ===== Shared styles for every page ===== */
+:root {
+  --blue: #00205b;
+  --blue-mid: #0a3a8c;
+  --blue-bright: #1f6fff;
+  --blue-light: #e8eef9;
+  --white: #ffffff;
+  --ink: #1a2233;
+  --muted: #5b6577;
+  --radius: 14px;
+  --page-bg: #f4f7fc;
+  /* Top menu bar colours: the same on every page, themes don't change these */
+  --header-nav: #000b22;
+  --header-accent: #1f6fff;
+
+  /* Banner colours: home page defaults, each theme sets its own */
+  --banner-bg:
+    radial-gradient(circle at 85% 20%, rgba(255,255,255,0.12) 0, transparent 40%),
+    linear-gradient(135deg, #00205b 0%, #0a3a8c 100%);
+  --banner-stripe: #ffffff;
+  --banner-ring: #1f6fff;
+  --footer-bg: var(--blue);
+}
+
+/* ---------- Team colour themes ---------- */
+/* Toronto Maple Leafs: Leafs blue and white */
+body.theme-leafs {
+  --blue: #00205b;
+  --blue-mid: #00307f;
+  --blue-bright: #00205b;
+  --blue-light: #e6ebf4;
+  --page-bg: #f3f6fb;
+  --banner-bg:
+    radial-gradient(circle at 85% 20%, rgba(255,255,255,0.12) 0, transparent 40%),
+    linear-gradient(135deg, #00205b 0%, #00307f 100%);
+  --banner-stripe: #ffffff;
+  --banner-ring: #ffffff;
+}
+
+/* Toronto Blue Jays: royal blue, navy and red */
+body.theme-jays {
+  --blue: #134a8e;
+  --blue-mid: #1d2d5c;
+  --blue-bright: #134a8e;
+  --blue-light: #e5edf7;
+  --page-bg: #f3f6fb;
+  --footer-bg: #1d2d5c;
+  --banner-bg:
+    radial-gradient(circle at 85% 20%, rgba(255,255,255,0.12) 0, transparent 40%),
+    linear-gradient(135deg, #134a8e 0%, #1d2d5c 100%);
+  --banner-stripe: #e8291c;
+  --banner-ring: #e8291c;
+  --news-accent: #e8291c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--page-bg);
+  line-height: 1.6;
+}
+
+/* ---------- Top navigation ---------- */
+.site-nav {
+  background: var(--header-nav);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.site-nav-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.site-nav .brand {
+  font-family: "Oswald", sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+  color: var(--white);
+  text-decoration: none;
+  text-transform: uppercase;
+  margin-right: auto;
+  padding: 12px 0;
+}
+
+.site-nav a.nav-link {
+  color: rgba(255,255,255,0.78);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 14px 14px;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-nav a.nav-link:hover { color: var(--white); }
+
+.site-nav a.nav-link.active {
+  color: var(--white);
+  border-bottom-color: var(--header-accent);
+}
+
+.site-nav a.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* small team logo in a white circle so it shows on dark backgrounds */
+.nav-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--white);
+  padding: 2px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* icon version of .nav-logo (e.g. the controller on the Gaming link) */
+.nav-logo.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--header-nav);
+  padding: 4px;
+}
+
+.nav-logo.icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* team logo shown inline next to a team name */
+.team-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.team-cell {
+  display: flex;
+  align-items: center;
+}
+
+/* logos on the dark "next game" tile get a white circle */
+.stat.next .team-logo {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--white);
+  margin-right: 10px;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  position: relative;
+  overflow: hidden;
+  color: var(--white);
+  background: var(--banner-bg);
+  padding: 56px 24px 72px;
+}
+
+/* "ice" lines that scroll slowly from left to right.
+   The lines repeat every 28px at a 115deg angle, which is every
+   28px / sin(65deg) = 30.89px going sideways. The layer starts two
+   repeats to the left and slides exactly two repeats right, so the
+   loop has no visible jump. */
+.banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-2 * 28px / 0.906308);
+  right: 0;
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgba(255,255,255,0.06) 0 2px,
+    transparent 2px 28px
+  );
+  animation: banner-scroll 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes banner-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(2 * 28px / 0.906308)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner::before { animation: none; }
+}
+
+/* white stripe along the bottom, like a jersey hem */
+.banner::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 18px;
+  height: 6px;
+  background: var(--banner-stripe);
+  box-shadow: 0 12px 0 0 var(--banner-stripe);
+  opacity: 0.9;
+}
+
+.banner-inner {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Circle logo: black background matches the logo artwork,
+   so the image fills the circle edge to edge with no white box. */
+.logo-wrap {
+  flex-shrink: 0;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
+  border: 4px solid var(--white);
+  box-shadow: 0 0 0 4px var(--banner-ring), 0 10px 30px rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* team pages: official team logo on a white circle */
+.logo-wrap.team {
+  background: var(--white);
+  padding: 14px;
+}
+
+/* home page: logo only, centred */
+.banner-inner.centered { justify-content: center; }
+.banner-inner.centered .logo-wrap { width: 190px; height: 190px; }
+
+.banner h1 {
+  font-family: "Oswald", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.banner p {
+  margin-top: 8px;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+/* ---------- Main ---------- */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+.section-title {
+  font-family: "Oswald", sans-serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.section-sub {
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid #dfe5f0;
+  box-shadow: 0 2px 6px rgba(0,32,91,0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0,32,91,0.14);
+}
+
+/* Same hover lift on the team pages' info boxes and news items */
+.stat,
+.news-item {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat:hover,
+.news-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0,32,91,0.14);
+}
+
+/* Schedule rows: highlight the row and pop the team logo */
+tbody tr td { transition: background 0.2s ease; }
+tbody tr:hover td { background: var(--blue-light); }
+
+.team-logo { transition: transform 0.2s ease; }
+tbody tr:hover .team-logo { transform: scale(1.25); }
+
+/* Turn the movement off for people who've asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .card, .stat, .news-item, .team-logo { transition: none; }
+  .card:hover, .stat:hover, .news-item:hover { transform: none; }
+  tbody tr:hover .team-logo { transform: none; }
+}
+
+.card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.card p.desc {
+  font-size: 0.95rem;
+  color: var(--muted);
+  flex-grow: 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: background 0.2s ease;
+}
+
+.btn:hover { background: var(--blue-mid); }
+
+.btn:focus-visible {
+  outline: 3px solid var(--blue-bright);
+  outline-offset: 3px;
+}
+
+.site-nav a:focus-visible {
+  outline: 3px solid var(--header-accent);
+  outline-offset: -3px;
+}
+
+.btn svg { width: 18px; height: 18px; }
+
+/* ---------- News list (team pages) ---------- */
+.news {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 48px;
+}
+
+.news-item {
+  background: var(--white);
+  border: 1px solid #dfe5f0;
+  border-left: 5px solid var(--news-accent, var(--blue));
+  border-radius: var(--radius);
+  padding: 18px 22px;
+}
+
+.news-item .news-date {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.news-item h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 4px 0 6px;
+  line-height: 1.35;
+}
+
+.news-item p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.news-item .source {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--blue-mid);
+}
+
+.updated {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: -18px 0 22px;
+}
+
+/* ---------- Footer ---------- */
+footer {
+  background: var(--footer-bg);
+  color: rgba(255,255,255,0.75);
+  text-align: center;
+  padding: 24px;
+  font-size: 0.9rem;
+}
+
+footer a { color: var(--white); }
+
+@media (max-width: 600px) {
+  .banner-inner { flex-direction: column; text-align: center; }
+  .logo-wrap { width: 120px; height: 120px; }
+  .site-nav a.nav-link { padding: 12px 8px; font-size: 0.9rem; }
+}

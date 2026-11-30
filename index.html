@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ben's Website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .file-icon {
+      width: 48px;
+      height: 56px;
+      border-radius: 8px;
+      background: var(--blue-light);
+      color: var(--blue);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* folded corner */
+    .file-icon::before {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      border-width: 0 14px 14px 0;
+      border-style: solid;
+      border-color: #f4f7fc #f4f7fc var(--blue) var(--blue);
+      border-radius: 0 8px 0 4px;
+      opacity: 0.35;
+    }
+
+    /* page link cards */
+    .page-links { margin-bottom: 48px; }
+
+    .page-card {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page-card .page-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-card .page-icon svg { width: 28px; height: 28px; }
+
+    .page-card .page-icon.team {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      padding: 4px;
+    }
+
+    .page-card .page-icon.team img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .page-card .go {
+      color: var(--blue-mid);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link active" href="index.html">Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner centered">
+      <div class="logo-wrap">
+        <img src="files/thebarn.png" alt="The Barn logo">
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-links">
+      <h2 class="section-title">Pages</h2>
+      <p class="section-sub">Hockey, baseball and gaming, all in one place.</p>
+
+      <div class="grid">
+        <a class="card page-card" href="leafs-schedule.html">
+          <div class="card-top">
+            <div class="page-icon team">
+              <img src="files/logos/nhl/tor.png" alt="Toronto Maple Leafs logo">
+            </div>
+            <div>
+              <h3>Maple Leafs 2026/27</h3>
+              <div class="meta">All 84 regular season games</div>
+            </div>
+          </div>
+          <p class="desc">Latest team news, plus every game with dates, opponents, start times and results so far.</p>
+          <span class="go">View Maple Leafs &rarr;</span>
+        </a>
+
+        <a class="card page-card" href="blue-jays.html">
+          <div class="card-top">
+            <div class="page-icon team">
+              <img src="files/logos/mlb/tor.png" alt="Toronto Blue Jays logo">
+            </div>
+            <div>
+              <h3>Blue Jays 2027</h3>
+              <div class="meta">News and all 162 games</div>
+            </div>
+          </div>
+          <p class="desc">Offseason news and the full 2027 schedule, from Opening Day to the final series.</p>
+          <span class="go">View Blue Jays &rarr;</span>
+        </a>
+
+        <a class="card page-card" href="gaming.html">
+          <div class="card-top">
+            <div class="page-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg>
+            </div>
+            <div>
+              <h3>Gaming</h3>
+              <div class="meta">Current favourite: GTA 6</div>
+            </div>
+          </div>
+          <p class="desc">What I'm playing, game info and my gaming setup.</p>
+          <span class="go">Go to gaming &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <h2 class="section-title">Files</h2>
+    <p class="section-sub">Everything in one place.</p>
+
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-top">
+          <div class="file-icon">CSV</div>
+          <div>
+            <h3>Season Schedule</h3>
+            <div class="meta">Spreadsheet · CSV</div>
+          </div>
+        </div>
+        <p class="desc">Game dates, opponents and start times. Opens in Excel or Google Sheets.</p>
+        <a class="btn" href="files/season-schedule.csv" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Download
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="file-icon">TXT</div>
+          <div>
+            <h3>Fan Notes</h3>
+            <div class="meta">Text document · TXT</div>
+          </div>
+        </div>
+        <p class="desc">A plain text file with notes and reminders.</p>
+        <a class="btn" href="files/fan-notes.txt" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Download
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="file-icon">HTML</div>
+          <div>
+            <h3>Game Day Checklist</h3>
+            <div class="meta">Web page · HTML</div>
+          </div>
+        </div>
+        <p class="desc">A printable checklist so you don't forget anything on game day.</p>
+        <a class="btn" href="files/game-day-checklist.html" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Download
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+</body>
+</html>

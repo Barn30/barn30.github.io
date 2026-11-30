@@ -54,26 +54,17 @@
       color: transparent;
     }
 
-    body.theme-gta .card,
     body.theme-gta .game-list li {
       background: var(--gta-deep);
       border-color: rgba(255,79,160,0.25);
       box-shadow: none;
     }
 
-    body.theme-gta .card:hover,
     body.theme-gta .game-list li:hover {
       box-shadow: 0 12px 28px rgba(255,79,160,0.25);
     }
 
-    body.theme-gta .card .emoji-icon {
-      background: rgba(46,230,214,0.12);
-      color: var(--gta-teal);
-    }
-
     body.theme-gta .rank { color: var(--gta-orange); }
-
-    body.theme-gta .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 
     body.theme-gta footer { border-top: 2px solid var(--gta-pink); }
     /* GTA 6 feature: sunset Vice City colours */
@@ -158,16 +149,6 @@
     }
     .btn.light:hover { background: #ffe9f3; }
 
-    /* info cards */
-    .card .emoji-icon {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      background: var(--blue-light);
-      color: var(--blue);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .card .emoji-icon svg { width: 24px; height: 24px; }
-
     /* game list */
     .game-list {
       list-style: none;
@@ -223,6 +204,44 @@
     .game-list .sub { font-size: 0.88rem; color: var(--muted); }
 
     section + section { margin-top: 48px; }
+
+    /* GTA 6 interactive map embed */
+    /* wider than the 1000px page column so the map's sidebar and buttons have room */
+    .map-frame {
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1440px, calc(100vw - 48px));
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--gta-pink);
+      background: var(--gta-deep);
+      box-shadow: 0 16px 40px rgba(42,15,79,0.35);
+      height: 90vh;
+      min-height: 720px;
+    }
+
+    @media (max-width: 600px) {
+      .map-frame {
+        width: calc(100vw - 24px);
+        height: 85vh;
+        min-height: 560px;
+        border-radius: 14px;
+      }
+    }
+
+    .map-frame iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .map-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body class="theme-gta">
@@ -271,42 +290,25 @@
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title">About GTA 6</h2>
-      <p class="section-sub">The basics, in case you haven't jumped in yet.</p>
+    <section aria-labelledby="map-title">
+      <h2 class="section-title" id="map-title">GTA 6 Interactive Map</h2>
+      <p class="section-sub">Every location, collectible and activity in Leonida, from gta6map.city. Drag to move, scroll to zoom.</p>
 
-      <div class="grid">
-        <div class="card">
-          <div class="emoji-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="8" r="3"/><path d="M21 21v-1.5a3.5 3.5 0 0 0-3-3.46"/></svg>
-          </div>
-          <h3>Lucia &amp; Jason</h3>
-          <p class="desc">Two leads in a Bonnie-and-Clyde style story. Lucia is the first female lead in a main GTA game.</p>
-        </div>
+      <div class="map-frame">
+        <iframe
+          src="https://gta6map.city/"
+          title="GTA 6 interactive map of Leonida (gta6map.city)"
+          loading="lazy"
+          allow="fullscreen; clipboard-write"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
 
-        <div class="card">
-          <div class="emoji-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-          </div>
-          <h3>Vice City &amp; Leonida</h3>
-          <p class="desc">A modern take on Vice City, plus the swamps, keys and small towns of Rockstar's Florida-inspired state.</p>
-        </div>
-
-        <div class="card">
-          <div class="emoji-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          </div>
-          <h3>Online mode</h3>
-          <p class="desc">Rockstar has said the new online multiplayer won't launch at the same time as the story game. It's coming later.</p>
-        </div>
-
-        <div class="card">
-          <div class="emoji-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          </div>
-          <h3>PC version</h3>
-          <p class="desc">Consoles only at launch. Rockstar hasn't announced a PC release date yet.</p>
-        </div>
+      <div class="map-actions">
+        <a class="btn" href="https://gta6map.city/" target="_blank" rel="noopener">
+          Open full screen on gta6map.city
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+        </a>
       </div>
     </section>
 

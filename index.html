@@ -14,35 +14,6 @@
       gap: 14px;
     }
 
-    .file-icon {
-      width: 48px;
-      height: 56px;
-      border-radius: 8px;
-      background: var(--blue-light);
-      color: var(--blue);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 8px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    /* folded corner */
-    .file-icon::before {
-      content: "";
-      position: absolute;
-      top: 0; right: 0;
-      border-width: 0 14px 14px 0;
-      border-style: solid;
-      border-color: #f4f7fc #f4f7fc var(--blue) var(--blue);
-      border-radius: 0 8px 0 4px;
-      opacity: 0.35;
-    }
-
     /* page link cards */
     .page-links { margin-bottom: 48px; }
 
@@ -152,58 +123,6 @@
         </a>
       </div>
     </section>
-
-    <h2 class="section-title">Files</h2>
-    <p class="section-sub">Everything in one place.</p>
-
-    <div class="grid">
-
-      <div class="card">
-        <div class="card-top">
-          <div class="file-icon">CSV</div>
-          <div>
-            <h3>Season Schedule</h3>
-            <div class="meta">Spreadsheet · CSV</div>
-          </div>
-        </div>
-        <p class="desc">Game dates, opponents and start times. Opens in Excel or Google Sheets.</p>
-        <a class="btn" href="files/season-schedule.csv" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Download
-        </a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <div class="file-icon">TXT</div>
-          <div>
-            <h3>Fan Notes</h3>
-            <div class="meta">Text document · TXT</div>
-          </div>
-        </div>
-        <p class="desc">A plain text file with notes and reminders.</p>
-        <a class="btn" href="files/fan-notes.txt" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Download
-        </a>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <div class="file-icon">HTML</div>
-          <div>
-            <h3>Game Day Checklist</h3>
-            <div class="meta">Web page · HTML</div>
-          </div>
-        </div>
-        <p class="desc">A printable checklist so you don't forget anything on game day.</p>
-        <a class="btn" href="files/game-day-checklist.html" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Download
-        </a>
-      </div>
-
-    </div>
   </main>
 
   <footer>

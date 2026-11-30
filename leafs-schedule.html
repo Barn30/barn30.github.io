@@ -155,6 +155,92 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+
+    /* ===== Three-column layout: schedule left, news middle, standings right ===== */
+    main.with-sidebar,
+    body.theme-leafs .banner-inner { max-width: 1480px; }
+
+    .page-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px 320px;
+      grid-template-areas: "schedule news standings";
+      gap: 28px;
+      align-items: start;
+    }
+
+    .col-schedule { grid-area: schedule; }
+    .col-news     { grid-area: news; }
+    .standings    { grid-area: standings; }
+
+    /* the news list is the last thing in its column, so no gap below it */
+    .col-news .news { margin-bottom: 0; }
+
+    /* medium screens: news above the schedule on the left, standings on the right
+       (news first so it isn't buried under all 84 games) */
+    @media (max-width: 1280px) {
+      .page-layout {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        grid-template-areas:
+          "news     standings"
+          "schedule standings";
+      }
+    }
+
+    /* phones: one column (news, schedule, standings) */
+    @media (max-width: 1000px) {
+      .page-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "news"
+          "schedule"
+          "standings";
+      }
+    }
+
+    /* ===== NHL standings ===== */
+    .standings .div-block { margin-bottom: 20px; }
+
+    .standings .div-block h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .standings table {
+      min-width: 0;
+      table-layout: fixed;
+      font-size: 0.85rem;
+    }
+
+    .standings th,
+    .standings td { padding: 7px 6px; }
+
+    .standings th:nth-child(1) { width: 28px; }
+    .standings th:nth-child(2) { width: auto; }
+    .standings th:nth-child(3),
+    .standings th:nth-child(4),
+    .standings th:nth-child(5),
+    .standings th:nth-child(6) { width: 32px; }
+    .standings th:nth-child(7) { width: 42px; }
+
+    .standings th.num,
+    .standings td.num { text-align: center; }
+
+    .standings td.rank { color: var(--muted); text-align: center; }
+    .standings td.pts { font-weight: 700; color: var(--blue); }
+
+    .standings .team-logo { width: 22px; height: 22px; }
+
+    .standings tr.is-leafs td { background: #eaf1ff; font-weight: 700; }
+
+    .standings-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body class="theme-leafs">
@@ -181,7 +267,7 @@
     </div>
   </header>
 
-  <main>
+  <main class="with-sidebar">
     <div class="stats">
       <div class="stat next">
         <div class="label">Next game</div>
@@ -200,7 +286,10 @@
       </div>
     </div>
 
-    <h2 class="section-title">Latest News</h2>
+    <div class="page-layout">
+
+    <section class="col-news" aria-labelledby="news-title">
+    <h2 class="section-title" id="news-title">Latest News</h2>
     <p class="section-sub">What's been happening with the Leafs.</p>
     <p class="updated">Updated Nov 30, 2026</p>
 
@@ -239,13 +328,15 @@
         <a class="source" href="https://theleafsnation.com/news/maple-leafs-activate-kirill-marchenko-and-colton-sissons-from-ir-assign-artur-akhtyamov-to-ahls-toronto-marlies" target="_blank" rel="noopener">Read more at The Leafs Nation &rarr;</a>
       </article>
     </div>
+    </section><!-- /.col-news -->
 
-    <h2 class="section-title">Schedule</h2>
+    <section class="col-schedule" aria-labelledby="schedule-title">
+    <h2 class="section-title" id="schedule-title">Schedule</h2>
     <p class="section-sub">Every regular season game.</p>
 
     <div class="filters" role="group" aria-label="Filter games">
-      <button class="filter" data-filter="all" aria-pressed="true">All games</button>
-      <button class="filter" data-filter="upcoming" aria-pressed="false">Upcoming</button>
+      <button class="filter" data-filter="all" aria-pressed="false">All games</button>
+      <button class="filter" data-filter="upcoming" aria-pressed="true">Upcoming</button>
       <button class="filter" data-filter="played" aria-pressed="false">Results</button>
       <button class="filter" data-filter="home" aria-pressed="false">Home</button>
       <button class="filter" data-filter="away" aria-pressed="false">Away</button>
@@ -258,6 +349,21 @@
       check <a href="https://www.nhl.com/mapleleafs/schedule" target="_blank" rel="noopener">nhl.com/mapleleafs</a>
       before heading out. Results are up to date as of Nov 28, 2026.
     </p>
+    </section><!-- /.col-schedule -->
+
+    <aside class="standings" id="standings" aria-labelledby="standings-title">
+      <h2 class="section-title" id="standings-title">NHL Standings</h2>
+      <p class="section-sub" id="standings-status">Loading the latest standings…</p>
+
+      <div id="standings-body"></div>
+
+      <p class="standings-note">
+        Live from ESPN, refreshed each time you open the page.
+        <a href="https://www.nhl.com/standings" target="_blank" rel="noopener">Full standings on NHL.com</a>
+      </p>
+    </aside>
+
+    </div><!-- /.page-layout -->
   </main>
 
   <footer>
@@ -444,7 +550,109 @@
       });
     });
 
-    render("all");
+    render("upcoming");
+  </script>
+
+  <script>
+    // Live NHL standings by division, from ESPN's public standings feed.
+    (async function loadStandings() {
+      const status = document.getElementById("standings-status");
+      const body = document.getElementById("standings-body");
+      const URL = "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings?level=3";
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+
+      const statOf = (entry, name) => (entry.stats || []).find(s => s.name === name);
+      const num = (entry, name) => { const s = statOf(entry, name); return s ? Number(s.value) : 0; };
+      const show = (entry, name) => { const s = statOf(entry, name); return s ? s.displayValue : "–"; };
+
+      // ESPN abbreviation -> local logo file in files/logos/nhl/
+      const localLogo = abbr => `files/logos/nhl/${abbr === "UTA" ? "utah" : abbr.toLowerCase()}.png`;
+
+      function renderDivision(div) {
+        // ESPN's playoff seed already applies the NHL's official tiebreakers,
+        // so order by it; fall back to points if a seed is missing.
+        const seed = e => { const s = statOf(e, "playoffSeed"); const v = s ? Number(s.value) : NaN; return v > 0 ? v : Infinity; };
+        const entries = [...((div.standings && div.standings.entries) || [])].sort((a, b) =>
+          (seed(a) - seed(b)) || (num(b, "points") - num(a, "points")));
+
+        const block = el("div", "div-block");
+        block.appendChild(el("h3", null, (div.name || "").replace(/ Division$/, "")));
+
+        const wrap = el("div", "table-wrap");
+        const table = el("table");
+        const thead = el("thead");
+        const hr = el("tr");
+        [["#", "num"], ["Team", ""], ["GP", "num"], ["W", "num"], ["L", "num"], ["OT", "num"], ["PTS", "num"]]
+          .forEach(([label, cls]) => hr.appendChild(el("th", cls, label)));
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el("tbody");
+        entries.forEach((e, i) => {
+          const team = e.team || {};
+          const abbr = team.abbreviation || "";
+          const tr = el("tr", abbr === "TOR" ? "is-leafs" : "");
+
+          tr.appendChild(el("td", "rank", String(i + 1)));
+
+          const teamTd = el("td");
+          const cell = el("span", "team-cell");
+          const img = el("img", "team-logo");
+          img.alt = "";
+          img.src = localLogo(abbr);
+          const fallback = team.logos && team.logos[0] && team.logos[0].href;
+          img.addEventListener("error", () => {
+            if (fallback && img.src !== fallback) img.src = fallback;
+            else img.style.visibility = "hidden";
+          });
+          cell.appendChild(img);
+          cell.appendChild(el("span", null, abbr));
+          cell.title = team.displayName || abbr;
+          teamTd.appendChild(cell);
+          tr.appendChild(teamTd);
+
+          tr.appendChild(el("td", "num", show(e, "gamesPlayed")));
+          tr.appendChild(el("td", "num", show(e, "wins")));
+          tr.appendChild(el("td", "num", show(e, "losses")));
+          tr.appendChild(el("td", "num", show(e, "otLosses")));
+          tr.appendChild(el("td", "num pts", show(e, "points")));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        block.appendChild(wrap);
+        return block;
+      }
+
+      try {
+        const res = await fetch(URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const divisions = [];
+        for (const conf of data.children || []) {
+          for (const div of conf.children || []) divisions.push(div);
+        }
+        if (!divisions.length) throw new Error("No standings data");
+
+        // Leafs' division first, the rest in ESPN's order
+        divisions.sort((a, b) => /Atlantic/.test(b.name) - /Atlantic/.test(a.name));
+
+        body.replaceChildren(...divisions.map(renderDivision));
+
+        const season = data.season && data.season.displayName ? data.season.displayName + " season · " : "";
+        const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+        status.textContent = `${season}Updated ${time}`;
+      } catch (err) {
+        status.textContent = "Couldn't load the standings right now. Try refreshing, or use the NHL.com link below.";
+      }
+    })();
   </script>
 </body>
 </html>

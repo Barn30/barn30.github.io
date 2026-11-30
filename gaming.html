@@ -245,6 +245,65 @@
       display: flex;
       justify-content: flex-end;
     }
+
+    /* top row: current favourite + My PC box side by side */
+    .top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 48px;
+    }
+    .top-row > .feature { margin-bottom: 0; }
+    .top-row > section + section { margin-top: 0; }
+
+    @media (max-width: 860px) {
+      .top-row { grid-template-columns: 1fr; }
+    }
+
+    /* My PC specs box */
+    .pc-box {
+      background: var(--gta-deep);
+      border: 1px solid rgba(255,79,160,0.35);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 16px 40px rgba(42,15,79,0.35);
+    }
+
+    .pc-box h2 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+      color: var(--ink);
+    }
+
+    .pc-box .badge {
+      background: linear-gradient(90deg, var(--gta-pink), var(--gta-orange));
+      color: var(--white);
+    }
+
+    .spec-list { list-style: none; }
+
+    .spec-list li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(255,79,160,0.18);
+    }
+    .spec-list li:first-child { border-top: 0; padding-top: 0; }
+    .spec-list li:last-child { padding-bottom: 0; }
+
+    .spec-list .k {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+      color: var(--gta-orange);
+    }
+    .spec-list .v { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+    .spec-list .sub { font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body class="theme-gta">
@@ -273,11 +332,12 @@
 
   <main>
 
+    <div class="top-row">
     <section class="feature" aria-labelledby="gta-title">
       <div class="feature-inner">
         <span class="badge">Current favourite</span>
         <h2 id="gta-title">Grand Theft Auto VI</h2>
-        <p class="tagline">Rockstar's return to Vice City, and the game I can't put down.</p>
+        <p class="tagline">Rockstar's return to Vice City.</p>
 
         <div class="facts">
           <div class="fact"><div class="k">Developer</div><div class="v">Rockstar Games</div></div>
@@ -292,6 +352,39 @@
         </a>
       </div>
     </section>
+
+    <section class="pc-box" id="my-pc" aria-labelledby="pc-title">
+      <span class="badge">My setup</span>
+      <h2 id="pc-title">My PC</h2>
+
+      <ul class="spec-list">
+        <li>
+          <div class="k">Processor</div>
+          <div class="v">AMD Ryzen 9 7950X3D</div>
+          <div class="sub">16 cores · 4.2 GHz base</div>
+        </li>
+        <li>
+          <div class="k">Graphics card</div>
+          <div class="v">AMD Radeon RX 9070 XT</div>
+          <div class="sub">16 GB VRAM</div>
+        </li>
+        <li>
+          <div class="k">Memory</div>
+          <div class="v">Corsair 32 GB (2 × 16 GB)</div>
+          <div class="sub">6000 MHz · CL30</div>
+        </li>
+        <li>
+          <div class="k">Motherboard</div>
+          <div class="v">Gigabyte B650 EAGLE AX</div>
+          <div class="sub">AM5 · Wi-Fi</div>
+        </li>
+        <li>
+          <div class="k">Storage</div>
+          <div class="v">4.55 TB total</div>
+        </li>
+      </ul>
+    </section>
+    </div>
 
     <section aria-labelledby="map-title">
       <h2 class="section-title" id="map-title">GTA 6 Interactive Map</h2>

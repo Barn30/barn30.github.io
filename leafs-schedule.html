@@ -53,6 +53,158 @@
     .stat.next .small { color: rgba(255,255,255,0.8); }
     .stat.next .value { color: var(--white); }
 
+    /* big win/loss line in the "Last game" tile (bright shades so they read on the navy tile) */
+    .last-result {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 2rem;
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin: 6px 0 2px;
+    }
+    .last-result:empty { display: none; }
+    .last-result.win  { color: #4ade80; }
+    .last-result.loss { color: #ff6b6b; }
+
+    /* ===== Live game centre ===== */
+    .live-game {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-top: 5px solid #d62828;
+      border-radius: var(--radius);
+      padding: 18px 22px 14px;
+      margin-bottom: 24px;
+    }
+    .live-game[hidden] { display: none; }
+
+    .live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .live-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #d62828;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d62828;
+      animation: live-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes live-pulse { 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+    .live-clock {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--blue);
+    }
+
+    .live-board {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-team {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    #live-home { flex-direction: row-reverse; text-align: right; }
+
+    .live-team img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+
+    .live-team .lt-name {
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .live-team .lt-score {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--blue);
+      margin-left: auto;
+    }
+    #live-home .lt-score { margin-left: 0; margin-right: auto; }
+
+    .pp-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffd23f;
+      color: #3d2c00;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .live-dash {
+      font-family: "Oswald", sans-serif;
+      font-size: 2rem;
+      color: var(--muted);
+    }
+
+    .live-stats {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f8;
+      font-size: 0.95rem;
+    }
+    .live-stats .ls-away { text-align: left; font-weight: 700; color: var(--blue); }
+    .live-stats .ls-home { text-align: right; font-weight: 700; color: var(--blue); }
+    .live-stats .ls-label {
+      text-align: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .live-foot { margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .live-game { padding: 14px 14px 12px; }
+      .live-team { flex-direction: column; text-align: center; gap: 6px; }
+      #live-home { flex-direction: column; text-align: center; }
+      /* score straight under the logo so both scores line up, name and badge below */
+      .live-team .lt-score, #live-home .lt-score { margin: 0; font-size: 2.4rem; order: 1; }
+      .live-team > div:not(.lt-score) { order: 2; }
+      .live-board { align-items: start; }
+      /* sit the dash level with the scores (40px logo + 6px gap above them) */
+      .live-dash { align-self: start; line-height: 1; margin-top: calc(46px + 0.2rem); }
+      .live-team img { width: 40px; height: 40px; }
+      .live-team .lt-name { font-size: 0.85rem; }
+    }
+
     /* filters */
     .filters {
       display: flex;
@@ -394,9 +546,37 @@
   </header>
 
   <main class="with-sidebar">
+    <!-- Live game centre: only shown while a Leafs game is being played -->
+    <section class="live-game" id="live-game" aria-labelledby="live-title" hidden>
+      <div class="live-head">
+        <h2 class="live-title" id="live-title"><span class="live-dot" aria-hidden="true"></span>Live</h2>
+        <span class="live-clock" id="live-clock"></span>
+      </div>
+      <div class="live-board">
+        <div class="live-team" id="live-away"></div>
+        <div class="live-dash" aria-hidden="true">–</div>
+        <div class="live-team" id="live-home"></div>
+      </div>
+      <div class="live-stats">
+        <div class="ls-away" id="live-shots-away">–</div>
+        <div class="ls-label">Shots on goal</div>
+        <div class="ls-home" id="live-shots-home">–</div>
+        <div class="ls-away" id="live-pp-away">–</div>
+        <div class="ls-label">Power plays (goals/chances)</div>
+        <div class="ls-home" id="live-pp-home">–</div>
+      </div>
+      <p class="live-foot" id="live-foot">Live from ESPN · updates every 20 seconds</p>
+    </section>
+
     <div class="stats">
       <div class="stat next">
-        <div class="label">Next game</div>
+        <div class="label">Last game</div>
+        <div class="value" id="last-opp">–</div>
+        <div class="last-result" id="last-result"></div>
+        <div class="small" id="last-when"></div>
+      </div>
+      <div class="stat next">
+        <div class="label" id="next-label">Next game</div>
         <div class="value" id="next-opp">–</div>
         <div class="small" id="next-when"></div>
       </div>
@@ -424,9 +604,10 @@
     <section class="col-news" id="sec-news" aria-labelledby="news-title">
     <h2 class="section-title" id="news-title">Latest News</h2>
     <p class="section-sub">What's been happening with the Leafs.</p>
-    <p class="updated">Updated Nov 30, 2026</p>
+    <p class="updated" id="news-status">Loading the latest news…</p>
 
-    <div class="news">
+    <!-- hand-written stories below are a backup, replaced by the live feed when it loads -->
+    <div class="news" id="news-list">
       <article class="news-item">
         <div class="news-date">Nov 30, 2026 · Up next</div>
         <h3>Leafs host the Flyers tonight</h3>
@@ -480,7 +661,7 @@
     <p class="note">
       All times are Eastern. Home games are at Scotiabank Arena. Start times can change, so
       check <a href="https://www.nhl.com/mapleleafs/schedule" target="_blank" rel="noopener">nhl.com/mapleleafs</a>
-      before heading out. Results are up to date as of Nov 28, 2026.
+      before heading out. <span id="results-asof">Loading the latest results…</span>
     </p>
     </section><!-- /.col-schedule -->
 
@@ -491,7 +672,7 @@
       <div id="standings-body"></div>
 
       <p class="standings-note">
-        Live from ESPN, refreshed each time you open the page.
+        Live from ESPN, refreshed automatically while the page is open.
         <a href="https://www.nhl.com/standings" target="_blank" rel="noopener">Full standings on NHL.com</a>
       </p>
     </aside>
@@ -504,8 +685,9 @@
   </footer>
 
   <script>
+    // Backup schedule, used only if the live ESPN feed below can't be reached.
     // date, opponent, home (true) or away (false), time (ET), result if played
-    const games = [
+    let games = [
       ["2026-09-29", "Montreal Canadiens",    true,  "7:00 PM", "L 3-2"],
       ["2026-09-30", "New York Islanders",    true,  "7:30 PM", "W 2-1"],
       ["2026-10-03", "Ottawa Senators",       true,  "7:00 PM", "L 3-2"],
@@ -534,7 +716,7 @@
       ["2026-11-23", "New York Islanders",    false, "",        "W 4-2"],
       ["2026-11-27", "Boston Bruins",         false, "1:00 PM", "W 3-1"],
       ["2026-11-28", "Pittsburgh Penguins",   false, "",        "L 3-2 OT"],
-      ["2026-11-30", "Philadelphia Flyers",   true,  "7:30 PM"],
+      ["2026-11-30", "Philadelphia Flyers",   true,  "7:30 PM", "W 3-2"],
       ["2026-12-03", "Florida Panthers",      true,  "7:00 PM"],
       ["2026-12-05", "Carolina Hurricanes",   false, "7:00 PM"],
       ["2026-12-09", "Dallas Stars",          false, "7:30 PM"],
@@ -592,7 +774,7 @@
       ["2027-04-10", "New York Rangers",      false, "7:00 PM"]
     ].map(([date, opp, home, time, result]) => ({
       date: new Date(date + "T12:00:00"),
-      opp, home, time, result: result || null
+      opp, home, time, result: result || null, live: null
     }));
 
     // ESPN-style abbreviations used for the logo files in files/logos/nhl/
@@ -614,26 +796,65 @@
     const fmtDay = d => d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
     const fmtMonth = d => d.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 
-    // Record and points from results
-    let w = 0, l = 0, otl = 0;
-    for (const g of games) {
-      if (!g.result) continue;
-      if (g.result.startsWith("W")) w++;
-      else if (/OT|SO/.test(g.result)) otl++;
-      else l++;
-    }
-    document.getElementById("record").textContent = `${w}-${l}-${otl}`;
-    document.getElementById("points").textContent = `${w * 2 + otl} points`;
+    // the game the tile and highlighted row point at; set by updateStats()
+    let next = null;
 
-    const upcoming = games.filter(g => !g.result);
-    document.getElementById("left").textContent = upcoming.length;
+    // Record, points, games left and the next (or live) game
+    function updateStats() {
+      let w = 0, l = 0, otl = 0;
+      for (const g of games) {
+        if (!g.result) continue;
+        if (g.result.startsWith("W")) w++;
+        else if (/OT|SO/.test(g.result)) otl++;
+        else l++;
+      }
+      document.getElementById("record").textContent = `${w}-${l}-${otl}`;
+      document.getElementById("points").textContent = `${w * 2 + otl} points`;
 
-    const next = upcoming[0];
-    if (next) {
-      document.getElementById("next-opp").innerHTML = `<span class="team-cell">${logo(next.opp)}${next.home ? "vs" : "@"} ${next.opp}</span>`;
-      document.getElementById("next-when").textContent =
-        fmtDay(next.date) + (next.time ? " · " + next.time + " ET" : "") +
-        (next.home ? " · Scotiabank Arena" : "");
+      const upcoming = games.filter(g => !g.result);
+      document.getElementById("left").textContent = upcoming.length;
+
+      // A game in progress counts as "next". Otherwise skip any game from a past
+      // day that has no result yet (only possible with the backup data).
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      next = upcoming.find(g => g.live) || upcoming.find(g => g.date >= today) || null;
+
+      // Last game: the most recent game with a final result
+      const played = games.filter(g => g.result);
+      const last = played[played.length - 1];
+      const lastOpp = document.getElementById("last-opp");
+      const lastWhen = document.getElementById("last-when");
+      const lastResult = document.getElementById("last-result");
+      if (last) {
+        const [wl, score, extra] = last.result.split(" ");
+        const won = wl === "W";
+        lastOpp.innerHTML = `<span class="team-cell">${logo(last.opp)}${last.home ? "vs" : "@"} ${last.opp}</span>`;
+        lastResult.textContent = (won ? "Won " : "Lost ") + score +
+          (extra === "OT" || extra === "SO" ? " " + extra : "");
+        lastResult.className = "last-result " + (won ? "win" : "loss");
+        lastWhen.textContent = "Final · " + fmtDay(last.date);
+      } else {
+        lastOpp.textContent = "No games yet";
+        lastResult.textContent = "";
+        lastResult.className = "last-result";
+        lastWhen.textContent = "";
+      }
+
+      const label = document.getElementById("next-label");
+      const opp = document.getElementById("next-opp");
+      const when = document.getElementById("next-when");
+      if (!next) {
+        label.textContent = "Next game";
+        opp.textContent = "Season complete";
+        when.textContent = "";
+        return;
+      }
+      label.textContent = next.live ? "Live now" : "Next game";
+      opp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.home ? "vs" : "@"} ${next.opp}</span>`;
+      when.textContent = next.live
+        ? next.live
+        : fmtDay(next.date) + (next.time ? " · " + next.time + " ET" : "") +
+          (next.home ? " · Scotiabank Arena" : "");
     }
 
     function resultClass(r) {
@@ -681,6 +902,8 @@
         for (const g of grp.rows) {
           const last = g.result
             ? `<span class="res ${resultClass(g.result)}">${g.result}</span>`
+            : g.live ? `<strong>${g.live}</strong>`
+            : g.note ? g.note
             : (g.time ? g.time + " ET" : "TBA");
           out.push(`<tr class="${g === next ? "is-next" : ""}">
             <td>${fmtDay(g.date)}</td>
@@ -691,6 +914,12 @@
         out.push(`</tbody></table></div></section>`);
         return out.join("");
       };
+
+      // "All games": the whole season in order, first game to last, every month open
+      if (filter === "all") {
+        box.innerHTML = groups.map(monthHtml).join("");
+        return;
+      }
 
       const rest = groups.filter((_, i) => i !== fi);
       const restCount = rest.reduce((n, grp) => n + grp.rows.length, 0);
@@ -711,21 +940,281 @@
 
     // remembers whether "rest of the season" is open when switching filters
     let restOpen = false;
+    let currentFilter = "upcoming";
 
     document.querySelectorAll(".filter").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", "false"));
         btn.setAttribute("aria-pressed", "true");
-        render(btn.dataset.filter);
+        currentFilter = btn.dataset.filter;
+        render(currentFilter);
       });
     });
 
-    render("upcoming");
+    updateStats();
+    render(currentFilter);
+
+    // ===== Live schedule and results from ESPN's public feed =====
+    // Replaces the backup list above, so results, start times and the next game
+    // stay current without editing this file. Checks again every minute during a
+    // game and every 10 minutes otherwise.
+    const SCHEDULE_URL = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/tor/schedule";
+    const ET = "America/Toronto";
+    const etDate = iso => {
+      // calendar day in Toronto, stored at noon local time like the backup data
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date(iso)).reduce((o, x) => (o[x.type] = x.value, o), {});
+      return new Date(`${p.year}-${p.month}-${p.day}T12:00:00`);
+    };
+    const etTime = iso => new Date(iso)
+      .toLocaleTimeString("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit" });
+
+    function fromEspn(ev) {
+      const c = (ev.competitions || [])[0];
+      if (!c) return null;
+      const us = c.competitors.find(t => t.team && t.team.abbreviation === "TOR");
+      const them = c.competitors.find(t => t !== us);
+      if (!us || !them) return null;
+
+      const st = (c.status && c.status.type) || {};
+      const score = t => t.score && t.score.displayValue != null ? Number(t.score.displayValue) : null;
+      const ours = score(us), theirs = score(them);
+      const g = {
+        date: etDate(ev.date),
+        opp: them.team.displayName,
+        home: us.homeAway === "home",
+        time: c.timeValid === false ? "" : etTime(ev.date),
+        result: null, live: null, note: null,
+        id: ev.id, start: new Date(ev.date)       // used by the live game centre
+      };
+
+      if (st.completed && ours != null && theirs != null) {
+        const extra = /SO/.test(st.detail || "") ? " SO"
+          : (/OT/.test(st.detail || "") || (c.status.period || 0) > 3) ? " OT" : "";
+        g.result = `${ours > theirs ? "W" : "L"} ${Math.max(ours, theirs)}-${Math.min(ours, theirs)}${extra}`;
+      } else if (st.state === "in") {
+        g.live = `TOR ${ours ?? 0}–${theirs ?? 0} ${them.team.abbreviation} · ${(st.shortDetail || "Live").replace(/\s+-\s+/, " · ")}`;
+      } else if (/POSTPONED|CANCELED|SUSPENDED/.test(st.name || "")) {
+        g.note = st.description || "Postponed";
+      }
+      return g;
+    }
+
+    let refreshTimer = null;
+    async function loadLiveSchedule() {
+      let liveNow = false;
+      try {
+        const res = await fetch(SCHEDULE_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const fresh = (data.events || []).map(fromEspn).filter(Boolean)
+          .filter(g => logoCode[g.opp])            // regular-season NHL opponents only
+          .sort((a, b) => a.date - b.date);
+        if (fresh.length) {
+          for (const g of fresh) {
+            if (!g.result && knownFinals.has(g.id)) { g.result = knownFinals.get(g.id); g.live = null; }
+          }
+          games = fresh;
+          liveNow = games.some(g => g.live);
+          updateStats();
+          render(currentFilter);
+          const t = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          document.getElementById("results-asof").textContent = `Results update automatically (last checked ${t}).`;
+          checkLiveGame();   // the live game centre needs ESPN's game ids from this feed
+        }
+      } catch (err) {
+        // keep showing the backup schedule
+        const note = document.getElementById("results-asof");
+        if (/^Loading/.test(note.textContent)) note.textContent = "Couldn't reach the live results feed, so results may be out of date.";
+      }
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadLiveSchedule, liveNow ? 60 * 1000 : 10 * 60 * 1000);
+    }
+    loadLiveSchedule();
+
+    // catch up straight away when someone comes back to an open tab
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadLiveSchedule();
+    });
+
+    // ===== Live game centre: score, shots, period and power play =====
+    // While a Leafs game is on, reads ESPN's game summary (score, shots, clock,
+    // play-by-play) and its "situation" feed (is a power play on) every 20 seconds.
+    // The section stays hidden the rest of the time.
+    const LIVE_POLL = 20 * 1000;
+    const IDLE_CHECK = 60 * 1000;
+    const liveBox = document.getElementById("live-game");
+    const finishedIds = new Set();
+    const knownFinals = new Map();   // game id -> result seen by the live box, in case the schedule feed lags
+    let liveTimer = null, liveBusy = false;
+
+    const liveLogo = abbr => `files/logos/nhl/${abbr === "UTA" ? "utah" : abbr.toLowerCase()}.png`;
+    const statVal = (box, name) => {
+      const s = ((box && box.statistics) || []).find(x => x.name === name);
+      return s ? s.displayValue : null;
+    };
+
+    // The game to watch: started (or about to), not finished, under 6 hours old.
+    function liveCandidate() {
+      const now = Date.now();
+      return games.find(g => g.id && g.start && !g.result && !g.note && !finishedIds.has(g.id) &&
+        now >= g.start.getTime() - 5 * 60 * 1000 &&
+        now - g.start.getTime() < 6 * 60 * 60 * 1000) || null;
+    }
+
+    // Which team (ESPN team id) has the power play, or null.
+    // ESPN marks each play's strength from that team's side: "power-play" means the
+    // team on the play has the extra skater, "short-handed" means the other team does.
+    function powerPlayTeam(plays, situation, ids) {
+      if (situation && situation.powerPlay === false) return null;
+      const other = id => ids.find(x => x !== id) || null;
+      for (let i = plays.length - 1; i >= 0; i--) {
+        const p = plays[i];
+        const team = p.team && p.team.id != null ? String(p.team.id) : null;
+        if (!team || !ids.includes(team)) continue;          // stoppages, period ends, etc.
+        const str = (p.strength && p.strength.abbreviation) || "";
+        if (str === "power-play") return team;
+        if (str === "short-handed") return other(team);
+        // A penalty was just called: the play-by-play only shows the new strength
+        // from the next play, so use the situation feed to confirm the power play.
+        if (p.type && p.type.penaltyMinutes && situation && situation.powerPlay === true) return other(team);
+        return null;                                           // latest play is even strength
+      }
+      return null;
+    }
+
+    function teamBlock(el, comp, hasPP) {
+      const t = comp.team || {};
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = liveLogo(t.abbreviation || "");
+      const fallback = t.logos && t.logos[0] && t.logos[0].href;
+      img.addEventListener("error", () => {
+        if (fallback && img.src !== fallback) img.src = fallback;
+        else img.style.visibility = "hidden";
+      });
+
+      const info = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "lt-name";
+      name.textContent = t.displayName || t.abbreviation || "";
+      info.appendChild(name);
+      if (hasPP) {
+        const badge = document.createElement("span");
+        badge.className = "pp-badge";
+        badge.textContent = "Power play";
+        info.appendChild(badge);
+      }
+
+      const score = document.createElement("div");
+      score.className = "lt-score";
+      score.textContent = comp.score != null && comp.score !== "" ? comp.score : "0";
+
+      el.replaceChildren(img, info, score);
+    }
+
+    function hideLive() { liveBox.hidden = true; }
+
+    async function checkLiveGame() {
+      if (liveBusy) return;
+      liveBusy = true;
+      let wait = IDLE_CHECK;
+      try {
+        const game = liveCandidate();
+        if (!game) { hideLive(); return; }
+
+        const base = `https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/${game.id}/competitions/${game.id}`;
+        const [sumRes, sitRes] = await Promise.allSettled([
+          fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${game.id}`, { cache: "no-store" })
+            .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+          fetch(`${base}/situation`, { cache: "no-store" })
+            .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        ]);
+        if (sumRes.status !== "fulfilled") { wait = LIVE_POLL; return; }  // try again soon, keep what's shown
+        const data = sumRes.value;
+        const situation = sitRes.status === "fulfilled" ? sitRes.value : null;
+
+        const comp = data.header && data.header.competitions && data.header.competitions[0];
+        const st = (comp && comp.status && comp.status.type) || {};
+        const away = comp && comp.competitors.find(c => c.homeAway === "away");
+        const home = comp && comp.competitors.find(c => c.homeAway === "home");
+        if (!away || !home) { hideLive(); return; }
+
+        if (st.state === "post" || st.completed) {
+          // game over: hide the live box, show the final straight away, then
+          // reload the schedule so everything else matches ESPN
+          finishedIds.add(game.id);
+          hideLive();
+          const us = home.team && home.team.abbreviation === "TOR" ? home : away;
+          const them = us === home ? away : home;
+          const ours = Number(us.score), theirs = Number(them.score);
+          if (us.score != null && them.score != null && !isNaN(ours) && !isNaN(theirs) && ours !== theirs) {
+            const extra = /SO/.test(st.detail || "") ? " SO" : /OT/.test(st.detail || "") ? " OT" : "";
+            game.result = `${ours > theirs ? "W" : "L"} ${Math.max(ours, theirs)}-${Math.min(ours, theirs)}${extra}`;
+            game.live = null;
+            knownFinals.set(game.id, game.result);
+            updateStats();
+            render(currentFilter);
+          }
+          loadLiveSchedule();
+          return;
+        }
+        if (st.state !== "in") { hideLive(); wait = IDLE_CHECK; return; }   // not started yet (or delayed)
+
+        wait = LIVE_POLL;
+        const ids = [String(away.id), String(home.id)];
+        const pp = powerPlayTeam(data.plays || [], situation, ids);
+
+        teamBlock(document.getElementById("live-away"), away, pp === String(away.id));
+        teamBlock(document.getElementById("live-home"), home, pp === String(home.id));
+
+        const clock = (st.shortDetail || st.detail || "In progress").replace(/\s+-\s+/, " · ");
+        document.getElementById("live-clock").textContent = clock;
+
+        const boxFor = c => ((data.boxscore && data.boxscore.teams) || [])
+          .find(b => b.team && String(b.team.id) === String(c.id));
+        const awayBox = boxFor(away), homeBox = boxFor(home);
+        const ppText = b => {
+          const g = statVal(b, "powerPlayGoals"), o = statVal(b, "powerPlayOpportunities");
+          return g != null && o != null ? `${g}/${o}` : "–";
+        };
+        document.getElementById("live-shots-away").textContent = statVal(awayBox, "shotsTotal") ?? "–";
+        document.getElementById("live-shots-home").textContent = statVal(homeBox, "shotsTotal") ?? "–";
+        document.getElementById("live-pp-away").textContent = ppText(awayBox);
+        document.getElementById("live-pp-home").textContent = ppText(homeBox);
+
+        const t = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+        document.getElementById("live-foot").textContent = `Live from ESPN · updates every 20 seconds · last update ${t}`;
+        liveBox.hidden = false;
+
+        // keep the "Live now" tile and schedule row in step with the live score
+        const us = home.team && home.team.abbreviation === "TOR" ? home : away;
+        const them = us === home ? away : home;
+        const liveText = `TOR ${us.score || 0}–${them.score || 0} ${them.team.abbreviation} · ${clock}`;
+        if (game.live !== liveText) {
+          game.live = liveText;
+          updateStats();
+          render(currentFilter);
+        }
+      } catch (err) {
+        wait = LIVE_POLL;   // something went wrong: keep what's shown and try again soon
+      } finally {
+        liveBusy = false;
+        clearTimeout(liveTimer);
+        liveTimer = setTimeout(checkLiveGame, wait);
+      }
+    }
+    checkLiveGame();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkLiveGame();
+    });
   </script>
 
   <script>
     // Live NHL standings by division, from ESPN's public standings feed.
-    (async function loadStandings() {
+    (function () {
+    let loadedOnce = false;
+    async function loadStandings() {
       const status = document.getElementById("standings-status");
       const body = document.getElementById("standings-body");
       const URL = "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings?level=3";
@@ -819,9 +1308,88 @@
         const season = data.season && data.season.displayName ? data.season.displayName + " season · " : "";
         const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
         status.textContent = `${season}Updated ${time}`;
+        loadedOnce = true;
       } catch (err) {
-        status.textContent = "Couldn't load the standings right now. Try refreshing, or use the NHL.com link below.";
+        // if a later refresh fails, keep showing the standings already on screen
+        if (!loadedOnce) status.textContent = "Couldn't load the standings right now. Try refreshing, or use the NHL.com link below.";
       }
+    }
+    loadStandings();
+    setInterval(loadStandings, 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadStandings();
+    });
+    })();
+  </script>
+
+  <script>
+    // Latest Leafs news from ESPN's public news feed. Keeps Leafs stories, game
+    // recaps and previews; skips video clips and league-wide roundups.
+    (function () {
+      const URL = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news?team=21&limit=30";
+      const MAX = 6;
+      const status = document.getElementById("news-status");
+      const list = document.getElementById("news-list");
+      let loadedOnce = false;
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      const fmt = d => d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+      const kind = { Recap: "Game recap", Preview: "Game preview" };
+
+      function isLeafsStory(a) {
+        if (a.type === "Media" || !a.headline) return false;
+        const teams = (a.categories || []).filter(c => c.type === "team");
+        const leafs = teams.some(c => c.teamId === 21 || /Maple Leafs/.test(c.description || ""));
+        return leafs && teams.length <= 4;   // more teams than that is a league roundup
+      }
+
+      async function loadNews() {
+        try {
+          const res = await fetch(URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const articles = (data.articles || []).filter(isLeafsStory)
+            .sort((a, b) => new Date(b.published) - new Date(a.published))
+            .slice(0, MAX);
+          if (!articles.length) throw new Error("No articles");
+
+          list.replaceChildren(...articles.map(a => {
+            const item = el("article", "news-item");
+            const when = new Date(a.published);
+            item.appendChild(el("div", "news-date", fmt(when) + (kind[a.type] ? " · " + kind[a.type] : "")));
+            item.appendChild(el("h3", null, a.headline));
+            const desc = (a.description || "").replace(/^[\s—–-]+/, "");
+            if (desc && desc !== a.headline) item.appendChild(el("p", null, desc));
+            const href = a.links && a.links.web && a.links.web.href;
+            if (href) {
+              const link = el("a", "source", "Read more at ESPN →");
+              link.href = href.replace(/^http:/, "https:");
+              link.target = "_blank";
+              link.rel = "noopener";
+              item.appendChild(link);
+            }
+            return item;
+          }));
+
+          const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          status.textContent = `Live from ESPN · updated ${time}`;
+          loadedOnce = true;
+        } catch (err) {
+          // keep the stories already on screen (the backup ones on first load)
+          if (!loadedOnce) status.textContent = "Couldn't load the latest news, so these stories may be out of date.";
+        }
+      }
+
+      loadNews();
+      setInterval(loadNews, 15 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadNews();
+      });
     })();
   </script>
   <script>

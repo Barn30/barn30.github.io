@@ -1080,10 +1080,18 @@
 
     document.querySelectorAll(".filter").forEach(btn => {
       btn.addEventListener("click", () => {
+        const before = btn.getBoundingClientRect().top;
         document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", "false"));
         btn.setAttribute("aria-pressed", "true");
         currentFilter = btn.dataset.filter;
         render(currentFilter);
+        // The new view can be much shorter or longer than the old one, which made the
+        // page jump (e.g. down to the news). Keep the clicked button where it was on
+        // screen so the new view starts right below it.
+        const after = btn.getBoundingClientRect().top;
+        if (Math.abs(after - before) > 1) {
+          window.scrollTo({ top: window.scrollY + after - before, behavior: "instant" });
+        }
       });
     });
 

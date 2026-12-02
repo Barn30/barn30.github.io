@@ -43,6 +43,35 @@
 
     .stat .small { font-size: 0.9rem; color: var(--muted); }
 
+    /* Record + Games left: two compact tiles stacked in one column to save space */
+    .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(190px, 0.65fr); }
+    /* the stack fills the row's height, so its two tiles line up with the
+       tops and bottoms of the Last game / Next game tiles */
+    .stat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-self: stretch;
+      min-width: 0;
+    }
+    .stat-stack .stat { flex: 1 1 0; }
+    .stat.compact {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat.compact .label { font-size: 0.72rem; }
+    .stat.compact .value { font-size: 1.4rem; margin-top: 2px; }
+    .stat.compact .small { font-size: 0.82rem; line-height: 1.4; }
+
+    /* narrower screens: big tiles full width, the two compact tiles side by side */
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .stat-stack { flex-direction: row; align-self: stretch; }
+      .stat-stack .stat { flex: 1 1 0; min-width: 0; }
+    }
+
     .stat.next {
       background: var(--blue);
       border-color: var(--blue);
@@ -643,15 +672,17 @@
         <div class="value" id="next-opp">–</div>
         <div class="small" id="next-when"></div>
       </div>
-      <div class="stat">
-        <div class="label">Record (W-L)</div>
-        <div class="value" id="record">–</div>
-        <div class="small" id="record-sub"></div>
-      </div>
-      <div class="stat">
-        <div class="label">Games left</div>
-        <div class="value" id="left">–</div>
-        <div class="small" id="season-end"></div>
+      <div class="stat-stack">
+        <div class="stat compact">
+          <div class="label">Record (W-L)</div>
+          <div class="value" id="record">–</div>
+          <div class="small" id="record-sub"></div>
+        </div>
+        <div class="stat compact">
+          <div class="label">Games left</div>
+          <div class="value" id="left">–</div>
+          <div class="small" id="season-end"></div>
+        </div>
       </div>
     </div>
 
@@ -915,7 +946,7 @@
         const s = backupNext();
         nextLabel.textContent = "Next series";
         if (s) {
-          nextOpp.innerHTML = `<span class="team-cell">${logo(s.opp)}${s.home ? "vs" : "@"} ${s.opp}</span>`;
+          nextOpp.innerHTML = `<span class="team-cell">${logo(s.opp)}${s.opp}</span>`;
           nextWhen.textContent = dateRange(s) + (s.note ? " · " + s.note : "");
         } else {
           nextOpp.textContent = "Season complete";
@@ -974,7 +1005,7 @@
         return;
       }
       nextLabel.textContent = next.live ? "Live now" : "Next game";
-      nextOpp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.home ? "vs" : "@"} ${next.opp}</span>`;
+      nextOpp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.opp}</span>`;
       if (next.live) {
         nextWhen.textContent = next.live;
       } else {

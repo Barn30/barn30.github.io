@@ -44,6 +44,35 @@
 
     .stat .small { font-size: 0.9rem; color: var(--muted); }
 
+    /* Record + Games left: two compact tiles stacked in one column to save space */
+    .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(190px, 0.65fr); }
+    /* the stack fills the row's height, so its two tiles line up with the
+       tops and bottoms of the Last game / Next game tiles */
+    .stat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-self: stretch;
+      min-width: 0;
+    }
+    .stat-stack .stat { flex: 1 1 0; }
+    .stat.compact {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat.compact .label { font-size: 0.72rem; }
+    .stat.compact .value { font-size: 1.4rem; margin-top: 2px; }
+    .stat.compact .small { font-size: 0.82rem; line-height: 1.4; }
+
+    /* narrower screens: big tiles full width, the two compact tiles side by side */
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .stat-stack { flex-direction: row; align-self: stretch; }
+      .stat-stack .stat { flex: 1 1 0; min-width: 0; }
+    }
+
     .stat.next {
       background: var(--blue);
       border-color: var(--blue);
@@ -347,41 +376,73 @@
       color: var(--muted);
     }
 
-    /* Results tab: one clickable tile per month, coloured by that month's win % */
-    .month-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    /* Results tab: one dropdown per month; the record badge is coloured by win % */
+    .month-drop { margin-bottom: 12px; }
 
-    .month-tab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 10px 8px;
-      border: 0;
-      border-radius: var(--radius);
-      color: var(--white);
-      font-family: inherit;
+    .month-drop > summary {
+      list-style: none;
       cursor: pointer;
-      /* hover lift comes from the shared tab rules in styles.css */
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      user-select: none;
     }
-    /* the month being shown gets a ring (colours stay full strength so the bands read clearly) */
-    .month-tab[aria-pressed="true"] {
-      box-shadow: 0 0 0 3px var(--page-bg), 0 0 0 6px var(--blue);
+    .month-drop > summary::-webkit-details-marker { display: none; }
+    .month-drop > summary:hover { border-color: var(--blue); }
+    .month-drop > summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .month-drop[open] > summary { border-color: var(--blue); margin-bottom: 10px; }
+
+    .month-drop .md-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--blue); }
+    .month-drop[open] .md-chev { transform: rotate(90deg); }
+
+    .month-drop .md-name {
+      flex: 1;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    .month-tab:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 4px; }
 
-    .month-tab .mt-name { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-    .month-tab .mt-rec { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
-    .month-tab .mt-pct { font-size: 0.8rem; font-weight: 600; }
+    .month-drop .md-rec {
+      padding: 6px 20px;
+      border-radius: 999px;
+      color: var(--white);
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
 
-    .month-tab.hot,    .lg.hot    { background: #0b5d2a; }   /* over .750 */
-    .month-tab.good,   .lg.good   { background: #1a7f3f; }   /* .500 to .750 */
-    .month-tab.cold,   .lg.cold   { background: #c62828; }   /* .250 to .499 */
-    .month-tab.frozen, .lg.frozen { background: #7a1414; }   /* under .250 */
+    .month-drop .md-pct {
+      min-width: 46px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .month-drop > summary { gap: 8px; padding: 10px 12px; }
+      .month-drop .md-name { font-size: 1rem; }
+      .month-drop .md-rec { padding: 5px 14px; font-size: 1.2rem; }
+      .month-drop .md-pct { min-width: 40px; font-size: 0.9rem; }
+    }
+
+    .month-drop .table-wrap { margin-bottom: 18px; }
+
+    /* record colour by win %: green .750+, yellow .500-.749, dark red under .500 */
+    .md-rec.green,  .lg.green  { background: #1a7f3f; }
+    .md-rec.yellow, .lg.yellow { background: #f2c230; }
+    .md-rec.yellow             { color: #3a2c00; }        /* dark text: white is unreadable on yellow */
+    .md-rec.red,    .lg.red    { background: #7a1414; }
 
     .month-legend {
       font-size: 0.8rem;
@@ -780,15 +841,17 @@
         <div class="small" id="next-when"></div>
         <div class="opp-info" id="opp-info" hidden></div>
       </div>
-      <div class="stat">
-        <div class="label">Record (W-L-OTL)</div>
-        <div class="value" id="record">–</div>
-        <div class="small" id="points"></div>
-      </div>
-      <div class="stat">
-        <div class="label">Games left</div>
-        <div class="value" id="left">–</div>
-        <div class="small">Season ends Sat, Apr 10 at NY Rangers</div>
+      <div class="stat-stack">
+        <div class="stat compact">
+          <div class="label">Record (W-L-OTL)</div>
+          <div class="value" id="record">–</div>
+          <div class="small" id="points"></div>
+        </div>
+        <div class="stat compact">
+          <div class="label">Games left</div>
+          <div class="value" id="left">–</div>
+          <div class="small">Season ends Sat, Apr 10 at NY Rangers</div>
+        </div>
       </div>
     </div>
 
@@ -1073,7 +1136,7 @@
         return;
       }
       label.textContent = next.live ? "Live now" : "Next game";
-      opp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.home ? "vs" : "@"} ${next.opp}</span>`;
+      opp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.opp}</span>`;
       when.textContent = next.live
         ? next.live
         : fmtDay(next.date) + (next.time ? " · " + next.time + " ET" : "") +
@@ -1269,37 +1332,43 @@
         return out.join("");
       };
 
-      // "Results": a clickable tab for each month with the Leafs' record that month,
-      // coloured by win % (wins / games played). Shows one month at a time.
+      // "Results": each month is its own dropdown, with the Leafs' record that month
+      // on the bar, coloured by win % (wins / games played). Click a month to open
+      // or close it; any number can be open at once. The latest month starts open.
       if (filter === "played") {
-        const keys = groups.map(grp => grp.key);
-        const sel = keys.includes(resultsMonth) ? resultsMonth : keys[keys.length - 1];  // latest month by default
-        const tabs = groups.map(grp => {
+        if (openResultMonths === null) openResultMonths = new Set([groups[groups.length - 1].key]);
+
+        const tableHtml = grp => monthHtml(grp)
+          .replace(/^<section class="month"><h3>[^<]*<\/h3>/, "")   // the bar already names the month
+          .replace(/<\/section>$/, "");
+
+        const drops = groups.map(grp => {
           let w = 0, l = 0, o = 0;
           for (const g of grp.rows) {
             const c = resultClass(g.result);
             if (c === "w") w++; else if (c === "otl") o++; else l++;
           }
           const pct = w / grp.rows.length;
-          const band = pct > 0.75 ? "hot" : pct >= 0.5 ? "good" : pct >= 0.25 ? "cold" : "frozen";
-          const month = grp.rows[0].date.toLocaleDateString("en-CA", { month: "long" });
-          return `<button type="button" class="month-tab ${band}" data-month="${grp.key}" aria-pressed="${grp.key === sel}"
-            aria-label="${grp.label}: ${w} wins, ${l} losses, ${o} overtime losses">
-            <span class="mt-name">${month}</span>
-            <span class="mt-rec">${w}-${l}-${o}</span>
-            <span class="mt-pct">${pct.toFixed(3).replace(/^0/, "")}</span>
-          </button>`;
+          const band = pct >= 0.75 ? "green" : pct >= 0.5 ? "yellow" : "red";
+          return `<details class="month-drop" data-month="${grp.key}"${openResultMonths.has(grp.key) ? " open" : ""}>
+            <summary aria-label="${grp.label}: ${w} wins, ${l} losses, ${o} overtime losses">
+              <svg class="md-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              <span class="md-name">${grp.label}</span>
+              <span class="md-rec ${band}">${w}-${l}-${o}</span>
+              <span class="md-pct">${pct.toFixed(3).replace(/^0/, "")}</span>
+            </summary>
+            ${tableHtml(grp)}
+          </details>`;
         }).join("");
-        box.innerHTML = `<div class="month-tabs" role="group" aria-label="Results by month">${tabs}</div>
-          <p class="month-legend">Record is W-L-OTL; win % is wins divided by games played.
-          <span class="lg-item"><span class="lg hot"></span>over .750</span>
-          <span class="lg-item"><span class="lg good"></span>.500–.750</span>
-          <span class="lg-item"><span class="lg cold"></span>.250–.499</span>
-          <span class="lg-item"><span class="lg frozen"></span>under .250</span></p>` +
-          monthHtml(groups[keys.indexOf(sel)]);
-        box.querySelectorAll(".month-tab").forEach(b => b.addEventListener("click", () => {
-          resultsMonth = Number(b.dataset.month);
-          render("played");
+
+        box.innerHTML = `<p class="month-legend">Click a month to show or hide its games. Record is W-L-OTL; win % is wins divided by games played.
+          <span class="lg-item"><span class="lg green"></span>.750–1.000</span>
+          <span class="lg-item"><span class="lg yellow"></span>.500–.749</span>
+          <span class="lg-item"><span class="lg red"></span>.000–.499</span></p>` + drops;
+
+        box.querySelectorAll("details.month-drop").forEach(d => d.addEventListener("toggle", () => {
+          const key = Number(d.dataset.month);
+          if (d.open) openResultMonths.add(key); else openResultMonths.delete(key);
         }));
         return;
       }
@@ -1329,8 +1398,8 @@
 
     // remembers whether "rest of the season" is open when switching filters
     let restOpen = false;
-    // the month picked on the Results tab (null = the latest month with results)
-    let resultsMonth = null;
+    // months open on the Results tab (null = not set yet, so the latest month opens)
+    let openResultMonths = null;
     let currentFilter = "upcoming";
 
     document.querySelectorAll(".filter").forEach(btn => {

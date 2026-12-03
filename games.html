@@ -219,6 +219,8 @@
     .hints li.locked { color: #9aa3b2; }
     .tried { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .tried span { padding: 4px 10px; border-radius: 999px; background: #fdf0ef; color: #b42318; font-size: 0.85rem; text-decoration: line-through; }
+    /* Pixel Reveal "Games": wrong game but the right franchise */
+    .tried span.near { background: #f2c230; color: #3a2c00; text-decoration: none; font-weight: 600; }
 
     /* ===== Grid ===== */
     .grid3 { display: grid; grid-template-columns: minmax(90px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 640px; }
@@ -1384,6 +1386,19 @@
     // =====================================================================
     // 6. Pixel Reveal
     // =====================================================================
+    // Franchises, matched by the start of a game's name. A wrong guess from the same
+    // franchise as the answer shows yellow (e.g. Assassin's Creed IV for Assassin's Creed III).
+    const FRANCHISES = [
+      [/^Pokémon/i, "Pokémon"], [/^Super Mario/i, "Super Mario"], [/^Call of Duty/i, "Call of Duty"],
+      [/^Halo\b/i, "Halo"], [/^Half-Life/i, "Half-Life"], [/^Portal\b/i, "Portal"], [/^Left 4 Dead/i, "Left 4 Dead"],
+      [/^Counter-Strike/i, "Counter-Strike"], [/^NHL\b/i, "NHL"], [/^Grand Theft Auto/i, "Grand Theft Auto"],
+      [/^Dishonored/i, "Dishonored"], [/^Assassin's Creed/i, "Assassin's Creed"], [/^Hitman/i, "Hitman"],
+      [/^Payday/i, "Payday"], [/^skate\./i, "skate."], [/^Red Dead/i, "Red Dead"], [/^The Legend of Zelda/i, "The Legend of Zelda"],
+      [/^Fallout/i, "Fallout"], [/^The Elder Scrolls/i, "The Elder Scrolls"]
+    ];
+    const franchiseOf = name => { const f = FRANCHISES.find(([re]) => re.test(name)); return f ? f[1] : null; };
+    const sameFranchise = (a, b) => a !== b && franchiseOf(a) != null && franchiseOf(a) === franchiseOf(b);
+
     const PIXEL_STEPS = [6, 10, 16, 26, 44];   // blocks across; the image gets sharper after each wrong guess
 
     function loadImage(src) {
@@ -1494,7 +1509,9 @@
           const over = won() || state.guesses.length >= MAX;
           const wrong = state.guesses.filter(g => g !== answer.id).length;
           paint(over ? 0 : PIXEL_STEPS[Math.min(wrong, PIXEL_STEPS.length - 1)]);
-          tried.replaceChildren(...state.guesses.filter(g => g !== answer.id).map(g => h("span", { text: g })));
+          tried.replaceChildren(...state.guesses.filter(g => g !== answer.id).map(g => mode === "games" && sameFranchise(g, answer.id)
+            ? h("span", { class: "near", title: "Right franchise, wrong game", text: `${g} · same franchise` })
+            : h("span", { text: g })));
           left.replaceChildren("Guesses left: ", h("strong", { text: String(MAX - state.guesses.length) }));
           if (over) {
             picker.el.hidden = true;
@@ -1503,11 +1520,12 @@
             end.replaceChildren(resultBox({ game: Pixel, mode, won: w,
               headline: w ? `Got it in ${state.guesses.length}!` : "Out of guesses",
               detail: h("span", null, "It was ", h("strong", { text: answer.name }), "."),
-              shareLines: [`${w ? state.guesses.length : "X"}/${MAX}`, state.guesses.map(g => g === answer.id ? E.green : E.grey).join("")] }));
+              shareLines: [`${w ? state.guesses.length : "X"}/${MAX}`, state.guesses.map(g => g === answer.id ? E.green
+                : mode === "games" && sameFranchise(g, answer.id) ? E.yellow : E.grey).join("")] }));
           }
         }
         fill(body,
-          mode === "games" ? h("p", { class: "meta-line", text: `${GAME_ART.length} games in the list · only games whose picture has been added can come up` }) : null,
+          mode === "games" ? h("p", { class: "meta-line", text: `${GAME_ART.length} games in the list · a yellow guess means the right franchise but the wrong game` }) : null,
           h("div", { class: "px-frame" }, canvas), picker.el, left, tried, end);
         draw();
       }

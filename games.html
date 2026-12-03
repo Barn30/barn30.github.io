@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Games · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="files/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="files/favicon-192.png">
+  <link rel="apple-touch-icon" href="files/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { padding-top: 32px; }
+
+    /* ===== Game tabs ===== */
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .filter[aria-pressed="true"], .filter[aria-selected="true"] { background: var(--blue); color: var(--white); }
+    .filter:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .filter svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ===== Game card ===== */
+    .game-card {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .game-card[hidden] { display: none; }
+    .game-card { scroll-margin-top: 80px; }   /* stays clear of the sticky nav after "Play again" */
+
+    .game-head { margin-bottom: 18px; }
+    .game-head h2 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .game-head .rules { color: var(--muted); margin-top: 4px; max-width: 760px; }
+    .game-head .day { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+    .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .modes .filter { padding: 6px 14px; font-size: 0.85rem; }
+
+    .game-body { min-height: 120px; }
+    .loading, .error { color: var(--muted); padding: 20px 0; }
+    .error { color: #b42318; }
+
+    .meta-line { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .left-line { font-size: 0.9rem; color: var(--muted); margin: 10px 0; }
+    .left-line strong { color: var(--ink); }
+
+    /* ===== Player picker (type to search) ===== */
+    .picker { position: relative; max-width: 420px; margin: 12px 0; }
+    .picker-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 1rem;
+      background: var(--white);
+      color: var(--ink);
+    }
+    .picker-input:focus { outline: 3px solid var(--blue-bright); outline-offset: 1px; }
+    .picker-input:disabled { border-color: #c7d0df; background: #f4f6fa; }
+    .picker-list {
+      position: absolute;
+      z-index: 20;
+      left: 0; right: 0; top: calc(100% + 4px);
+      background: var(--white);
+      border: 1px solid #c7d0df;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0,32,91,0.15);
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .picker-list[hidden] { display: none; }
+    .picker-opt {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .picker-opt.active { background: var(--blue-light); }
+    .picker-opt.disabled { color: #9aa3b2; cursor: not-allowed; text-decoration: line-through; }
+    .picker-sub { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+
+    /* ===== Feedback cells (green match, yellow close, grey miss) ===== */
+    .fb { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 620px; table-layout: auto; }
+    .fb th {
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .fb th:first-child { text-align: left; }
+    .fb td { padding: 0; border: 0; }
+    .fb-wrap { overflow-x: auto; }
+    .fb-name { font-weight: 600; padding: 8px 6px !important; white-space: nowrap; }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 42px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--white);
+      background: #6b7484;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cell.green  { background: #1a7f3f; }
+    .cell.yellow { background: #f2c230; color: #3a2c00; }
+    .cell.grey   { background: #6b7484; }
+    .cell .arr { font-size: 0.9rem; }
+
+    .legend { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }
+    .legend .sw.green { background: #1a7f3f; } .legend .sw.yellow { background: #f2c230; } .legend .sw.grey { background: #6b7484; }
+
+    /* ===== Result box ===== */
+    .result {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: 2px solid #1a7f3f;
+      background: #eefaf2;
+    }
+    .result.lost { border-color: #b42318; background: #fdf0ef; }
+    .result-head { font-family: "Oswald", sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+    .result-detail { margin-top: 4px; }
+    .result-stats { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+    .result-actions { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn-share, .btn-main, .btn-ghost {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: var(--blue);
+      color: var(--white);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost { background: var(--white); color: var(--blue); }
+    .btn-main:disabled, .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-share:focus-visible, .btn-main:focus-visible, .btn-ghost:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .result-next { font-size: 0.85rem; color: var(--muted); }
+
+    /* ===== Scoreline ===== */
+    .clues { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
+    .clue {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+    }
+    .clue .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }
+    .clue.locked { background: #f3f5f9; border-left-color: #c7d0df; color: #9aa3b2; }
+    .score-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+    .score-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .score-form input {
+      width: 90px;
+      padding: 9px 12px;
+      border: 2px solid var(--blue);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .score-rows { display: grid; gap: 6px; margin-top: 8px; max-width: 460px; }
+    .score-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+
+    /* ===== Stat Line ===== */
+    .statline { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    .statbox {
+      min-width: 74px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      text-align: center;
+    }
+    .statbox .k { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .statbox .v { font-family: "Oswald", sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+    .hints { list-style: none; display: grid; gap: 6px; margin: 8px 0; }
+    .hints li { padding: 8px 12px; border-radius: 8px; background: #f3f5f9; }
+    .hints li.locked { color: #9aa3b2; }
+    .tried { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tried span { padding: 4px 10px; border-radius: 999px; background: #fdf0ef; color: #b42318; font-size: 0.85rem; text-decoration: line-through; }
+
+    /* ===== Grid ===== */
+    .grid3 { display: grid; grid-template-columns: minmax(90px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 640px; }
+    .g-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-height: 60px;
+    }
+    .g-corner { background: none; }
+    .g-cell {
+      min-height: 84px;
+      border: 2px dashed #c7d0df;
+      border-radius: 10px;
+      background: var(--white);
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+    }
+    .g-cell:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+    .g-cell.selected { border: 3px solid var(--blue); background: var(--blue-light); color: var(--blue); }
+    .g-cell.filled { border: 2px solid #1a7f3f; background: #1a7f3f; color: var(--white); font-weight: 700; cursor: default; }
+    .g-cell.revealed { border: 2px solid #6b7484; background: #eef0f4; color: var(--ink); cursor: default; }
+    .g-cell:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .g-pick-label { font-size: 0.9rem; margin-top: 12px; }
+    @media (max-width: 600px) {
+      .g-head { font-size: 0.72rem; padding: 4px; min-height: 52px; }
+      .g-cell { min-height: 70px; font-size: 0.75rem; }
+      .grid3 { grid-template-columns: minmax(70px, 1fr) repeat(3, minmax(0, 1fr)); gap: 4px; }
+    }
+
+    /* ===== Four Lines ===== */
+    .fl-solved { display: grid; gap: 6px; margin-bottom: 6px; max-width: 720px; }
+    .fl-group { padding: 12px; border-radius: 10px; text-align: center; }
+    .fl-group .t { font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .fl-group .m { font-size: 0.9rem; }
+    .c-yellow { background: #f2c230; color: #3a2c00; }
+    .c-green  { background: #5bb36a; color: #0d2a12; }
+    .c-blue   { background: #7fb2e5; color: #0d2440; }
+    .c-purple { background: #b48ad6; color: #2a1040; }
+    .fl-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 720px; }
+    .fl-tile {
+      min-height: 64px;
+      padding: 6px;
+      border-radius: 10px;
+      border: 0;
+      background: #e8edf5;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      overflow-wrap: break-word;   /* break between words; only split a word if it can't fit at all */
+      line-height: 1.25;
+    }
+    .fl-tile.sel { background: #4a5468; color: var(--white); }
+    .fl-tile:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .fl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .fl-msg { font-weight: 700; color: var(--blue); min-height: 1.4em; margin-top: 8px; }
+    .dots { display: inline-flex; gap: 5px; margin-left: 6px; vertical-align: middle; }
+    .dots span { width: 11px; height: 11px; border-radius: 50%; background: #4a5468; }
+    .dots span.used { background: #d6dbe4; }
+    @media (max-width: 600px) { .fl-tile { font-size: 0.68rem; min-height: 58px; padding: 4px 3px; hyphens: auto; } .fl-board { gap: 4px; } }
+    @media (max-width: 420px) { .fl-tile { font-size: 0.6rem; letter-spacing: -0.1px; } }
+
+    /* ===== Pixel Reveal ===== */
+    .px-frame {
+      display: inline-block;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: #f3f5f9;
+      border: 1px solid #dfe5f0;
+    }
+    .px-frame canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; background: var(--white); }
+
+    /* ===== Release Year ===== */
+    .ry-list { list-style: none; display: grid; gap: 6px; max-width: 560px; counter-reset: ry; }
+    .ry-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #e8edf5;
+    }
+    .ry-item .n { font-family: "Oswald", sans-serif; font-weight: 700; color: var(--blue); width: 22px; text-align: center; }
+    .ry-item .name { flex: 1; font-weight: 600; }
+    .ry-item .yr { font-weight: 700; color: var(--blue); }
+    .ry-item button {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      border: 2px solid var(--blue);
+      background: var(--white);
+      color: var(--blue);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .ry-item button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .ry-item button:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .ry-history { display: grid; gap: 4px; margin-top: 12px; }
+    .ry-row { display: flex; gap: 4px; }
+    .ry-row .cell { width: 42px; min-height: 30px; padding: 2px; }
+
+    @media (max-width: 600px) {
+      .game-card { padding: 16px; }
+      .game-head h2 { font-size: 1.35rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+      <a class="nav-link active" href="games.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.24-.7 1.71l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-1.7.7 2.4 2.4 0 0 1-1.71-.7l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.47-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57A2.4 2.4 0 0 1 2 12c0-.62.24-1.23.7-1.7l1.53-1.53c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7A2.4 2.4 0 0 1 12 2c.62 0 1.23.24 1.7.7l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.47.18-.9.53-.97 1.02Z"/></svg></span>Daily Games</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap">
+        <img src="files/thebarn.png" alt="The Barn logo">
+      </div>
+      <div>
+        <h1>Daily Games</h1>
+        <p>Seven new puzzles every day about the Leafs, the Jays and gaming.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-tabs" role="tablist" aria-label="Choose a game" id="game-tabs"></div>
+    <div id="game-panels"></div>
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =====================================================================
+    // Basics: elements, the daily seed, saved progress, sharing
+    // =====================================================================
+
+    function h(tag, props, ...kids) {
+      const n = document.createElement(tag);
+      if (props) {
+        for (const [k, v] of Object.entries(props)) {
+          if (v == null || v === false) continue;
+          if (k === "class") n.className = v;
+          else if (k === "text") n.textContent = v;
+          else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+          else n.setAttribute(k, v === true ? "" : v);
+        }
+      }
+      for (const c of kids.flat(Infinity)) {
+        if (c == null || c === false) continue;
+        n.append(c.nodeType ? c : String(c));
+      }
+      return n;
+    }
+
+    // replaceChildren, skipping empty slots (replaceChildren itself would print "null")
+    const fill = (node, ...kids) => node.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
+
+    // Today's date in Toronto (YYYY-MM-DD). Every visitor gets the same puzzles on the same day.
+    const TZ = "America/Toronto";
+    const dayKey = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+    const TODAY = dayKey();
+    const prevDay = key => {
+      const [y, m, d] = key.split("-").map(Number);
+      const t = new Date(Date.UTC(y, m - 1, d - 1));
+      return t.toISOString().slice(0, 10);
+    };
+    const prettyDay = key => {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    };
+
+    // Seeded random numbers (cyrb53 hash -> mulberry32), so a puzzle is the same for everyone.
+    function hashStr(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0) * 4294967296 + (h1 >>> 0);
+    }
+    function rng(seedText) {
+      let a = hashStr(seedText) >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const pickOne = (r, arr) => arr[Math.floor(r() * arr.length)];
+    function shuffled(r, arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    // "Play again" rounds: game id -> a random seed. A game with no entry shows today's puzzle.
+    // Practice rounds are kept in memory only and never count toward stats or streaks.
+    const practice = {};
+    const seedFor = (game, mode) => practice[game] ? `${game}|${mode}|practice|${practice[game]}` : `${game}|${mode}|${TODAY}`;
+
+    // Saved progress (this browser only)
+    const memStore = new Map();
+    const store = {
+      get(k, fallback) {
+        if (k.startsWith("practice:")) return memStore.has(k) ? JSON.parse(memStore.get(k)) : fallback;
+        try { const v = localStorage.getItem("barn-games:" + k); return v == null ? fallback : JSON.parse(v); }
+        catch (e) { return fallback; }
+      },
+      set(k, v) {
+        if (k.startsWith("practice:")) { memStore.set(k, JSON.stringify(v)); return; }
+        try { localStorage.setItem("barn-games:" + k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
+    };
+    const stateKey = (game, mode) => practice[game] ? `practice:${game}:${mode}:${practice[game]}` : `${game}:${mode}:${TODAY}`;
+
+    function recordResult(game, mode, won) {
+      if (practice[game]) return;   // practice rounds don't count
+      const key = `${game}:${mode}:history`;
+      const hist = store.get(key, {});
+      if (!hist[TODAY]) { hist[TODAY] = { won: !!won }; store.set(key, hist); }
+    }
+    function statsFor(game, mode) {
+      const hist = store.get(`${game}:${mode}:history`, {});
+      const days = Object.keys(hist);
+      const wins = days.filter(d => hist[d].won).length;
+      let d = TODAY, streak = 0;
+      if (!hist[d]) d = prevDay(d);
+      while (hist[d] && hist[d].won) { streak++; d = prevDay(d); }
+      return { played: days.length, wins, streak };
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+      const ta = h("textarea", { style: "position:fixed;left:-9999px" });
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+
+    // The box shown when a puzzle is over: win/lose, the answer, stats and a share button
+    function resultBox({ game, mode, won, headline, detail, shareLines }) {
+      const s = statsFor(game.id, mode);
+      const isPractice = !!practice[game.id];
+      const modeLabel = game.modes ? game.modes.find(m => m.id === mode).label : "";
+      const text = [`The Barn Daily · ${game.title}${modeLabel ? " (" + modeLabel + ")" : ""} · ${isPractice ? "practice round" : TODAY}`, ...shareLines,
+        location.origin + location.pathname].join("\n");
+      const btn = h("button", { class: "btn-share", type: "button", text: "Share result" });
+      btn.addEventListener("click", async () => {
+        const ok = await copyText(text);
+        btn.textContent = ok ? "Copied!" : "Couldn't copy";
+        setTimeout(() => { btn.textContent = "Share result"; }, 2000);
+      });
+      const again = h("button", { class: "btn-main", type: "button", text: "Play again",
+        onclick: () => { practice[game.id] = Math.random().toString(36).slice(2); renderGame(game, true); } });
+      const backToday = isPractice ? h("button", { class: "btn-ghost", type: "button", text: "Back to today's puzzle",
+        onclick: () => { delete practice[game.id]; renderGame(game, true); } }) : null;
+      return h("div", { class: "result " + (won ? "won" : "lost"), role: "status" },
+        h("div", { class: "result-head", text: (isPractice ? "Practice: " : "") + headline }),
+        detail ? h("div", { class: "result-detail" }, detail) : null,
+        h("div", { class: "result-stats", text: isPractice ? "Practice rounds don't count toward your stats."
+          : `Played ${s.played} · Won ${s.wins} · Current streak ${s.streak}` }),
+        h("div", { class: "result-actions" }, again, backToday, btn,
+          isPractice ? null : h("span", { class: "result-next", text: "New daily puzzle tomorrow." })));
+    }
+
+    // Type-to-search list of players / teams / games
+    let pickerCount = 0;
+    function makePicker({ options, placeholder, onPick, isDisabled }) {
+      const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+      const listId = "picker-" + (++pickerCount);
+      const input = h("input", { type: "text", class: "picker-input", placeholder, autocomplete: "off",
+        role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": listId, "aria-label": placeholder });
+      const list = h("ul", { class: "picker-list", role: "listbox", id: listId, hidden: true });
+      let matches = [], active = 0;
+
+      function draw() {
+        const q = norm(input.value.trim());
+        matches = q ? options.filter(o => norm(o.label).includes(q)).slice(0, 8) : [];
+        if (active >= matches.length) active = 0;
+        list.replaceChildren(...matches.map((o, i) => {
+          const off = isDisabled && isDisabled(o);
+          return h("li", { role: "option", id: `${listId}-${i}`, class: "picker-opt" + (i === active ? " active" : "") + (off ? " disabled" : ""),
+            "aria-selected": String(i === active), "aria-disabled": off ? "true" : null,
+            onmousedown: e => { e.preventDefault(); choose(i); } },
+            h("span", { text: o.label }), o.sub ? h("span", { class: "picker-sub", text: o.sub }) : null);
+        }));
+        list.hidden = !matches.length;
+        input.setAttribute("aria-expanded", String(matches.length > 0));
+        if (matches.length) input.setAttribute("aria-activedescendant", `${listId}-${active}`);
+        else input.removeAttribute("aria-activedescendant");
+      }
+      function choose(i) {
+        const o = matches[i];
+        if (!o || (isDisabled && isDisabled(o))) return;
+        input.value = "";
+        matches = [];
+        draw();
+        onPick(o);
+      }
+      input.addEventListener("input", () => { active = 0; draw(); });
+      input.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown" && matches.length) { active = (active + 1) % matches.length; draw(); e.preventDefault(); }
+        else if (e.key === "ArrowUp" && matches.length) { active = (active - 1 + matches.length) % matches.length; draw(); e.preventDefault(); }
+        else if (e.key === "Enter") { e.preventDefault(); choose(active); }
+        else if (e.key === "Escape") { matches = []; draw(); }
+      });
+      input.addEventListener("blur", () => setTimeout(() => { list.hidden = true; input.setAttribute("aria-expanded", "false"); }, 120));
+      return { el: h("div", { class: "picker" }, input, list), focus: () => input.focus(), input };
+    }
+
+    // =====================================================================
+    // Data: ESPN rosters, stats and schedules for the Leafs and Jays
+    // =====================================================================
+
+    const TEAMS = {
+      leafs: { id: 21, name: "Maple Leafs", sport: "hockey", league: "nhl" },
+      jays:  { id: 14, name: "Blue Jays", sport: "baseball", league: "mlb" }
+    };
+    const api = (team, path) => `https://site.api.espn.com/apis/site/v2/sports/${team.sport}/${team.league}/${path}`;
+
+    const cache = new Map();
+    function getJSON(url) {
+      if (!cache.has(url)) {
+        cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .catch(err => { cache.delete(url); throw err; }));
+      }
+      return cache.get(url);
+    }
+
+    const COUNTRY = {
+      CAN: "Canada", USA: "USA", "United States": "USA", SWE: "Sweden", FIN: "Finland", RUS: "Russia", USSR: "USSR",
+      LAT: "Latvia", CZE: "Czechia", SVK: "Slovakia", GER: "Germany", SUI: "Switzerland", DEN: "Denmark", AUT: "Austria",
+      NOR: "Norway", BLR: "Belarus", FRA: "France", SLO: "Slovenia", KAZ: "Kazakhstan", GBR: "UK", NED: "Netherlands",
+      UKR: "Ukraine", AUS: "Australia", ITA: "Italy", POL: "Poland", LTU: "Lithuania", EST: "Estonia"
+    };
+    const toCountry = c => COUNTRY[c] || c || "";
+
+    function posGroup(sport, pos) {
+      if (sport === "hockey") return pos === "D" ? "D" : pos === "G" ? "G" : "F";
+      if (["SP", "RP", "P"].includes(pos)) return "P";
+      if (["C", "1B", "2B", "3B", "SS"].includes(pos)) return "IF";
+      if (["LF", "CF", "RF", "OF"].includes(pos)) return "OF";
+      return pos;   // DH
+    }
+
+    // Roster (bio) + this season's team stats, for players who have both.
+    // Before Opening Day ESPN's MLB stats are last season's; the label says so.
+    async function loadTeamPlayers(teamKey) {
+      const team = TEAMS[teamKey];
+      const [roster, stats] = await Promise.all([
+        getJSON(api(team, `teams/${team.id}/roster`)),
+        getJSON(api(team, `teams/${team.id}/athletes/statistics`))
+      ]);
+      const kinds = { team: "skater", goalkeeping: "goalie", batting: "batting", pitching: "pitching" };
+      const statMap = new Map();
+      for (const grp of stats.results || []) {
+        const kind = kinds[grp.name];
+        if (!kind) continue;
+        for (const L of grp.leaders || []) {
+          const s = {};
+          for (const cat of L.statistics || []) for (const st of cat.stats || []) s[st.name] = { v: Number(st.value), d: st.displayValue };
+          const id = String(L.athlete && L.athlete.id);
+          if (!statMap.has(id)) statMap.set(id, {});
+          statMap.get(id)[kind] = s;
+        }
+      }
+      const players = [];
+      for (const grp of roster.athletes || []) {
+        for (const a of grp.items || []) {
+          const id = String(a.id);
+          const st = statMap.get(id);
+          if (!st) continue;
+          const pos = (a.position && a.position.abbreviation) || "";
+          players.push({
+            id, name: a.displayName || a.fullName || "", pos, group: posGroup(team.sport, pos),
+            jersey: a.jersey != null && a.jersey !== "" && !isNaN(Number(a.jersey)) ? Number(a.jersey) : null,
+            age: typeof a.age === "number" ? a.age : null,
+            hand: a.hand && a.hand.abbreviation || null,
+            bats: a.bats && a.bats.abbreviation || null,
+            throws: a.throws && a.throws.abbreviation || null,
+            country: toCountry((a.birthPlace && a.birthPlace.country) || (a.birthCountry && a.birthCountry.abbreviation)),
+            stats: st
+          });
+        }
+      }
+      players.sort((x, y) => Number(x.id) - Number(y.id));   // stable order, so the daily pick is the same for everyone
+      const season = stats.season && stats.season.displayName ? stats.season.displayName : "";
+      return { players, season };
+    }
+
+    // stat value (number) or null
+    const sv = (p, kind, name) => p.stats[kind] && p.stats[kind][name] && !isNaN(p.stats[kind][name].v) ? p.stats[kind][name].v : null;
+    const sd = (p, kind, name) => p.stats[kind] && p.stats[kind][name] ? p.stats[kind][name].d : "–";
+    const gamesOf = p => Math.max(sv(p, "skater", "games") || 0, sv(p, "goalie", "games") || 0,
+      sv(p, "batting", "gamesPlayed") || 0, sv(p, "pitching", "gamesPlayed") || 0);
+    const ppp = p => (sv(p, "skater", "powerPlayGoals") || 0) + (sv(p, "skater", "powerPlayAssists") || 0);
+    const handText = p => p.hand ? (p.hand === "L" ? "Left" : "Right") : "–";
+    const posName = (sport, p) => sport === "hockey"
+      ? ({ C: "Centre", LW: "Left wing", RW: "Right wing", D: "Defence", G: "Goalie" }[p.pos] || p.pos)
+      : ({ SP: "Starting pitcher", RP: "Relief pitcher", P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base",
+           "3B": "Third base", SS: "Shortstop", LF: "Left field", CF: "Centre field", RF: "Right field", DH: "Designated hitter" }[p.pos] || p.pos);
+    const playerOption = p => ({ id: p.id, label: p.name, sub: `${p.pos}${p.jersey != null ? " · #" + p.jersey : ""}`, p });
+    const seasonNote = (teamKey, season) => season ? `${TEAMS[teamKey].name} · stats from the ${season} regular season` : "";
+
+    // Finished regular-season games. If this season has fewer than 5 so far (e.g. the
+    // offseason or opening week), last season's are used instead.
+    async function loadFinishedGames(teamKey) {
+      const team = TEAMS[teamKey];
+      const url = api(team, `teams/${team.id}/schedule`);
+      const parse = data => (data.events || []).map(ev => {
+        if (!ev.seasonType || ev.seasonType.type !== 2) return null;
+        const c = ev.competitions && ev.competitions[0];
+        const st = c && c.status && c.status.type;
+        if (!st || !st.completed) return null;
+        const us = c.competitors.find(t => String(t.team.id) === String(team.id));
+        const them = c.competitors.find(t => t !== us);
+        if (!us || !them) return null;
+        const a = Number(us.score && us.score.displayValue), b = Number(them.score && them.score.displayValue);
+        if (isNaN(a) || isNaN(b) || a === b) return null;
+        return { id: ev.id, date: new Date(ev.date), home: us.homeAway === "home", opp: them.team.displayName,
+          oppAbbr: them.team.abbreviation, oppId: String(them.team.id), us: a, them: b, detail: st.detail || "",
+          period: (c.status && c.status.period) || 0, venue: (c.venue && c.venue.fullName) || "" };
+      }).filter(Boolean).sort((x, y) => x.date - y.date);
+
+      const data = await getJSON(url);
+      let games = parse(data), label = "";
+      if (games.length < 5) {
+        const yr = (data.requestedSeason && data.requestedSeason.year) || (data.season && data.season.year) || new Date().getFullYear();
+        const prev = await getJSON(`${url}?season=${yr - 1}`);
+        games = parse(prev);
+        label = prev.season && prev.season.displayName ? prev.season.displayName : String(yr - 1);
+      }
+      return { games, label };
+    }
+
+    // =====================================================================
+    // Gaming facts (original release years; early-access games marked so they
+    // are never used for the Release Year puzzle)
+    // =====================================================================
+    const GAME_CATS = {
+      rockstar: "Rockstar Games", nintendo: "Nintendo games", valve: "Valve games", fromsoft: "FromSoftware games",
+      bethesda: "Bethesda Game Studios", blizzard: "Blizzard games", br: "Battle royales", rogue: "Roguelikes"
+    };
+    // [name, year, category or null, yearIsClear]
+    const GAME_DB = [
+      ["Grand Theft Auto III", 2001, "rockstar"], ["Grand Theft Auto: Vice City", 2002, "rockstar"],
+      ["Grand Theft Auto: San Andreas", 2004, "rockstar"], ["Bully", 2006, "rockstar"], ["Grand Theft Auto IV", 2008, "rockstar"],
+      ["Red Dead Redemption", 2010, "rockstar"], ["Max Payne 3", 2012, "rockstar"], ["Grand Theft Auto V", 2013, "rockstar"],
+      ["Red Dead Redemption 2", 2018, "rockstar"], ["Grand Theft Auto VI", 2026, "rockstar"],
+      ["Super Mario Bros.", 1985, "nintendo"], ["The Legend of Zelda", 1986, "nintendo", false], ["Super Mario 64", 1996, "nintendo"],
+      ["The Legend of Zelda: Ocarina of Time", 1998, "nintendo"], ["Wii Sports", 2006, "nintendo"],
+      ["The Legend of Zelda: Breath of the Wild", 2017, "nintendo"], ["Super Smash Bros. Ultimate", 2018, "nintendo"],
+      ["Animal Crossing: New Horizons", 2020, "nintendo"], ["The Legend of Zelda: Tears of the Kingdom", 2023, "nintendo"],
+      ["Half-Life", 1998, "valve"], ["Half-Life 2", 2004, "valve"], ["Portal", 2007, "valve"], ["Team Fortress 2", 2007, "valve"],
+      ["Left 4 Dead", 2008, "valve"], ["Portal 2", 2011, "valve"], ["Dota 2", 2013, "valve"], ["Counter-Strike 2", 2023, "valve"],
+      ["Dark Souls", 2011, "fromsoft"], ["Bloodborne", 2015, "fromsoft"], ["Sekiro: Shadows Die Twice", 2019, "fromsoft"],
+      ["Elden Ring", 2022, "fromsoft"], ["Armored Core VI: Fires of Rubicon", 2023, "fromsoft"],
+      ["The Elder Scrolls IV: Oblivion", 2006, "bethesda"], ["Fallout 3", 2008, "bethesda"], ["The Elder Scrolls V: Skyrim", 2011, "bethesda"],
+      ["Fallout 4", 2015, "bethesda"], ["Starfield", 2023, "bethesda"],
+      ["StarCraft", 1998, "blizzard"], ["Diablo II", 2000, "blizzard"], ["World of Warcraft", 2004, "blizzard"],
+      ["Hearthstone", 2014, "blizzard"], ["Overwatch", 2016, "blizzard"],
+      ["Fortnite", 2017, "br"], ["PUBG: Battlegrounds", 2017, "br"], ["Apex Legends", 2019, "br"], ["Call of Duty: Warzone", 2020, "br"],
+      ["The Binding of Isaac", 2011, "rogue"], ["Dead Cells", 2018, "rogue", false], ["Slay the Spire", 2019, "rogue", false],
+      ["Hades", 2020, "rogue", false], ["Balatro", 2024, "rogue"],
+      ["Tetris (Game Boy)", 1989, null], ["Sonic the Hedgehog", 1991, null], ["Street Fighter II", 1991, null], ["Doom", 1993, null],
+      ["GoldenEye 007", 1997, null], ["Final Fantasy VII", 1997, null], ["The Sims", 2000, null], ["Halo: Combat Evolved", 2001, null],
+      ["BioShock", 2007, null], ["Call of Duty 4: Modern Warfare", 2007, null], ["Minecraft", 2011, null, false],
+      ["The Last of Us", 2013, null], ["The Witcher 3: Wild Hunt", 2015, null], ["Rocket League", 2015, null],
+      ["Among Us", 2018, null], ["Baldur's Gate 3", 2023, null]
+    ].map(([name, year, cat, clear]) => ({ id: name, name, year, cat, yearClear: clear !== false }));
+
+    // Team logos already on the site, for Pixel Reveal
+    const NHL_TEAMS = {
+      ana: "Anaheim Ducks", bos: "Boston Bruins", buf: "Buffalo Sabres", cgy: "Calgary Flames", car: "Carolina Hurricanes",
+      chi: "Chicago Blackhawks", col: "Colorado Avalanche", cbj: "Columbus Blue Jackets", dal: "Dallas Stars", det: "Detroit Red Wings",
+      edm: "Edmonton Oilers", fla: "Florida Panthers", la: "Los Angeles Kings", min: "Minnesota Wild", mtl: "Montreal Canadiens",
+      nsh: "Nashville Predators", nj: "New Jersey Devils", nyi: "New York Islanders", nyr: "New York Rangers", ott: "Ottawa Senators",
+      phi: "Philadelphia Flyers", pit: "Pittsburgh Penguins", sj: "San Jose Sharks", sea: "Seattle Kraken", stl: "St. Louis Blues",
+      tb: "Tampa Bay Lightning", tor: "Toronto Maple Leafs", utah: "Utah Mammoth", van: "Vancouver Canucks",
+      vgk: "Vegas Golden Knights", wsh: "Washington Capitals", wpg: "Winnipeg Jets"
+    };
+    const MLB_TEAMS = {
+      ari: "Arizona Diamondbacks", ath: "Athletics", atl: "Atlanta Braves", bal: "Baltimore Orioles", bos: "Boston Red Sox",
+      chc: "Chicago Cubs", chw: "Chicago White Sox", cin: "Cincinnati Reds", cle: "Cleveland Guardians", col: "Colorado Rockies",
+      det: "Detroit Tigers", hou: "Houston Astros", kc: "Kansas City Royals", laa: "Los Angeles Angels", lad: "Los Angeles Dodgers",
+      mia: "Miami Marlins", mil: "Milwaukee Brewers", min: "Minnesota Twins", nym: "New York Mets", nyy: "New York Yankees",
+      phi: "Philadelphia Phillies", pit: "Pittsburgh Pirates", sd: "San Diego Padres", sf: "San Francisco Giants",
+      sea: "Seattle Mariners", stl: "St. Louis Cardinals", tb: "Tampa Bay Rays", tex: "Texas Rangers", tor: "Toronto Blue Jays",
+      wsh: "Washington Nationals"
+    };
+    // Pixel Reveal "Games" pictures live in files/logos/games/. Every game below can be a
+    // guess; a game only comes up as the answer once its picture is in that folder, saved as
+    // <name>.jpg or <name>.png using the filename from files/logos/games/README.txt
+    // (e.g. "Pokémon Sword and Shield" -> pokemon-sword-and-shield.jpg).
+    const ART_DIR = "files/logos/games/";
+    const artSlug = name => name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/&/g, " and ").replace(/\+/g, " plus ").replace(/['’.!]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const ART_NAMES = [
+      // Pokémon (main series)
+      "Pokémon Red and Blue", "Pokémon Yellow", "Pokémon Gold and Silver", "Pokémon Crystal",
+      "Pokémon Ruby and Sapphire", "Pokémon FireRed and LeafGreen", "Pokémon Emerald",
+      "Pokémon Diamond and Pearl", "Pokémon Platinum", "Pokémon HeartGold and SoulSilver",
+      "Pokémon Black and White", "Pokémon Black 2 and White 2", "Pokémon X and Y",
+      "Pokémon Omega Ruby and Alpha Sapphire", "Pokémon Sun and Moon", "Pokémon Ultra Sun and Ultra Moon",
+      "Pokémon: Let's Go, Pikachu! and Let's Go, Eevee!", "Pokémon Sword and Shield",
+      "Pokémon Brilliant Diamond and Shining Pearl", "Pokémon Legends: Arceus", "Pokémon Scarlet and Violet",
+      "Pokémon Legends: Z-A",
+      // 3D Mario
+      "Super Mario 64", "Super Mario Sunshine", "Super Mario Galaxy", "Super Mario Galaxy 2",
+      "Super Mario 3D Land", "Super Mario 3D World", "Super Mario 3D World + Bowser's Fury", "Super Mario Odyssey",
+      // Minecraft
+      "Minecraft",
+      // Call of Duty
+      "Call of Duty", "Call of Duty 2", "Call of Duty 3", "Call of Duty 4: Modern Warfare", "Call of Duty: World at War",
+      "Call of Duty: Modern Warfare 2", "Call of Duty: Black Ops", "Call of Duty: Modern Warfare 3",
+      "Call of Duty: Black Ops II", "Call of Duty: Ghosts", "Call of Duty: Advanced Warfare", "Call of Duty: Black Ops III",
+      "Call of Duty: Infinite Warfare", "Call of Duty: WWII", "Call of Duty: Black Ops 4", "Call of Duty: Modern Warfare (2019)",
+      "Call of Duty: Black Ops Cold War", "Call of Duty: Vanguard", "Call of Duty: Modern Warfare II",
+      "Call of Duty: Modern Warfare III", "Call of Duty: Black Ops 6", "Call of Duty: Black Ops 7", "Call of Duty: Warzone",
+      // Halo
+      "Halo: Combat Evolved", "Halo 2", "Halo 3", "Halo 3: ODST", "Halo: Reach", "Halo 4", "Halo 5: Guardians",
+      "Halo Infinite", "Halo Wars", "Halo Wars 2", "Halo: The Master Chief Collection",
+      // Valve
+      "Half-Life", "Half-Life 2", "Half-Life: Alyx", "Portal", "Portal 2", "Team Fortress 2", "Left 4 Dead", "Left 4 Dead 2",
+      "Counter-Strike", "Counter-Strike: Source", "Counter-Strike: Global Offensive", "Dota 2",
+      // EA NHL
+      "NHL 94", "NHL 15", "NHL 16", "NHL 17", "NHL 18", "NHL 19", "NHL 20", "NHL 21", "NHL 22", "NHL 23", "NHL 24",
+      "NHL 25", "NHL 26",
+      // Grand Theft Auto
+      "Grand Theft Auto", "Grand Theft Auto 2", "Grand Theft Auto III", "Grand Theft Auto: Vice City",
+      "Grand Theft Auto: San Andreas", "Grand Theft Auto: Liberty City Stories", "Grand Theft Auto: Vice City Stories",
+      "Grand Theft Auto IV", "Grand Theft Auto: Chinatown Wars", "Grand Theft Auto V",
+      // Dishonored
+      "Dishonored", "Dishonored 2", "Dishonored: Death of the Outsider",
+      // Assassin's Creed
+      "Assassin's Creed", "Assassin's Creed II", "Assassin's Creed: Brotherhood", "Assassin's Creed: Revelations",
+      "Assassin's Creed III", "Assassin's Creed IV: Black Flag", "Assassin's Creed Unity", "Assassin's Creed Rogue",
+      "Assassin's Creed Syndicate", "Assassin's Creed Origins", "Assassin's Creed Odyssey", "Assassin's Creed Valhalla",
+      "Assassin's Creed Mirage", "Assassin's Creed Shadows",
+      // Hitman
+      "Hitman: Codename 47", "Hitman 2: Silent Assassin", "Hitman: Contracts", "Hitman: Blood Money", "Hitman: Absolution",
+      "Hitman (2016)", "Hitman 2 (2018)", "Hitman 3", "Hitman: World of Assassination",
+      // Others
+      "Bloons TD 6", "Payday: The Heist", "Payday 2", "Payday 3",
+      "skate.", "skate. 2", "skate. 3", "skate. (2025)",
+      "Rocket League", "Slapshot: Rebound"
+    ];
+    const GAME_ART = [
+      // the three pictures already on the site keep their original filenames
+      { name: "Grand Theft Auto VI", files: [ART_DIR + "gta6-header.jpg"] },
+      { name: "Counter-Strike 2", files: [ART_DIR + "cs2-header.jpg"] },
+      { name: "Balatro", files: [ART_DIR + "balatro-header.jpg"] },
+      ...ART_NAMES.map(name => ({ name, files: ["jpg", "png", "webp"].map(ext => `${ART_DIR}${artSlug(name)}.${ext}`) }))
+    ];
+
+    const TEAM_MODES = [{ id: "leafs", label: "Leafs" }, { id: "jays", label: "Jays" }];
+    const E = { green: "🟩", yellow: "🟨", grey: "⬛" };
+
+    // =====================================================================
+    // 1. Mystery Player
+    // =====================================================================
+    const MYSTERY_COLS = {
+      hockey: [
+        { label: "Pos", get: p => p.pos, kind: "pos" },
+        { label: "#", get: p => p.jersey, kind: "num", near: 5 },
+        { label: "Age", get: p => p.age, kind: "num", near: 2 },
+        { label: "Shoots", get: p => p.hand, kind: "eq" },
+        { label: "Born", get: p => p.country, kind: "eq" },
+        { label: "Goals", get: p => sv(p, "skater", "goals"), kind: "num", near: 3 },
+        { label: "Points", get: p => sv(p, "skater", "points"), kind: "num", near: 5 }
+      ],
+      baseball: [
+        { label: "Pos", get: p => p.pos, kind: "pos" },
+        { label: "#", get: p => p.jersey, kind: "num", near: 5 },
+        { label: "Age", get: p => p.age, kind: "num", near: 2 },
+        { label: "Bats", get: p => p.bats, kind: "eq" },
+        { label: "Throws", get: p => p.throws, kind: "eq" },
+        { label: "Born", get: p => p.country, kind: "eq" },
+        { label: "Games", get: p => gamesOf(p), kind: "num", near: 10 }
+      ]
+    };
+    function compareCol(col, g, a) {
+      const gv = col.get(g), av = col.get(a);
+      if (gv == null || av == null) return { cls: "grey", arrow: "" };
+      if (col.kind === "pos") return { cls: gv === av ? "green" : g.group === a.group ? "yellow" : "grey", arrow: "" };
+      if (col.kind === "eq") return { cls: gv === av ? "green" : "grey", arrow: "" };
+      if (gv === av) return { cls: "green", arrow: "" };
+      return { cls: Math.abs(gv - av) <= col.near ? "yellow" : "grey", arrow: av > gv ? "↑" : "↓" };
+    }
+
+    const Mystery = {
+      id: "mystery", title: "Mystery Player", modes: TEAM_MODES,
+      icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      rules: "Guess today's player in 6 tries. Each box shows how close your guess is: green is a match, yellow is close (or the same type of position), and an arrow says whether the answer is higher or lower.",
+      async render(body, mode) {
+        const team = TEAMS[mode];
+        const { players, season } = await loadTeamPlayers(mode);
+        const pool = players.filter(p => team.sport === "hockey"
+          ? p.group !== "G" && (sv(p, "skater", "games") || 0) >= 5
+          : gamesOf(p) >= 10);
+        if (pool.length < 5) throw new Error("Not enough players yet.");
+        const answer = pickOne(rng(seedFor("mystery", mode)), pool);
+        const cols = MYSTERY_COLS[team.sport];
+        const MAX = 6;
+        const key = stateKey("mystery", mode);
+        const state = store.get(key, { guesses: [] });
+        state.guesses = state.guesses.filter(id => pool.some(p => p.id === id));
+        const byId = id => pool.find(p => p.id === id);
+
+        const table = h("table", { class: "fb" });
+        const left = h("p", { class: "left-line" });
+        const end = h("div");
+        const picker = makePicker({
+          options: pool.map(playerOption), placeholder: `Type a ${team.name} player's name…`,
+          isDisabled: o => state.guesses.includes(o.id),
+          onPick: o => { state.guesses.push(o.id); store.set(key, state); draw(); }
+        });
+
+        const done = () => state.guesses.includes(answer.id) || state.guesses.length >= MAX;
+        function draw() {
+          const head = h("tr", null, h("th", { text: "Player" }), cols.map(c => h("th", { text: c.label })));
+          const rows = state.guesses.map(id => {
+            const g = byId(id);
+            return h("tr", null, h("td", { class: "fb-name", text: g.name }), cols.map(c => {
+              const r = compareCol(c, g, answer);
+              const v = c.get(g);
+              return h("td", null, h("div", { class: "cell " + r.cls, title: r.cls === "green" ? "Match" : r.cls === "yellow" ? "Close" : "Not a match" },
+                h("span", { text: v == null ? "–" : (c.label === "#" ? "#" + v : v) }), r.arrow ? h("span", { class: "arr", text: r.arrow }) : null));
+            }));
+          });
+          table.replaceChildren(h("thead", null, head), h("tbody", null, rows));
+          left.replaceChildren("Guesses left: ", h("strong", { text: String(MAX - state.guesses.length) }));
+
+          if (done()) {
+            picker.el.hidden = true;
+            const won = state.guesses.includes(answer.id);
+            recordResult("mystery", mode, won);
+            const shareLines = state.guesses.map(id => cols.map(c => E[compareCol(c, byId(id), answer).cls]).join(""));
+            shareLines.unshift(`${won ? state.guesses.length : "X"}/${MAX}`);
+            end.replaceChildren(resultBox({ game: Mystery, mode, won,
+              headline: won ? `Got it in ${state.guesses.length}!` : "Out of guesses",
+              detail: h("span", null, "It was ", h("strong", { text: answer.name }), ` (${posName(team.sport, answer)}${answer.jersey != null ? ", #" + answer.jersey : ""})`),
+              shareLines }));
+          }
+        }
+        body.replaceChildren(
+          h("p", { class: "meta-line", text: seasonNote(mode, season) }),
+          picker.el, left,
+          h("div", { class: "fb-wrap" }, table),
+          h("p", { class: "legend" }, "Key:", h("span", { class: "sw green" }), "match", h("span", { class: "sw yellow" }), "close",
+            h("span", { class: "sw grey" }), "no match · ↑ answer is higher · ↓ answer is lower"),
+          end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 2. Scoreline
+    // =====================================================================
+    const Scoreline = {
+      id: "scoreline", title: "Scoreline", modes: TEAM_MODES,
+      icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/>',
+      rules: "Guess the final score of a real game from this season. You get 4 tries, and every wrong guess unlocks another clue. Green is exact, yellow is off by one.",
+      async render(body, mode) {
+        const team = TEAMS[mode];
+        const { games, label } = await loadFinishedGames(mode);
+        if (!games.length) throw new Error("No finished games to use yet.");
+        const game = pickOne(rng(seedFor("scoreline", mode)), games);
+        const MAX = 4;
+        const key = stateKey("scoreline", mode);
+        const state = store.get(key, { guesses: [] });
+
+        // clues from the game summary (shots / hits, how it ended, scorers / pitchers)
+        let summary = null;
+        try { summary = await getJSON(api(team, `summary?event=${game.id}`)); } catch (e) { summary = null; }
+        const us = team.sport === "hockey" ? "TOR" : "TOR";
+        const when = game.date.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: TZ });
+        const clues = [{ k: "The game", v: `${when} · ${team.name} ${game.home ? "vs" : "@"} ${game.opp}${game.venue ? " · " + game.venue : ""}` }];
+        const comp = summary && summary.header && summary.header.competitions && summary.header.competitions[0];
+        const compOf = id => comp && comp.competitors.find(c => String(c.team && c.team.id) === String(id));
+        if (team.sport === "hockey") {
+          const box = id => ((summary && summary.boxscore && summary.boxscore.teams) || []).find(b => String(b.team && b.team.id) === String(id));
+          const shots = id => { const b = box(id); const s = b && (b.statistics || []).find(x => x.name === "shotsTotal"); return s ? s.displayValue : "?"; };
+          clues.push({ k: "Shots on goal", v: `${us} ${shots(team.id)} · ${game.oppAbbr} ${shots(game.oppId)}` });
+          clues.push({ k: "How it ended", v: /SO/.test(game.detail) ? "Shootout" : (/OT/.test(game.detail) || game.period > 3) ? "Overtime" : "Regulation (60 minutes)" });
+          const goals = ((summary && summary.plays) || []).filter(p => p.scoringPlay);
+          const names = id => goals.filter(p => String(p.team && p.team.id) === String(id)).map(p => (p.text || "").split(" Goal")[0]).filter(Boolean);
+          const mine = names(team.id), theirs = names(game.oppId);
+          clues.push({ k: "Goal scorers", v: summary ? `${us}: ${mine.length ? mine.join(", ") : "none"} · ${game.oppAbbr}: ${theirs.length ? theirs.join(", ") : "none"}` : "Not available" });
+        } else {
+          const c1 = compOf(team.id), c2 = compOf(game.oppId);
+          clues.push({ k: "Hits", v: c1 && c2 ? `${us} ${c1.hits} · ${game.oppAbbr} ${c2.hits}` : "Not available" });
+          const inn = /\/(\d+)/.exec(game.detail);
+          clues.push({ k: "Innings and errors", v: `${inn ? inn[1] + " innings" : "9 innings"}${c1 && c2 ? ` · Errors: ${us} ${c1.errors}, ${game.oppAbbr} ${c2.errors}` : ""}` });
+          const fa = (comp && comp.status && comp.status.featuredAthletes) || [];
+          const who = n => { const x = fa.find(f => f.name === n); return x && x.athlete ? x.athlete.displayName : null; };
+          const wp = who("winningPitcher"), lp = who("losingPitcher");
+          clues.push({ k: "Pitchers of record", v: wp || lp ? `Win: ${wp || "?"} · Loss: ${lp || "?"}` : "Not available" });
+        }
+
+        const cluesEl = h("ul", { class: "clues" });
+        const rowsEl = h("div", { class: "score-rows" });
+        const end = h("div");
+        const inUs = h("input", { type: "number", min: "0", max: "30", inputmode: "numeric", "aria-label": `${team.name} score` });
+        const inThem = h("input", { type: "number", min: "0", max: "30", inputmode: "numeric", "aria-label": `${game.opp} score` });
+        const err = h("span", { class: "error", style: "padding:0" });
+        const submit = h("button", { class: "btn-main", type: "submit", text: "Guess" });
+        const form = h("form", { class: "score-form" },
+          h("label", null, team.name, inUs), h("label", null, game.opp, inThem), submit, err);
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const a = Number(inUs.value), b = Number(inThem.value);
+          if (inUs.value === "" || inThem.value === "" || !Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a > 30 || b > 30) {
+            err.textContent = "Enter both scores as whole numbers (0 to 30).";
+            return;
+          }
+          err.textContent = "";
+          state.guesses.push([a, b]);
+          store.set(key, state);
+          inUs.value = ""; inThem.value = "";
+          draw();
+        });
+
+        const judge = (g, real) => g === real ? { cls: "green", arrow: "" } : { cls: Math.abs(g - real) === 1 ? "yellow" : "grey", arrow: real > g ? "↑" : "↓" };
+        const winnerOk = ([a, b]) => (a > b) === (game.us > game.them) && a !== b;
+        const solved = () => state.guesses.some(([a, b]) => a === game.us && b === game.them);
+        function draw() {
+          const shown = Math.min(clues.length, 1 + state.guesses.length);
+          const over = solved() || state.guesses.length >= MAX;
+          cluesEl.replaceChildren(...clues.map((c, i) => (i < shown || over)
+            ? h("li", { class: "clue" }, h("div", { class: "k", text: `Clue ${i + 1} · ${c.k}` }), h("div", { text: c.v }))
+            : h("li", { class: "clue locked" }, h("div", { class: "k", text: `Clue ${i + 1}` }), h("div", { text: "Unlocks after a wrong guess" }))));
+          fill(rowsEl,
+            state.guesses.length ? h("div", { class: "score-row" }, h("div", { class: "legend", text: team.name }), h("div", { class: "legend", text: game.opp }), h("div", { class: "legend", text: "Winner" })) : null,
+            ...state.guesses.map(([a, b]) => {
+              const x = judge(a, game.us), y = judge(b, game.them), w = winnerOk([a, b]);
+              return h("div", { class: "score-row" },
+                h("div", { class: "cell " + x.cls }, String(a), x.arrow ? h("span", { class: "arr", text: x.arrow }) : null),
+                h("div", { class: "cell " + y.cls }, String(b), y.arrow ? h("span", { class: "arr", text: y.arrow }) : null),
+                h("div", { class: "cell " + (w ? "green" : "grey"), text: w ? "Right winner" : "Wrong winner" }));
+            }));
+          if (over) {
+            form.hidden = true;
+            const won = solved();
+            recordResult("scoreline", mode, won);
+            const shareLines = [`${won ? state.guesses.length : "X"}/${MAX}`, ...state.guesses.map(([a, b]) =>
+              E[judge(a, game.us).cls] + E[judge(b, game.them).cls] + (winnerOk([a, b]) ? "✅" : "❌"))];
+            const final = `${team.name} ${game.us}, ${game.opp} ${game.them}${/SO/.test(game.detail) ? " (SO)" : /OT/.test(game.detail) ? " (OT)" : (team.sport === "baseball" && /\/(\d+)/.test(game.detail) ? ` (${/\/(\d+)/.exec(game.detail)[1]} inn.)` : "")}`;
+            end.replaceChildren(resultBox({ game: Scoreline, mode, won,
+              headline: won ? `Exact score in ${state.guesses.length}!` : "Out of guesses",
+              detail: h("span", null, "Final: ", h("strong", { text: final })), shareLines }));
+          }
+        }
+        body.replaceChildren(
+          h("p", { class: "meta-line", text: label ? `From the ${team.name}' ${label} season (not enough games played yet this season)` : `${team.name} · this season` }),
+          cluesEl, form, rowsEl, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 3. Stat Line
+    // =====================================================================
+    function statLineOf(p) {
+      if (p.stats.skater) return [["GP", "games"], ["G", "goals"], ["A", "assists"], ["PTS", "points"], ["+/-", "plusMinus"], ["S", "shotsTotal"], ["TOI/GP", "timeOnIcePerGame"], ["PIM", "penaltyMinutes"]]
+        .map(([k, n]) => [k, sd(p, "skater", n)]);
+      if (p.stats.goalie) return [["GP", "games"], ["W", "wins"], ["L", "losses"], ["OTL", "overtimeLosses"], ["GAA", "avgGoalsAgainst"], ["SV%", "savePct"]]
+        .map(([k, n]) => [k, sd(p, "goalie", n)]);
+      const pitcher = p.stats.pitching && (!p.stats.batting || (sv(p, "pitching", "innings") || 0) >= 15);
+      if (pitcher) return [["G", "gamesPlayed"], ["GS", "gamesStarted"], ["W", "wins"], ["L", "losses"], ["SV", "saves"], ["IP", "innings"], ["SO", "strikeouts"], ["ERA", "ERA"], ["WHIP", "WHIP"]]
+        .map(([k, n]) => [k, sd(p, "pitching", n)]);
+      return [["G", "gamesPlayed"], ["AB", "atBats"], ["H", "hits"], ["HR", "homeRuns"], ["RBI", "RBIs"], ["SB", "stolenBases"], ["AVG", "avg"], ["OPS", "OPS"]]
+        .map(([k, n]) => [k, sd(p, "batting", n)]);
+    }
+
+    const StatLine = {
+      id: "statline", title: "Stat Line", modes: TEAM_MODES,
+      icon: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+      rules: "Whose season is this? Pick the player from the list. You get 5 tries, and every wrong guess reveals a hint.",
+      async render(body, mode) {
+        const team = TEAMS[mode];
+        const { players, season } = await loadTeamPlayers(mode);
+        const pool = players.filter(p => team.sport === "hockey"
+          ? (p.stats.skater && (sv(p, "skater", "games") || 0) >= 10) || (p.stats.goalie && (sv(p, "goalie", "games") || 0) >= 5)
+          : (sv(p, "batting", "atBats") || 0) >= 50 || (sv(p, "pitching", "innings") || 0) >= 15);
+        if (pool.length < 5) throw new Error("Not enough players yet.");
+        const answer = pickOne(rng(seedFor("statline", mode)), pool);
+        const MAX = 5;
+        const key = stateKey("statline", mode);
+        const state = store.get(key, { guesses: [] });
+        const options = players.map(playerOption);
+        const nameOf = id => (players.find(p => p.id === id) || {}).name || "";
+        const hints = [
+          `Position: ${posName(team.sport, answer)}`,
+          `Jersey number: ${answer.jersey != null ? "#" + answer.jersey : "unknown"}`,
+          `Age ${answer.age != null ? answer.age : "unknown"}${answer.country ? " · born in " + answer.country : ""}`,
+          `Initials: ${answer.name.split(/\s+/).filter(w => /^[A-Za-z]/.test(w) && !/^(Jr\.?|Sr\.?|II|III)$/.test(w)).map(w => w[0]).join(".")}.`
+        ];
+
+        const hintsEl = h("ul", { class: "hints" });
+        const tried = h("div", { class: "tried" });
+        const left = h("p", { class: "left-line" });
+        const end = h("div");
+        const picker = makePicker({ options, placeholder: `Type a ${team.name} player's name…`,
+          isDisabled: o => state.guesses.includes(o.id),
+          onPick: o => { state.guesses.push(o.id); store.set(key, state); draw(); } });
+
+        const won = () => state.guesses.includes(answer.id);
+        function draw() {
+          const wrong = state.guesses.filter(id => id !== answer.id).length;
+          const over = won() || state.guesses.length >= MAX;
+          hintsEl.replaceChildren(...hints.map((t, i) => i < wrong || over
+            ? h("li", { text: `Hint ${i + 1}: ${t}` })
+            : h("li", { class: "locked", text: `Hint ${i + 1}: unlocks after a wrong guess` })));
+          tried.replaceChildren(...state.guesses.filter(id => id !== answer.id).map(id => h("span", { text: nameOf(id) })));
+          left.replaceChildren("Guesses left: ", h("strong", { text: String(MAX - state.guesses.length) }));
+          if (over) {
+            picker.el.hidden = true;
+            const w = won();
+            recordResult("statline", mode, w);
+            const shareLines = [`${w ? state.guesses.length : "X"}/${MAX}`, state.guesses.map(id => id === answer.id ? E.green : E.grey).join("")];
+            end.replaceChildren(resultBox({ game: StatLine, mode, won: w,
+              headline: w ? `Got it in ${state.guesses.length}!` : "Out of guesses",
+              detail: h("span", null, "It was ", h("strong", { text: answer.name }), ` (${posName(team.sport, answer)}).`), shareLines }));
+          }
+        }
+        body.replaceChildren(
+          h("p", { class: "meta-line", text: seasonNote(mode, season) }),
+          h("div", { class: "statline" }, statLineOf(answer).map(([k, v]) => h("div", { class: "statbox" }, h("div", { class: "k", text: k }), h("div", { class: "v", text: v })))),
+          hintsEl, picker.el, left, tried, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 4. Grid (3 x 3)
+    // =====================================================================
+    const GRID_ROWS = {
+      hockey: [
+        ["Forward", p => p.group === "F"], ["Defenceman", p => p.group === "D"],
+        ["Shoots left", p => p.hand === "L"], ["Shoots right", p => p.hand === "R"],
+        ["Born in Canada", p => p.country === "Canada"], ["Born in the USA", p => p.country === "USA"],
+        ["Born outside North America", p => p.country && p.country !== "Canada" && p.country !== "USA"],
+        ["Under 26", p => p.age != null && p.age < 26], ["29 or older", p => p.age != null && p.age >= 29]
+      ],
+      baseball: [
+        ["Pitcher", p => p.group === "P"], ["Position player", p => p.group !== "P"],
+        ["Bats left", p => p.bats === "L"], ["Bats right", p => p.bats === "R"], ["Throws left", p => p.throws === "L"],
+        ["Born in the USA", p => p.country === "USA"], ["Born outside the USA", p => p.country && p.country !== "USA"],
+        ["Under 27", p => p.age != null && p.age < 27], ["30 or older", p => p.age != null && p.age >= 30]
+      ]
+    };
+    const GRID_COLS = {
+      hockey: [
+        ["5+ goals", p => (sv(p, "skater", "goals") || 0) >= 5], ["10+ goals", p => (sv(p, "skater", "goals") || 0) >= 10],
+        ["10+ assists", p => (sv(p, "skater", "assists") || 0) >= 10], ["15+ points", p => (sv(p, "skater", "points") || 0) >= 15],
+        ["40+ shots", p => (sv(p, "skater", "shotsTotal") || 0) >= 40], ["10+ penalty minutes", p => (sv(p, "skater", "penaltyMinutes") || 0) >= 10],
+        ["Plus/minus 0 or better", p => sv(p, "skater", "plusMinus") != null && sv(p, "skater", "plusMinus") >= 0],
+        ["17:00+ ice time a game", p => (sv(p, "skater", "timeOnIcePerGame") || 0) >= 17 * 60],
+        ["A power-play point", p => ppp(p) >= 1], ["25+ games played", p => (sv(p, "skater", "games") || 0) >= 25]
+      ],
+      baseball: [
+        ["50+ games", p => gamesOf(p) >= 50], ["50+ hits", p => (sv(p, "batting", "hits") || 0) >= 50],
+        ["5+ home runs", p => (sv(p, "batting", "homeRuns") || 0) >= 5], ["25+ RBI", p => (sv(p, "batting", "RBIs") || 0) >= 25],
+        ["5+ stolen bases", p => (sv(p, "batting", "stolenBases") || 0) >= 5],
+        ["Hit .250+ (100+ at bats)", p => (sv(p, "batting", "atBats") || 0) >= 100 && (sv(p, "batting", "avg") || 0) >= 0.25],
+        ["30+ innings pitched", p => (sv(p, "pitching", "innings") || 0) >= 30],
+        ["30+ strikeouts pitching", p => (sv(p, "pitching", "strikeouts") || 0) >= 30],
+        ["3+ wins", p => (sv(p, "pitching", "wins") || 0) >= 3],
+        ["ERA under 4.00 (20+ innings)", p => (sv(p, "pitching", "innings") || 0) >= 20 && sv(p, "pitching", "ERA") != null && sv(p, "pitching", "ERA") < 4],
+        ["Recorded a save", p => (sv(p, "pitching", "saves") || 0) >= 1]
+      ]
+    };
+    // One player per cell, no player twice: returns a player id for every cell, or null
+    function matchCells(cellSets) {
+      const owner = new Map(), assign = new Array(cellSets.length).fill(null);
+      function tryCell(c, seen) {
+        for (const pid of cellSets[c]) {
+          if (seen.has(pid)) continue;
+          seen.add(pid);
+          if (!owner.has(pid) || tryCell(owner.get(pid), seen)) { owner.set(pid, c); assign[c] = pid; return true; }
+        }
+        return false;
+      }
+      for (let c = 0; c < cellSets.length; c++) if (!tryCell(c, new Set())) return null;
+      return assign;
+    }
+
+    const Grid = {
+      id: "grid", title: "Grid", modes: TEAM_MODES,
+      icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+      rules: "Fill all 9 squares. Each square needs a player who fits both its row and its column, and each player can only be used once. You have 12 guesses.",
+      async render(body, mode) {
+        const team = TEAMS[mode];
+        const { players, season } = await loadTeamPlayers(mode);
+        const pool = team.sport === "hockey" ? players.filter(p => p.stats.skater) : players;
+        const r = rng(seedFor("grid", mode));
+        let rows = null, cols = null, sets = null;
+        for (let tries = 0; tries < 800 && !rows; tries++) {
+          const rr = shuffled(r, GRID_ROWS[team.sport]).slice(0, 3);
+          const cc = shuffled(r, GRID_COLS[team.sport]).slice(0, 3);
+          const s = [];
+          for (const [, rf] of rr) for (const [, cf] of cc) s.push(pool.filter(p => rf(p) && cf(p)).map(p => p.id));
+          if (s.every(x => x.length >= 1) && matchCells(s)) { rows = rr; cols = cc; sets = s; }
+        }
+        if (!rows) throw new Error("Couldn't build today's grid from the current roster.");
+        const MAX = 12;
+        const key = stateKey("grid", mode);
+        const state = store.get(key, { filled: {}, used: 0, misses: [] });
+        let sel = null;
+        const nameOf = id => (players.find(p => p.id === id) || {}).name || "";
+
+        const gridEl = h("div", { class: "grid3" });
+        const pickLabel = h("p", { class: "g-pick-label" });
+        const left = h("p", { class: "left-line" });
+        const end = h("div");
+        const usedIds = () => Object.values(state.filled);
+        const picker = makePicker({ options: pool.map(playerOption), placeholder: "Pick a square, then type a player's name…",
+          isDisabled: o => usedIds().includes(o.id),
+          onPick: o => {
+            if (sel == null || state.filled[sel] || over()) return;
+            state.used++;
+            if (sets[sel].includes(o.id)) { state.filled[sel] = o.id; sel = null; }
+            else state.misses.push(o.id);
+            store.set(key, state);
+            draw();
+          } });
+        const over = () => Object.keys(state.filled).length === 9 || state.used >= MAX;
+
+        function draw() {
+          const finished = over();
+          // answers for squares left empty at the end (one valid player each, none repeated)
+          let reveal = [];
+          if (finished) {
+            const taken = new Set(usedIds());
+            const openSets = sets.map((s, i) => state.filled[i] ? [state.filled[i]] : s.filter(id => !taken.has(id)));
+            reveal = matchCells(openSets) || sets.map(s => s[0]);
+          }
+          const cells = [h("div", { class: "g-head g-corner" })];
+          cols.forEach(([label]) => cells.push(h("div", { class: "g-head", text: label })));
+          rows.forEach(([rl], ri) => {
+            cells.push(h("div", { class: "g-head", text: rl }));
+            cols.forEach(([cl], ci) => {
+              const i = ri * 3 + ci, id = state.filled[i];
+              const label = `${rl} and ${cl}`;
+              if (id) cells.push(h("button", { class: "g-cell filled", type: "button", disabled: true, "aria-label": `${label}: ${nameOf(id)}`, text: nameOf(id) }));
+              else if (finished) cells.push(h("button", { class: "g-cell revealed", type: "button", disabled: true, "aria-label": `${label}: answer ${nameOf(reveal[i])}`, text: nameOf(reveal[i]) }));
+              else cells.push(h("button", { class: "g-cell" + (sel === i ? " selected" : ""), type: "button", "aria-label": `${label}: empty`, "aria-pressed": String(sel === i),
+                text: sel === i ? "Picking…" : "+",
+                onclick: () => { sel = i; draw(); picker.focus(); } }));
+            });
+          });
+          gridEl.replaceChildren(...cells);
+          left.replaceChildren("Guesses left: ", h("strong", { text: String(Math.max(0, MAX - state.used)) }),
+            state.misses.length ? ` · Misses: ${state.misses.map(nameOf).join(", ")}` : "");
+          pickLabel.textContent = finished ? "" : sel == null ? "Pick a square to fill." : `Square: ${rows[Math.floor(sel / 3)][0]} and ${cols[sel % 3][0]}`;
+          picker.el.hidden = finished;
+          if (finished) {
+            const n = Object.keys(state.filled).length;
+            const w = n === 9;
+            recordResult("grid", mode, w);
+            const shareLines = [`${n}/9 squares`, ...[0, 1, 2].map(ri => [0, 1, 2].map(ci => state.filled[ri * 3 + ci] ? E.green : E.grey).join(""))];
+            end.replaceChildren(resultBox({ game: Grid, mode, won: w,
+              headline: w ? "Perfect grid!" : `${n} of 9 squares`,
+              detail: w ? null : h("span", { text: "Grey squares show one player who would have fit." }), shareLines }));
+          }
+        }
+        body.replaceChildren(h("p", { class: "meta-line", text: seasonNote(mode, season) }), gridEl, pickLabel, picker.el, left, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 5. Four Lines (sort 16 into 4 groups of 4)
+    // =====================================================================
+    const FL_CATS = {
+      hockey: [
+        ["Centres", p => p.pos === "C"], ["Wingers", p => p.pos === "LW" || p.pos === "RW"], ["Defencemen", p => p.pos === "D"],
+        ["Born in Canada", p => p.country === "Canada"], ["Born in the USA", p => p.country === "USA"],
+        ["Born outside North America", p => p.country && p.country !== "Canada" && p.country !== "USA"],
+        ["Under 25", p => p.age != null && p.age < 25], ["30 or older", p => p.age != null && p.age >= 30],
+        ["10+ goals this season", p => (sv(p, "skater", "goals") || 0) >= 10], ["Shoot right", p => p.hand === "R"],
+        ["Wear a number under 20", p => p.jersey != null && p.jersey < 20], ["Wear a number 70 or higher", p => p.jersey != null && p.jersey >= 70],
+        ["20+ penalty minutes", p => (sv(p, "skater", "penaltyMinutes") || 0) >= 20]
+      ],
+      baseball: [
+        ["Starting pitchers", p => p.pos === "SP"], ["Relief pitchers", p => p.pos === "RP"],
+        ["Infielders", p => p.group === "IF"], ["Outfielders", p => p.group === "OF"],
+        ["Born outside the USA", p => p.country && p.country !== "USA"], ["Bat left-handed", p => p.bats === "L"],
+        ["Switch hitters", p => p.bats === "B"], ["Throw left-handed", p => p.throws === "L"],
+        ["Under 27", p => p.age != null && p.age < 27], ["30 or older", p => p.age != null && p.age >= 30],
+        ["10+ home runs", p => (sv(p, "batting", "homeRuns") || 0) >= 10], ["Wear a number under 20", p => p.jersey != null && p.jersey < 20],
+        ["Wear a number 50 or higher", p => p.jersey != null && p.jersey >= 50]
+      ]
+    };
+    // NHL team groups for the Leafs version (24 skaters alone are too few for four clean groups).
+    // Divisions are the 2026-27 alignment, as in ESPN's standings.
+    const NHL_DIVISION = {
+      bos: "Atlantic", buf: "Atlantic", det: "Atlantic", fla: "Atlantic", mtl: "Atlantic", ott: "Atlantic", tb: "Atlantic", tor: "Atlantic",
+      car: "Metropolitan", cbj: "Metropolitan", nj: "Metropolitan", nyi: "Metropolitan", nyr: "Metropolitan", phi: "Metropolitan", pit: "Metropolitan", wsh: "Metropolitan",
+      chi: "Central", col: "Central", dal: "Central", min: "Central", nsh: "Central", stl: "Central", utah: "Central", wpg: "Central",
+      ana: "Pacific", cgy: "Pacific", edm: "Pacific", la: "Pacific", sj: "Pacific", sea: "Pacific", van: "Pacific", vgk: "Pacific"
+    };
+    const ORIGINAL_SIX = ["bos", "chi", "det", "mtl", "nyr", "tor"];
+    const CANADIAN = ["cgy", "edm", "mtl", "ott", "tor", "van", "wpg"];
+    const NHL_TEAM_ITEMS = Object.entries(NHL_TEAMS).map(([code, name]) => ({ id: "team:" + code, name, team: code, stats: {} }));
+    const NHL_TEAM_CATS = [
+      ["Atlantic Division teams", it => NHL_DIVISION[it.team] === "Atlantic"],
+      ["Metropolitan Division teams", it => NHL_DIVISION[it.team] === "Metropolitan"],
+      ["Central Division teams", it => NHL_DIVISION[it.team] === "Central"],
+      ["Pacific Division teams", it => NHL_DIVISION[it.team] === "Pacific"],
+      ["Original Six teams", it => ORIGINAL_SIX.includes(it.team)],
+      ["Canadian teams", it => CANADIAN.includes(it.team)]
+    ];
+    const COLOURS = ["yellow", "green", "blue", "purple"];
+
+    // Pick 4 categories and 4 items for each, where every item fits exactly one of the 4
+    function buildFourLines(r, items, cats) {
+      for (let tries = 0; tries < 3000; tries++) {
+        const chosen = shuffled(r, cats).slice(0, 4);
+        const only = chosen.map((c, i) => items.filter(it => c[1](it) && chosen.every((d, j) => j === i || !d[1](it))));
+        if (only.every(list => list.length >= 4)) {
+          return chosen.map((c, i) => ({ label: c[0], colour: COLOURS[i], members: shuffled(r, only[i]).slice(0, 4) }));
+        }
+      }
+      return null;
+    }
+
+    const FourLines = {
+      id: "fourlines", title: "Four Lines", modes: [...TEAM_MODES, { id: "gaming", label: "Gaming" }],
+      icon: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+      rules: "Find the four hidden groups of four. Pick four tiles and submit. You can make 4 mistakes, and you'll be told when you're one away.",
+      async render(body, mode) {
+        const r = rng(seedFor("fourlines", mode));
+        let groups, note = "";
+        if (mode === "gaming") {
+          const cats = Object.entries(GAME_CATS).map(([k, label]) => [label, it => it.cat === k]);
+          groups = buildFourLines(r, GAME_DB.filter(g => g.cat), cats);
+        } else {
+          const team = TEAMS[mode];
+          const { players, season } = await loadTeamPlayers(mode);
+          // Leafs: skaters plus NHL team names; Jays: the whole player pool (pitchers included)
+          const items = team.sport === "hockey" ? [...players.filter(p => p.group !== "G"), ...NHL_TEAM_ITEMS] : players;
+          const cats = team.sport === "hockey" ? [...FL_CATS.hockey, ...NHL_TEAM_CATS] : FL_CATS.baseball;
+          groups = buildFourLines(r, items, cats);
+          note = seasonNote(mode, season);
+        }
+        if (!groups) throw new Error("Couldn't build today's puzzle.");
+        const all = shuffled(r, groups.flatMap(g => g.members.map(m => ({ id: m.id, name: m.name, g }))));
+        const key = stateKey("fourlines", mode);
+        const state = store.get(key, { solved: [], mistakes: 0, history: [] });
+        let selected = [];
+        let order = all.map(x => x.id);
+        let msg = "";
+        const groupOf = id => all.find(x => x.id === id).g;
+
+        const solvedEl = h("div", { class: "fl-solved" });
+        const board = h("div", { class: "fl-board" });
+        const msgEl = h("p", { class: "fl-msg", "aria-live": "polite" });
+        const dots = h("span", { class: "dots", "aria-hidden": "true" });
+        const mistakesLine = h("p", { class: "left-line" });
+        const end = h("div");
+        const submit = h("button", { class: "btn-main", type: "button", text: "Submit" });
+        const shuffleBtn = h("button", { class: "btn-ghost", type: "button", text: "Shuffle" });
+        const clearBtn = h("button", { class: "btn-ghost", type: "button", text: "Deselect all" });
+        const actions = h("div", { class: "fl-actions" }, submit, shuffleBtn, clearBtn);
+        const MAXM = 4;
+        const over = () => state.solved.length === 4 || state.mistakes >= MAXM;
+
+        submit.addEventListener("click", () => {
+          if (selected.length !== 4 || over()) return;
+          const gs = selected.map(groupOf);
+          state.history.push(gs.map(g => g.colour));
+          if (gs.every(g => g === gs[0])) {
+            state.solved.push(gs[0].label);
+            msg = "";
+          } else {
+            state.mistakes++;
+            const counts = groups.filter(g => !state.solved.includes(g.label)).map(g => gs.filter(x => x === g).length);
+            msg = Math.max(...counts) === 3 ? "One away!" : "Not a group.";
+          }
+          selected = [];
+          store.set(key, state);
+          draw();
+        });
+        shuffleBtn.addEventListener("click", () => { order = shuffled(Math.random, order); draw(); });
+        clearBtn.addEventListener("click", () => { selected = []; draw(); });
+
+        function draw() {
+          const finished = over();
+          const showGroups = finished ? [...state.solved.map(l => groups.find(g => g.label === l)), ...groups.filter(g => !state.solved.includes(g.label))]
+            : state.solved.map(l => groups.find(g => g.label === l));
+          solvedEl.replaceChildren(...showGroups.map(g => h("div", { class: "fl-group c-" + g.colour },
+            h("div", { class: "t", text: g.label }), h("div", { class: "m", text: g.members.map(m => m.name).join(", ") }))));
+          const open = order.filter(id => !state.solved.includes(groupOf(id).label));
+          board.replaceChildren(...(finished ? [] : open.map(id => {
+            const it = all.find(x => x.id === id), on = selected.includes(id);
+            return h("button", { class: "fl-tile" + (on ? " sel" : ""), type: "button", "aria-pressed": String(on), text: it.name,
+              onclick: () => {
+                if (on) selected = selected.filter(x => x !== id);
+                else if (selected.length < 4) selected.push(id);
+                msg = "";
+                draw();
+              } });
+          })));
+          board.hidden = finished;
+          actions.hidden = finished;
+          submit.disabled = selected.length !== 4;
+          msgEl.textContent = msg;
+          dots.replaceChildren(...Array.from({ length: MAXM }, (_, i) => h("span", { class: i < state.mistakes ? "used" : "" })));
+          mistakesLine.replaceChildren(`Mistakes left: ${MAXM - state.mistakes}`, dots);
+          if (finished) {
+            const w = state.solved.length === 4;
+            recordResult("fourlines", mode, w);
+            const em = { yellow: "🟨", green: "🟩", blue: "🟦", purple: "🟪" };
+            const shareLines = state.history.map(row => row.map(c => em[c]).join(""));
+            end.replaceChildren(resultBox({ game: FourLines, mode, won: w,
+              headline: w ? (state.mistakes ? `Solved with ${state.mistakes} mistake${state.mistakes === 1 ? "" : "s"}` : "Perfect!") : "Out of mistakes",
+              detail: null, shareLines }));
+          }
+        }
+        fill(body, note ? h("p", { class: "meta-line", text: note }) : null, solvedEl, board, msgEl, actions, mistakesLine, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 6. Pixel Reveal
+    // =====================================================================
+    const PIXEL_STEPS = [6, 10, 16, 26, 44];   // blocks across; the image gets sharper after each wrong guess
+
+    function loadImage(src) {
+      return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error("Image failed to load")); img.src = src; });
+    }
+
+    // Which game pictures are in files/logos/games/: game name -> picture path.
+    // One request to GitHub lists the folder. If that isn't possible (offline, or over
+    // GitHub's limit of 60 requests an hour per visitor), every picture is tried at once.
+    let artPresent = null;
+    function gameArtPresent() {
+      if (!artPresent) {
+        artPresent = (async () => {
+          const found = new Map();
+          try {
+            // Opened from this computer (a file or a local server): GitHub only knows about
+            // pushed pictures, so look in the folder itself instead.
+            if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) throw new Error("local preview");
+            const res = await fetch("https://api.github.com/repos/Barn30/barn30.github.io/contents/files/logos/games?ref=main");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const list = await res.json();
+            if (!Array.isArray(list)) throw new Error("Unexpected folder listing");
+            const names = new Set(list.filter(f => f.type === "file").map(f => String(f.name).toLowerCase()));
+            for (const g of GAME_ART) {
+              const file = g.files.find(f => names.has(f.slice(ART_DIR.length).toLowerCase()));
+              if (file) found.set(g.name, file);
+            }
+            return found;
+          } catch (e) {
+            await Promise.all(GAME_ART.map(async g => {
+              for (const f of g.files) {
+                try { await loadImage(f); found.set(g.name, f); return; } catch (err) { /* not added */ }
+              }
+            }));
+            return found;
+          }
+        })();
+      }
+      return artPresent;
+    }
+
+    const Pixel = {
+      id: "pixel", title: "Pixel Reveal", modes: [{ id: "nhl", label: "NHL logos" }, { id: "mlb", label: "MLB logos" }, { id: "games", label: "Games" }],
+      icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+      rules: "Name what's in the blocky picture. You get 6 tries, and the picture gets sharper after every wrong guess.",
+      async render(body, mode) {
+        let items, options;
+        if (mode === "nhl") {
+          items = Object.entries(NHL_TEAMS).map(([c, n]) => ({ id: n, name: n, file: `files/logos/nhl/${c}.png` }));
+          options = items.map(i => ({ id: i.id, label: i.name }));
+        } else if (mode === "mlb") {
+          items = Object.entries(MLB_TEAMS).map(([c, n]) => ({ id: n, name: n, file: `files/logos/mlb/${c}.png` }));
+          options = items.map(i => ({ id: i.id, label: i.name }));
+        } else {
+          // every game is a possible guess, whether or not its picture has been added yet
+          options = GAME_DB.map(g => ({ id: g.name, label: g.name }));
+          for (const g of GAME_ART) if (!options.some(o => o.id === g.name)) options.push({ id: g.name, label: g.name });
+          options.sort((a, b) => a.label.localeCompare(b.label));
+        }
+
+        let answer = null, img = null;
+        if (mode === "games") {
+          // Go through the games in today's order and use the first one whose picture is
+          // in the folder. Everyone sees the same files, so everyone gets the same game.
+          const present = await gameArtPresent();
+          for (const g of shuffled(rng(seedFor("pixel", mode)), GAME_ART)) {
+            const file = present.get(g.name);
+            if (!file) continue;
+            try { img = await loadImage(file); answer = { id: g.name, name: g.name }; break; } catch (e) { /* listed but not live yet */ }
+          }
+          if (!answer) throw new Error("no game pictures have been added yet");
+        } else {
+          answer = pickOne(rng(seedFor("pixel", mode)), items);
+          img = await loadImage(answer.file);
+        }
+        const MAX = 6;
+        const key = stateKey("pixel", mode);
+        const state = store.get(key, { guesses: [] });
+
+        const W = Math.min(480, img.naturalWidth >= img.naturalHeight ? 360 : 300);
+        const Hh = Math.round(W * img.naturalHeight / img.naturalWidth);
+        const canvas = h("canvas", { width: String(W), height: String(Hh), role: "img", "aria-label": "Blocky picture to identify" });
+        const ctx = canvas.getContext("2d");
+        function paint(blocks) {
+          ctx.clearRect(0, 0, W, Hh);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, W, Hh);
+          if (!blocks) { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, W, Hh); return; }
+          const bw = blocks, bh = Math.max(1, Math.round(blocks * Hh / W));
+          const small = document.createElement("canvas");
+          small.width = bw; small.height = bh;
+          const sctx = small.getContext("2d");
+          sctx.fillStyle = "#ffffff";
+          sctx.fillRect(0, 0, bw, bh);
+          sctx.drawImage(img, 0, 0, bw, bh);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(small, 0, 0, bw, bh, 0, 0, W, Hh);
+        }
+
+        const tried = h("div", { class: "tried" });
+        const left = h("p", { class: "left-line" });
+        const end = h("div");
+        const picker = makePicker({ options, placeholder: mode === "games" ? "Type a game's name…" : "Type a team's name…",
+          isDisabled: o => state.guesses.includes(o.id),
+          onPick: o => { state.guesses.push(o.id); store.set(key, state); draw(); } });
+        const won = () => state.guesses.includes(answer.id);
+        function draw() {
+          const over = won() || state.guesses.length >= MAX;
+          const wrong = state.guesses.filter(g => g !== answer.id).length;
+          paint(over ? 0 : PIXEL_STEPS[Math.min(wrong, PIXEL_STEPS.length - 1)]);
+          tried.replaceChildren(...state.guesses.filter(g => g !== answer.id).map(g => h("span", { text: g })));
+          left.replaceChildren("Guesses left: ", h("strong", { text: String(MAX - state.guesses.length) }));
+          if (over) {
+            picker.el.hidden = true;
+            const w = won();
+            recordResult("pixel", mode, w);
+            end.replaceChildren(resultBox({ game: Pixel, mode, won: w,
+              headline: w ? `Got it in ${state.guesses.length}!` : "Out of guesses",
+              detail: h("span", null, "It was ", h("strong", { text: answer.name }), "."),
+              shareLines: [`${w ? state.guesses.length : "X"}/${MAX}`, state.guesses.map(g => g === answer.id ? E.green : E.grey).join("")] }));
+          }
+        }
+        fill(body,
+          mode === "games" ? h("p", { class: "meta-line", text: `${GAME_ART.length} games in the list · only games whose picture has been added can come up` }) : null,
+          h("div", { class: "px-frame" }, canvas), picker.el, left, tried, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // 7. Release Year
+    // =====================================================================
+    const ReleaseYear = {
+      id: "release", title: "Release Year", modes: null,
+      icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      rules: "Put these five games in order of release, oldest at the top. You get 4 tries: green means the right spot, yellow means one spot away. Years are each game's original release.",
+      async render(body) {
+        const mode = "all";
+        const r = rng(seedFor("release", mode));
+        const pool = shuffled(r, GAME_DB.filter(g => g.yearClear));
+        const picked = [];
+        for (const g of pool) { if (!picked.some(x => x.year === g.year)) picked.push(g); if (picked.length === 5) break; }
+        const correct = picked.slice().sort((a, b) => a.year - b.year).map(g => g.id);
+        let start = shuffled(r, correct);
+        if (start.every((id, i) => id === correct[i])) start = [start[1], start[0], ...start.slice(2)];
+        const MAX = 4;
+        const key = stateKey("release", mode);
+        const state = store.get(key, { order: start, tries: [] });
+        const byId = id => GAME_DB.find(g => g.id === id);
+
+        const list = h("ol", { class: "ry-list" });
+        const hist = h("div", { class: "ry-history" });
+        const left = h("p", { class: "left-line" });
+        const end = h("div");
+        const submit = h("button", { class: "btn-main", type: "button", text: "Check order" });
+        const solved = () => state.tries.some(t => t.every((id, i) => id === correct[i]));
+        const over = () => solved() || state.tries.length >= MAX;
+        const mark = (id, i) => { const k = correct.indexOf(id); return k === i ? "green" : Math.abs(k - i) === 1 ? "yellow" : "grey"; };
+        submit.addEventListener("click", () => { if (over()) return; state.tries.push(state.order.slice()); store.set(key, state); draw(); });
+
+        function move(i, d) {
+          const j = i + d;
+          if (j < 0 || j >= state.order.length) return;
+          [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+          store.set(key, state);
+          draw(i + d, d);
+        }
+        function draw(focusIdx, dir) {
+          const finished = over();
+          const shown = finished ? correct : state.order;
+          list.replaceChildren(...shown.map((id, i) => h("li", { class: "ry-item" },
+            h("span", { class: "n", text: String(i + 1) }),
+            h("span", { class: "name", text: byId(id).name }),
+            finished ? h("span", { class: "yr", text: String(byId(id).year) }) : [
+              h("button", { type: "button", "aria-label": `Move ${byId(id).name} up`, disabled: i === 0, text: "↑", onclick: () => move(i, -1) }),
+              h("button", { type: "button", "aria-label": `Move ${byId(id).name} down`, disabled: i === shown.length - 1, text: "↓", onclick: () => move(i, 1) })
+            ])));
+          if (focusIdx != null) {
+            const btns = list.children[focusIdx] && list.children[focusIdx].querySelectorAll("button");
+            if (btns && btns.length) (dir < 0 ? btns[0] : btns[1]).disabled ? btns[dir < 0 ? 1 : 0].focus() : (dir < 0 ? btns[0] : btns[1]).focus();
+          }
+          hist.replaceChildren(...state.tries.map(t => h("div", { class: "ry-row" }, t.map((id, i) => h("div", { class: "cell " + mark(id, i), title: byId(id).name, text: String(i + 1) })))));
+          left.replaceChildren("Tries left: ", h("strong", { text: String(MAX - state.tries.length) }));
+          submit.hidden = finished;
+          if (finished) {
+            const w = solved();
+            recordResult("release", mode, w);
+            end.replaceChildren(resultBox({ game: ReleaseYear, mode, won: w,
+              headline: w ? `Sorted in ${state.tries.length}!` : "Out of tries",
+              detail: h("span", { text: "The list above is now in the right order, with the years." }),
+              shareLines: [`${w ? state.tries.length : "X"}/${MAX}`, ...state.tries.map(t => t.map((id, i) => E[mark(id, i)]).join(""))] }));
+          }
+        }
+        body.replaceChildren(list, h("div", { class: "fl-actions" }, submit), left, hist, end);
+        draw();
+      }
+    };
+
+    // =====================================================================
+    // Tabs and modes
+    // =====================================================================
+    const GAMES = [Mystery, Scoreline, StatLine, Grid, FourLines, Pixel, ReleaseYear];
+    const tabsEl = document.getElementById("game-tabs");
+    const panelsEl = document.getElementById("game-panels");
+    const cards = {};
+
+    function renderGame(game, scrollToCard) {
+      const card = cards[game.id];
+      const body = card.querySelector(".game-body");
+      card.querySelector(".day").textContent = practice[game.id]
+        ? "Practice round · random puzzle, doesn't count toward your stats"
+        : `Today's puzzle · ${prettyDay(TODAY)}`;
+      if (scrollToCard) card.scrollIntoView({ block: "start", behavior: "smooth" });
+      let mode = "all";
+      if (game.modes) {
+        const saved = store.get(`mode:${game.id}`, null);
+        mode = game.modes.some(m => m.id === saved) ? saved : game.modes[0].id;
+      }
+      card.querySelectorAll(".modes .filter").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      body.replaceChildren(h("p", { class: "loading", text: "Loading today's puzzle…" }));
+      const token = (card.dataset.token = String(Math.random()));
+      Promise.resolve().then(() => game.render(body, mode)).catch(err => {
+        if (card.dataset.token !== token) return;
+        body.replaceChildren(h("p", { class: "error", text: `Couldn't load this puzzle right now (${err.message}). Try refreshing.` }));
+      });
+    }
+
+    for (const game of GAMES) {
+      const tab = h("button", { class: "filter", type: "button", role: "tab", id: `tab-${game.id}`, "aria-controls": `panel-${game.id}`, "aria-selected": "false" });
+      tab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${game.icon}</svg>`;
+      tab.append(game.title);
+      tab.addEventListener("click", () => show(game.id, true));
+      tabsEl.append(tab);
+
+      const modes = game.modes ? h("div", { class: "modes", role: "group", "aria-label": "Choose a version" }, game.modes.map(m =>
+        h("button", { class: "filter", type: "button", "data-mode": m.id, "aria-pressed": "false", text: m.label,
+          onclick: () => { store.set(`mode:${game.id}`, m.id); delete practice[game.id]; renderGame(game); } }))) : null;
+      const card = h("section", { class: "game-card", id: `panel-${game.id}`, role: "tabpanel", "aria-labelledby": `tab-${game.id}`, hidden: true },
+        h("div", { class: "game-head" }, h("h2", { text: game.title }), h("p", { class: "rules", text: game.rules }),
+          h("p", { class: "day", text: `Today's puzzle · ${prettyDay(TODAY)}` }), modes),
+        h("div", { class: "game-body" }));
+      cards[game.id] = card;
+      panelsEl.append(card);
+    }
+
+    const rendered = new Set();
+    function show(id, push) {
+      if (!cards[id]) id = GAMES[0].id;
+      for (const game of GAMES) {
+        const on = game.id === id;
+        cards[game.id].hidden = !on;
+        document.getElementById(`tab-${game.id}`).setAttribute("aria-selected", String(on));
+      }
+      if (!rendered.has(id)) { rendered.add(id); renderGame(GAMES.find(g => g.id === id)); }
+      if (push && location.hash !== "#" + id) {
+        try { history.replaceState(null, "", location.href.split("#")[0] + "#" + id); } catch (e) { /* the tab still switches */ }
+      }
+    }
+    window.addEventListener("hashchange", () => show(location.hash.slice(1), false));
+    show(location.hash.slice(1) || GAMES[0].id, false);
+  })();
+  </script>
+</body>
+</html>

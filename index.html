@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ben's Website</title>
+  <title>The Barn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="files/favicon-32.png">
@@ -20,14 +20,28 @@
     /* page link cards */
     .page-links { margin-bottom: 48px; }
 
+    /* tighter space between the banner, the "Pages" heading and the cards */
+    main { padding-top: 28px; }
+    .page-links .section-title { margin-bottom: 2px; }
+    .page-links .section-sub { margin-bottom: 16px; }
+    .page-links .grid { gap: 16px; }
+
     .page-card {
       text-decoration: none;
       color: inherit;
+      padding: 24px 26px;
+      gap: 14px;
     }
 
+    .page-card .card-top { gap: 14px; }
+    .page-card h3 { font-size: 1.12rem; line-height: 1.3; }
+    .page-card .meta { font-size: 0.86rem; }
+    .page-card p.desc { font-size: 0.96rem; line-height: 1.5; }
+    .page-card .go { font-size: 0.98rem; }
+
     .page-card .page-icon {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 12px;
       background: var(--blue);
       color: var(--white);
@@ -100,7 +114,7 @@
               <div class="meta">All 84 regular season games</div>
             </div>
           </div>
-          <p class="desc">Latest team news, plus every game with dates, opponents, start times and results so far.</p>
+          <p class="desc">Live scores, results, news, standings and player stats.</p>
           <span class="go">View Maple Leafs &rarr;</span>
         </a>
 
@@ -114,7 +128,7 @@
               <div class="meta">News and all 162 games</div>
             </div>
           </div>
-          <p class="desc">Offseason news and the full 2027 schedule, from Opening Day to the final series.</p>
+          <p class="desc">Live scores, news, standings and the full 2027 schedule.</p>
           <span class="go">View Blue Jays &rarr;</span>
         </a>
 

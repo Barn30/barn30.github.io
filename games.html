@@ -318,18 +318,23 @@
     .ry-item .n { font-family: "Oswald", sans-serif; font-weight: 700; color: var(--blue); width: 22px; text-align: center; }
     .ry-item .name { flex: 1; font-weight: 600; }
     .ry-item .yr { font-weight: 700; color: var(--blue); }
-    .ry-item button {
-      width: 34px; height: 34px;
-      border-radius: 8px;
-      border: 2px solid var(--blue);
+    /* drag and drop: the whole row can be grabbed (mouse, finger or pen) */
+    .ry-item.draggable { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .ry-item.draggable:hover { background: #dde4ef; }
+    .ry-item.draggable:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .ry-item .grip { display: flex; color: #7d879a; }
+    .ry-item .grip svg { width: 20px; height: 20px; }
+    .ry-list.sorting .ry-item:not(.dragging) { transition: transform 0.15s ease; }
+    .ry-item.dragging {
+      position: relative;
+      z-index: 2;
+      cursor: grabbing;
       background: var(--white);
-      color: var(--blue);
-      font-size: 1rem;
-      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,32,91,0.22);
     }
-    .ry-item button:disabled { opacity: 0.3; cursor: not-allowed; }
-    .ry-item button:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
-    .ry-history { display: grid; gap: 4px; margin-top: 12px; }
+    .ry-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { .ry-list.sorting .ry-item:not(.dragging) { transition: none; } }    .ry-history { display: grid; gap: 4px; margin-top: 12px; }
     .ry-row { display: flex; gap: 4px; }
     .ry-row .cell { width: 42px; min-height: 30px; padding: 2px; }
 
@@ -1537,7 +1542,7 @@
     const ReleaseYear = {
       id: "release", title: "Release Year", modes: null,
       icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-      rules: "Put these five games in order of release, oldest at the top. You get 4 tries: green means the right spot, yellow means one spot away. Years are each game's original release.",
+      rules: "Drag these five games into order of release, oldest at the top. You get 4 tries: green means the right spot, yellow means one spot away. Years are each game's original release.",
       async render(body) {
         const mode = "all";
         const r = rng(seedFor("release", mode));
@@ -1552,7 +1557,9 @@
         const state = store.get(key, { order: start, tries: [] });
         const byId = id => GAME_DB.find(g => g.id === id);
 
-        const list = h("ol", { class: "ry-list" });
+        const list = h("ol", { class: "ry-list", "aria-label": "Games to put in order, oldest first" });
+        const live = h("p", { class: "sr-only", "aria-live": "polite" });
+        const hint = h("p", { class: "ry-hint", text: "Drag a game up or down to move it. (Keyboard: focus a game and use the ↑ and ↓ keys.)" });
         const hist = h("div", { class: "ry-history" });
         const left = h("p", { class: "left-line" });
         const end = h("div");
@@ -1562,27 +1569,107 @@
         const mark = (id, i) => { const k = correct.indexOf(id); return k === i ? "green" : Math.abs(k - i) === 1 ? "yellow" : "grey"; };
         submit.addEventListener("click", () => { if (over()) return; state.tries.push(state.order.slice()); store.set(key, state); draw(); });
 
-        function move(i, d) {
-          const j = i + d;
-          if (j < 0 || j >= state.order.length) return;
-          [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+        const nameOf = id => byId(id).name;
+        const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+
+        // move a game to a new position, save, redraw and announce it
+        function place(id, to) {
+          const from = state.order.indexOf(id);
+          if (from < 0 || to === from || to < 0 || to >= state.order.length) return false;
+          state.order.splice(from, 1);
+          state.order.splice(to, 0, id);
           store.set(key, state);
-          draw(i + d, d);
+          live.textContent = `${nameOf(id)} moved to position ${to + 1} of ${state.order.length}.`;
+          return true;
         }
-        function draw(focusIdx, dir) {
+
+        // ----- drag and drop (pointer events: mouse, touch and pen) -----
+        let drag = null;
+        function startDrag(e, li) {
+          if (over() || drag) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          const items = [...list.children];
+          // measured per row: long names can wrap, so rows aren't all the same height
+          const rects = items.map(x => x.getBoundingClientRect());
+          const from = items.indexOf(li);
+          const gap = items.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0;
+          drag = {
+            li, id: li.dataset.id, pointer: e.pointerId, items, rects, from, to: from, startY: e.clientY,
+            shift: rects[from].height + gap   // how far the other rows slide to make room
+          };
+          try { li.setPointerCapture(e.pointerId); } catch (err) { /* still works without capture */ }
+          li.classList.add("dragging");
+          list.classList.add("sorting");
+          e.preventDefault();
+        }
+        function moveDrag(e) {
+          if (!drag || e.pointerId !== drag.pointer) return;
+          const { rects, from, items } = drag;
+          const n = items.length;
+          // keep the dragged row within the list
+          const dy = Math.max(rects[0].top - rects[from].top, Math.min(rects[n - 1].bottom - rects[from].bottom, e.clientY - drag.startY));
+          drag.li.style.transform = `translateY(${dy}px)`;
+          // new position: dragging down, the row passes every row whose middle it has reached;
+          // dragging up, every row whose middle it has reached going the other way
+          const mid = rects[from].top + rects[from].height / 2 + dy;
+          const centre = k => rects[k].top + rects[k].height / 2;
+          let to = from;
+          for (let k = from + 1; k < n; k++) if (mid >= centre(k)) to = k;
+          for (let k = from - 1; k >= 0; k--) if (mid <= centre(k)) to = k;
+          if (to === drag.to) return;
+          drag.to = to;
+          // slide the rows in between out of the way, and renumber everything as it now reads
+          items.forEach((it, k) => {
+            let shift = 0, pos = k;
+            if (k === from) pos = to;
+            else if (from < to && k > from && k <= to) { shift = -drag.shift; pos = k - 1; }
+            else if (from > to && k >= to && k < from) { shift = drag.shift; pos = k + 1; }
+            if (k !== from) it.style.transform = shift ? `translateY(${shift}px)` : "";
+            it.querySelector(".n").textContent = String(pos + 1);
+          });
+        }
+        function endDrag(e, cancelled) {
+          if (!drag || e.pointerId !== drag.pointer) return;
+          const { id, to } = drag;
+          drag = null;
+          list.classList.remove("sorting");
+          if (!cancelled) place(id, to);
+          draw();   // redraws the list in its new order (and clears the drag styles)
+        }
+        list.addEventListener("pointermove", moveDrag);
+        list.addEventListener("pointerup", e => endDrag(e, false));
+        list.addEventListener("pointercancel", e => endDrag(e, true));
+
+        // ----- keyboard: ↑ / ↓ move the focused game -----
+        function keyMove(e, id) {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          if (over()) return;
+          if (place(id, state.order.indexOf(id) + (e.key === "ArrowUp" ? -1 : 1))) draw(id);
+        }
+
+        function draw(focusId) {
           const finished = over();
           const shown = finished ? correct : state.order;
-          list.replaceChildren(...shown.map((id, i) => h("li", { class: "ry-item" },
-            h("span", { class: "n", text: String(i + 1) }),
-            h("span", { class: "name", text: byId(id).name }),
-            finished ? h("span", { class: "yr", text: String(byId(id).year) }) : [
-              h("button", { type: "button", "aria-label": `Move ${byId(id).name} up`, disabled: i === 0, text: "↑", onclick: () => move(i, -1) }),
-              h("button", { type: "button", "aria-label": `Move ${byId(id).name} down`, disabled: i === shown.length - 1, text: "↓", onclick: () => move(i, 1) })
-            ])));
-          if (focusIdx != null) {
-            const btns = list.children[focusIdx] && list.children[focusIdx].querySelectorAll("button");
-            if (btns && btns.length) (dir < 0 ? btns[0] : btns[1]).disabled ? btns[dir < 0 ? 1 : 0].focus() : (dir < 0 ? btns[0] : btns[1]).focus();
+          list.replaceChildren(...shown.map((id, i) => {
+            const li = h("li", { class: "ry-item" + (finished ? "" : " draggable"), "data-id": id,
+              tabindex: finished ? null : "0",
+              "aria-label": finished ? null : `${nameOf(id)}, position ${i + 1} of ${shown.length}` },
+              h("span", { class: "n", text: String(i + 1) }),
+              h("span", { class: "name", text: nameOf(id) }),
+              finished ? h("span", { class: "yr", text: String(byId(id).year) }) : h("span", { class: "grip" }));
+            if (!finished) {
+              li.querySelector(".grip").innerHTML = GRIP;
+              li.addEventListener("pointerdown", e => startDrag(e, li));
+              li.addEventListener("keydown", e => keyMove(e, id));
+            }
+            return li;
+          }));
+          if (focusId) {
+            const el = [...list.children].find(x => x.dataset.id === focusId);
+            if (el) el.focus();
           }
+          hint.hidden = finished;
           hist.replaceChildren(...state.tries.map(t => h("div", { class: "ry-row" }, t.map((id, i) => h("div", { class: "cell " + mark(id, i), title: byId(id).name, text: String(i + 1) })))));
           left.replaceChildren("Tries left: ", h("strong", { text: String(MAX - state.tries.length) }));
           submit.hidden = finished;
@@ -1595,7 +1682,7 @@
               shareLines: [`${w ? state.tries.length : "X"}/${MAX}`, ...state.tries.map(t => t.map((id, i) => E[mark(id, i)]).join(""))] }));
           }
         }
-        body.replaceChildren(list, h("div", { class: "fl-actions" }, submit), left, hist, end);
+        body.replaceChildren(hint, list, live, h("div", { class: "fl-actions" }, submit), left, hist, end);
         draw();
       }
     };

@@ -1712,8 +1712,11 @@
     // Physics, in rink units (the rink is 640 x 400). The same step function runs the
     // game and checks each generated course, so a course is only used once the game
     // has actually played it from the start dot into the net.
-    const PK = { W: 640, H: 400, R: 7, DECEL: 230, VMAX: 480, E: 0.72, DT: 1 / 240, STOP: 3, BOARD: 14 };
-    const PK_MAXDIST = PK.VMAX * PK.VMAX / (2 * PK.DECEL);   // longest slide (~500)
+    // VMAX: a full-power shot slides about 1,600 units (2.5 rink lengths), enough to bank
+    // off several walls for a hole in one. At top speed the puck moves 3.6 units a step,
+    // less than its radius, so it can't skip through even the thinnest wall (the net, 6).
+    const PK = { W: 640, H: 400, R: 7, DECEL: 230, VMAX: 858, E: 0.72, DT: 1 / 240, STOP: 3, BOARD: 14 };
+    const PK_LEG = 450;   // longest leg of a course's planned route (keeps courses the same size)
 
     // circle (the puck) against a rectangle or a round cone: push out and bounce
     function pkCollide(s, c) {
@@ -1868,7 +1871,7 @@
       segs.push([...approach, ...net.centre]);
       for (const [ax, ay, bx, by] of segs) {
         const L = Math.hypot(bx - ax, by - ay);
-        if (L > PK_MAXDIST * 0.9 || (L < 70 && !(bx === net.centre[0] && by === net.centre[1]))) return null;
+        if (L > PK_LEG || (L < 70 && !(bx === net.centre[0] && by === net.centre[1]))) return null;
       }
 
       const CLEAR = PK.R + 14;

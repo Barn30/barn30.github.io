@@ -1404,7 +1404,9 @@
     const franchiseOf = name => { const f = FRANCHISES.find(([re]) => re.test(name)); return f ? f[1] : null; };
     const sameFranchise = (a, b) => a !== b && franchiseOf(a) != null && franchiseOf(a) === franchiseOf(b);
 
-    const PIXEL_STEPS = [6, 10, 16, 26, 44];   // blocks across; the image gets sharper after each wrong guess
+    // Blocks across at each step; the picture gets sharper after each wrong guess.
+    // Game covers are much busier than team logos, so they start sharper.
+    const PIXEL_STEPS = { logos: [6, 10, 16, 26, 44], games: [18, 26, 36, 50, 72] };
 
     function loadImage(src) {
       return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error("Image failed to load")); img.src = src; });
@@ -1513,7 +1515,8 @@
         function draw() {
           const over = won() || state.guesses.length >= MAX;
           const wrong = state.guesses.filter(g => g !== answer.id).length;
-          paint(over ? 0 : PIXEL_STEPS[Math.min(wrong, PIXEL_STEPS.length - 1)]);
+          const steps = mode === "games" ? PIXEL_STEPS.games : PIXEL_STEPS.logos;
+          paint(over ? 0 : steps[Math.min(wrong, steps.length - 1)]);
           tried.replaceChildren(...state.guesses.filter(g => g !== answer.id).map(g => mode === "games" && sameFranchise(g, answer.id)
             ? h("span", { class: "near", title: "Right franchise, wrong game", text: `${g} · same franchise` })
             : h("span", { text: g })));

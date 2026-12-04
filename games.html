@@ -349,6 +349,44 @@
     .pk-canvas:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 3px; }
     .pk-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; margin: 10px 0 4px; font-size: 0.95rem; }
     .pk-bar strong { font-family: "Oswald", sans-serif; font-size: 1.25rem; color: var(--blue); }
+
+    /* hole result + "Next hole" button */
+    .pk-msg {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin: 8px 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid #1a7f3f;
+      background: #eefaf2;
+      font-weight: 700;
+    }
+    .pk-msg[hidden] { display: none; }
+
+    /* scorecard */
+    .pk-card { overflow-x: auto; margin: 10px 0 4px; }
+    .pk-card table { border-collapse: collapse; font-size: 0.85rem; min-width: 0; width: auto; }
+    .pk-card th, .pk-card td {
+      border: 1px solid #dfe5f0;
+      padding: 5px 8px;
+      min-width: 30px;
+      text-align: center;
+      white-space: nowrap;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.85rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .pk-card th { background: #f3f6fb; color: var(--muted); font-weight: 700; }
+    .pk-card th:first-child, .pk-card td:first-child { text-align: left; font-weight: 700; }
+    .pk-card .now { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .pk-card .ace   { background: #f2c230; color: #3a2c00; font-weight: 700; }
+    .pk-card .under { background: #dff3e5; color: #137a3a; font-weight: 700; }
+    .pk-card .over  { background: #fbe4e2; color: #b42318; font-weight: 700; }
+    .pk-card .tot   { font-weight: 700; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .ry-list.sorting .ry-item:not(.dragging) { transition: none; } }    .ry-history { display: grid; gap: 4px; margin-top: 12px; }
     .ry-row { display: flex; gap: 4px; }
@@ -2022,62 +2060,134 @@
       return names[String(diff)] || (diff < 0 ? `${-diff} under par` : `+${diff}`);
     }
 
+    const PK_HOLES = 9;
+    // share-text square for a hole: ace, eagle or better, birdie, par, bogey, worse
+    const pkHoleEmoji = (shots, par) => shots === 1 ? "⭐" : shots - par <= -2 ? "🟦" : shots - par === -1 ? "🟩" : shots === par ? "⬜" : shots - par === 1 ? "🟨" : "🟥";
+    const pkToPar = d => d === 0 ? "E" : d > 0 ? `+${d}` : `−${-d}`;   // golf style: E, +2, −1
+    const pkPlural = (name, n) => n === 1 ? name : name === "Hole in one" ? "Holes in one" : /^[+−\d]/.test(name) ? name : name + "s";
+
     const PuckPath = {
       id: "puck", title: "Puck Path", modes: null,
       icon: '<circle cx="7" cy="17" r="3"/><path d="M14 4h7v9h-7z"/><path d="M9.5 15l5-4"/>',
-      rules: "Shoot the puck around the obstacles and into the net in as few shots as you can. Drag back from anywhere on the ice like a slingshot and let go to shoot; the further you pull, the harder the shot. A new course every day, and every course has been solved by the game before you see it.",
+      rules: "Play a 9-hole round: on each hole, shoot the puck around the obstacles and into the net in as few shots as you can. Drag back from anywhere on the ice like a slingshot and let go to shoot; the further you pull, the harder the shot. Your total is scored against the round's par at the end. A new round every day, and every hole has been solved by the game before you see it.",
       async render(body) {
         const mode = "all";
-        const course = pkCourse(seedFor("puck", mode));
+        const base = seedFor("puck", mode);
+        const holes = Array.from({ length: PK_HOLES }, (_, k) => pkCourse(`${base}|hole${k + 1}`));
+        const totalPar = holes.reduce((n, c) => n + c.par, 0);
         const key = stateKey("puck", mode);
-        const state = store.get(key, { shots: [] });
+        let state = store.get(key, null);
+        if (!state || !Array.isArray(state.holes) || !state.holes.length) state = { holes: [[]] };   // shots on each hole so far
 
-        // replay saved shots to find where the puck is now
-        const puck = { x: course.start[0], y: course.start[1], vx: 0, vy: 0, hits: 0 };
-        let scored = false;
-        for (const sh of state.shots) {
-          if (scored) break;
-          if (pkSimShot(puck, course, sh.a, sh.p) === "goal") scored = true;
+        // Replay every saved shot: which holes are finished, and where the puck is now
+        const scores = [];            // shots taken on each finished hole
+        let cur = 0, puck = null, holeDone = false;
+        for (let k = 0; k < Math.min(state.holes.length, PK_HOLES); k++) {
+          const c = holes[k], p = { x: c.start[0], y: c.start[1], vx: 0, vy: 0, hits: 0 };
+          let inK = false;
+          for (const sh of state.holes[k]) { if (pkSimShot(p, c, sh.a, sh.p) === "goal") { inK = true; break; } }
+          cur = k; puck = p; holeDone = inK;
+          if (!inK) break;
+          scores[k] = state.holes[k].length;
         }
+        state.holes = state.holes.slice(0, cur + 1);   // drop anything past the hole being played
 
         const canvas = h("canvas", { class: "pk-canvas", width: String(PK.W * 2), height: String(PK.H * 2), tabindex: "0",
-          role: "img", "aria-label": "Hockey rink course. Drag back from the puck to aim and shoot, or use the arrow keys and Space." });
+          role: "img", "aria-label": "Hockey rink hole. Drag back from the puck to aim and shoot, or use the arrow keys and Space." });
         const ctx = canvas.getContext("2d");
         ctx.scale(2, 2);
-        const shotsEl = h("strong");
+        const holeEl = h("strong"), parEl = h("strong"), shotsEl = h("strong"), roundEl = h("strong");
         const powerEl = h("span", { class: "legend" });
-        const bar = h("div", { class: "pk-bar" }, h("span", null, "Shots: ", shotsEl), h("span", null, "Par: ", h("strong", { text: String(course.par) })), powerEl);
+        const bar = h("div", { class: "pk-bar" },
+          h("span", null, "Hole ", holeEl), h("span", null, "Par ", parEl), h("span", null, "Shots ", shotsEl),
+          h("span", null, "Round ", roundEl), powerEl);
+        const msgText = h("span", { "aria-live": "polite" });
+        const nextBtn = h("button", { class: "btn-main", type: "button" });
+        const msg = h("div", { class: "pk-msg", hidden: true }, msgText, nextBtn);
+        const cardEl = h("div", { class: "pk-card" });
         const hint = h("p", { class: "ry-hint", text: "Drag back and let go to shoot (like a slingshot). Keyboard: click the rink, then ← → to aim, ↑ ↓ for power, Space to shoot." });
         const end = h("div");
         let aim = { angle: 0, power: 0.5 };   // starts pointing straight ahead (not along the solution)
         let showAim = false, moving = false, raf = 0;
+        const roundOver = () => scores.filter(s => s != null).length === PK_HOLES;
+        const canShoot = () => !moving && !holeDone && !roundOver();
 
-        function paint() { pkDraw(ctx, course, puck, !moving && !scored && showAim ? aim : null); }
+        function paint() { pkDraw(ctx, holes[cur], puck, canShoot() && showAim ? aim : null); }
         function updateBar() {
-          shotsEl.textContent = String(state.shots.length);
-          powerEl.textContent = !moving && !scored && showAim ? `Power ${Math.round(aim.power * 100)}%` : "";
+          holeEl.textContent = `${cur + 1} of ${PK_HOLES}`;
+          parEl.textContent = String(holes[cur].par);
+          shotsEl.textContent = String(state.holes[cur].length);
+          const played = scores.map((s, k) => s == null ? 0 : s - holes[k].par).reduce((a, b) => a + b, 0);
+          roundEl.textContent = scores.length ? pkToPar(played) : "E";
+          powerEl.textContent = canShoot() && showAim ? `Power ${Math.round(aim.power * 100)}%` : "";
         }
-        function finish() {
-          scored = true;
+        function drawCard() {
+          const cells = holes.map((c, k) => {
+            const s = scores[k];
+            const cls = s == null ? "" : s === 1 ? "ace" : s < c.par ? "under" : s > c.par ? "over" : "";
+            return { par: c.par, s, cls: cls + (k === cur && !roundOver() ? " now" : "") };
+          });
+          const done = scores.filter(s => s != null);
+          const totShots = done.reduce((a, b) => a + b, 0);
+          cardEl.replaceChildren(h("table", null,
+            h("tr", null, h("th", { text: "Hole" }), cells.map((_, k) => h("th", { text: String(k + 1) })), h("th", { text: "Total" })),
+            h("tr", null, h("td", { text: "Par" }), cells.map(c => h("td", { text: String(c.par) })), h("td", { class: "tot", text: String(totalPar) })),
+            h("tr", null, h("td", { text: "Score" }), cells.map(c => h("td", { class: c.cls.trim() || null, text: c.s == null ? "" : String(c.s) })),
+              h("td", { class: "tot", text: done.length ? String(totShots) : "" }))));
+        }
+        function holeFinished() {
+          holeDone = true;
+          const n = state.holes[cur].length, par = holes[cur].par;
+          scores[cur] = n;
+          const term = pkScoreName(n, par);
+          msgText.textContent = `Hole ${cur + 1}: ${term}! ${n} shot${n === 1 ? "" : "s"} on a par ${par}.`;
+          if (cur < PK_HOLES - 1) {
+            nextBtn.textContent = `Next hole (${cur + 2} of ${PK_HOLES}) →`;
+            nextBtn.hidden = false;
+          } else {
+            nextBtn.hidden = true;
+            finishRound();
+          }
+          msg.hidden = false;
+        }
+        function finishRound() {
           recordResult("puck", mode, true);
-          const n = state.shots.length, diff = n - course.par;
-          const term = pkScoreName(n, course.par);
-          const vsPar = diff === 0 ? "level with par" : diff < 0 ? `${-diff} under par` : `${diff} over par`;
+          const total = scores.reduce((a, b) => a + b, 0), diff = total - totalPar;
+          const counts = {};
+          scores.forEach((s, k) => { const nm = pkScoreName(s, holes[k].par); counts[nm] = (counts[nm] || 0) + 1; });
+          const order = ["Hole in one", "Albatross", "Eagle", "Birdie", "Par", "Bogey", "Double bogey", "Triple bogey"];
+          const names = Object.keys(counts).sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+          const summary = names.map(nm => `${counts[nm]} ${pkPlural(nm, counts[nm])}`.replace(/^(\d+) ([+−]\d+)$/, "$1 × $2")).join(", ");
           end.replaceChildren(resultBox({ game: PuckPath, mode, won: true,
-            headline: `${term}! ${n} shot${n === 1 ? "" : "s"}`,
-            detail: h("span", { text: `Par for this course is ${course.par}, so that's ${vsPar}.` }),
-            shareLines: [`${term} · ${n} shot${n === 1 ? "" : "s"} on a par ${course.par}`, "⚪".repeat(Math.max(0, Math.min(n, 20) - 1)) + "🥅"] }));
+            headline: `Round complete: ${total} (${pkToPar(diff)})`,
+            detail: h("span", { text: `Par for today's round is ${totalPar}. ${summary}.` }),
+            shareLines: [`${total} (${pkToPar(diff)}) · par ${totalPar}`, scores.map((s, k) => pkHoleEmoji(s, holes[k].par)).join("")] }));
           hint.hidden = true;
         }
+        nextBtn.addEventListener("click", () => {
+          if (!holeDone || cur >= PK_HOLES - 1) return;
+          cur++;
+          state.holes.push([]);
+          store.set(key, state);
+          const c = holes[cur];
+          puck = { x: c.start[0], y: c.start[1], vx: 0, vy: 0, hits: 0 };
+          holeDone = false;
+          showAim = false;
+          msg.hidden = true;
+          updateBar(); drawCard(); paint();
+          canvas.focus({ preventScroll: true });
+        });
+
         function shoot(angle, power) {
-          if (moving || scored || power < 0.03) return;
-          state.shots.push({ a: angle, p: power });
+          if (!canShoot() || power < 0.03) return;
+          state.holes[cur].push({ a: angle, p: power });
           store.set(key, state);
           pkLaunch(puck, angle, power);
           puck.hits = 0;
           moving = true;
           showAim = false;
           updateBar();
+          const course = holes[cur];
           let last = performance.now(), acc = 0;
           const tick = now => {
             acc += Math.min(0.1, (now - last) / 1000);
@@ -2087,8 +2197,8 @@
             paint();
             if (res === "moving") { raf = requestAnimationFrame(tick); return; }
             moving = false;
-            if (res === "goal") finish();
-            else { showAim = true; aim.power = Math.min(aim.power, 1); }
+            if (res === "goal") { holeFinished(); drawCard(); if (!nextBtn.hidden) nextBtn.focus({ preventScroll: true }); }
+            else showAim = true;
             updateBar();
             paint();
           };
@@ -2099,7 +2209,7 @@
         const toRink = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) * PK.W / b.width, (e.clientY - b.top) * PK.H / b.height]; };
         let pull = null;
         canvas.addEventListener("pointerdown", e => {
-          if (moving || scored) return;
+          if (!canShoot()) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
           pull = { id: e.pointerId, from: toRink(e) };
           try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* fine without */ }
@@ -2124,7 +2234,7 @@
         canvas.addEventListener("pointercancel", e => release(e, true));
         // keyboard
         canvas.addEventListener("keydown", e => {
-          if (moving || scored) return;
+          if (!canShoot()) return;
           const step = e.shiftKey ? 0.2 : 0.05;
           if (e.key === "ArrowLeft") aim.angle -= step;
           else if (e.key === "ArrowRight") aim.angle += step;
@@ -2138,10 +2248,11 @@
           paint();
         });
 
-        body.replaceChildren(h("div", { class: "pk-wrap" }, hint, canvas, bar), end);
+        body.replaceChildren(h("div", { class: "pk-wrap" }, hint, canvas, bar, msg, cardEl), end);
         updateBar();
+        drawCard();
         paint();
-        if (scored) finish();
+        if (holeDone) holeFinished();   // a hole (or the whole round) was finished before reloading
         // stop animating if this round is replaced (Play again, tab re-render)
         const obs = new MutationObserver(() => { if (!body.contains(canvas)) { cancelAnimationFrame(raf); obs.disconnect(); } });
         obs.observe(body, { childList: true });

@@ -2014,6 +2014,14 @@
       ctx.beginPath(); ctx.arc(puck.x, puck.y, PK.R - 2.5, 0, Math.PI * 2); ctx.stroke();
     }
 
+    // Golf names for a score. A hole in one is always called that, whatever the par.
+    function pkScoreName(shots, par) {
+      if (shots === 1) return "Hole in one";
+      const diff = shots - par;
+      const names = { "-3": "Albatross", "-2": "Eagle", "-1": "Birdie", "0": "Par", "1": "Bogey", "2": "Double bogey", "3": "Triple bogey" };
+      return names[String(diff)] || (diff < 0 ? `${-diff} under par` : `+${diff}`);
+    }
+
     const PuckPath = {
       id: "puck", title: "Puck Path", modes: null,
       icon: '<circle cx="7" cy="17" r="3"/><path d="M14 4h7v9h-7z"/><path d="M9.5 15l5-4"/>',
@@ -2053,11 +2061,12 @@
           scored = true;
           recordResult("puck", mode, true);
           const n = state.shots.length, diff = n - course.par;
+          const term = pkScoreName(n, course.par);
           const vsPar = diff === 0 ? "level with par" : diff < 0 ? `${-diff} under par` : `${diff} over par`;
           end.replaceChildren(resultBox({ game: PuckPath, mode, won: true,
-            headline: `Goal! ${n} shot${n === 1 ? "" : "s"} (${vsPar})`,
-            detail: h("span", { text: `Par for this course is ${course.par}.` }),
-            shareLines: [`${n} shot${n === 1 ? "" : "s"} · par ${course.par}`, "⚪".repeat(Math.max(0, Math.min(n, 20) - 1)) + "🥅"] }));
+            headline: `${term}! ${n} shot${n === 1 ? "" : "s"}`,
+            detail: h("span", { text: `Par for this course is ${course.par}, so that's ${vsPar}.` }),
+            shareLines: [`${term} · ${n} shot${n === 1 ? "" : "s"} on a par ${course.par}`, "⚪".repeat(Math.max(0, Math.min(n, 20) - 1)) + "🥅"] }));
           hint.hidden = true;
         }
         function shoot(angle, power) {

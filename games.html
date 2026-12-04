@@ -433,6 +433,7 @@
     &copy; 2026 · The Barn
   </footer>
 
+  <script src="files/js/puck-engine.js"></script>
   <script>
   (function () {
     "use strict";
@@ -1747,231 +1748,13 @@
     // =====================================================================
     // 8. Puck Path (hockey mini golf)
     // =====================================================================
-    // Physics, in rink units (the rink is 640 x 400). The same step function runs the
-    // game and checks each generated course, so a course is only used once the game
-    // has actually played it from the start dot into the net.
-    // VMAX: a full-power shot slides about 1,600 units (2.5 rink lengths), enough to bank
-    // off several walls for a hole in one. At top speed the puck moves 3.6 units a step,
-    // less than its radius, so it can't skip through even the thinnest wall (the net, 6).
-    const PK = { W: 640, H: 400, R: 7, DECEL: 230, VMAX: 858, E: 0.72, DT: 1 / 240, STOP: 3, BOARD: 14 };
-    const PK_LEG = 450;   // longest leg of a course's planned route (keeps courses the same size)
-
-    // circle (the puck) against a rectangle or a round cone: push out and bounce
-    function pkCollide(s, c) {
-      let nx, ny;
-      if (c.type === "rect") {
-        const cx = Math.max(c.x, Math.min(s.x, c.x + c.w)), cy = Math.max(c.y, Math.min(s.y, c.y + c.h));
-        const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy);
-        if (d >= PK.R) return false;
-        if (d === 0) {   // centre inside the rectangle: leave by the nearest side
-          const m = { l: s.x - c.x, r: c.x + c.w - s.x, t: s.y - c.y, b: c.y + c.h - s.y };
-          const k = Object.keys(m).reduce((a, b) => m[a] <= m[b] ? a : b);
-          nx = k === "l" ? -1 : k === "r" ? 1 : 0; ny = k === "t" ? -1 : k === "b" ? 1 : 0;
-          if (k === "l") s.x = c.x - PK.R; else if (k === "r") s.x = c.x + c.w + PK.R;
-          else if (k === "t") s.y = c.y - PK.R; else s.y = c.y + c.h + PK.R;
-        } else {
-          nx = dx / d; ny = dy / d;
-          s.x = cx + nx * PK.R; s.y = cy + ny * PK.R;
-        }
-      } else {
-        const dx = s.x - c.x, dy = s.y - c.y, d = Math.hypot(dx, dy);
-        if (d >= PK.R + c.r) return false;
-        nx = d === 0 ? 1 : dx / d; ny = d === 0 ? 0 : dy / d;
-        s.x = c.x + nx * (PK.R + c.r); s.y = c.y + ny * (PK.R + c.r);
-      }
-      const vn = s.vx * nx + s.vy * ny;
-      if (vn < 0) { s.vx -= (1 + PK.E) * vn * nx; s.vy -= (1 + PK.E) * vn * ny; }
-      return true;
-    }
-    const pkInGoal = (s, net) => s.x > net.inner.x && s.x < net.inner.x + net.inner.w && s.y > net.inner.y && s.y < net.inner.y + net.inner.h;
-
-    // one physics step; returns "moving", "stopped" or "goal"
-    function pkStep(s, course) {
-      const sp = Math.hypot(s.vx, s.vy);
-      if (sp <= PK.STOP) { s.vx = 0; s.vy = 0; return "stopped"; }
-      const ns = Math.max(0, sp - PK.DECEL * PK.DT);
-      s.vx *= ns / sp; s.vy *= ns / sp;
-      s.x += s.vx * PK.DT; s.y += s.vy * PK.DT;
-      for (const c of course.colliders) if (pkCollide(s, c)) s.hits++;
-      if (pkInGoal(s, course.net)) { s.vx = 0; s.vy = 0; return "goal"; }
-      return "moving";
-    }
-    function pkLaunch(s, angle, power) {
-      s.vx = Math.cos(angle) * power * PK.VMAX;
-      s.vy = Math.sin(angle) * power * PK.VMAX;
-    }
-    // play one shot to the end (for replays and for checking courses)
-    function pkSimShot(s, course, angle, power) {
-      pkLaunch(s, angle, power);
-      for (let i = 0; i < 60 * 240; i++) {
-        const r = pkStep(s, course);
-        if (r !== "moving") return r;
-      }
-      s.vx = 0; s.vy = 0;
-      return "stopped";
-    }
-
-    // --- geometry helpers for building courses
-    const pkDistPtSeg = (px, py, ax, ay, bx, by) => {
-      const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
-      const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
-      return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-    };
-    const pkDistPtRect = (px, py, r) => Math.hypot(Math.max(r.x - px, 0, px - (r.x + r.w)), Math.max(r.y - py, 0, py - (r.y + r.h)));
-    function pkSegHitsRect(ax, ay, bx, by, r) {   // Liang-Barsky
-      let t0 = 0, t1 = 1;
-      const dx = bx - ax, dy = by - ay;
-      const p = [-dx, dx, -dy, dy], q = [ax - r.x, r.x + r.w - ax, ay - r.y, r.y + r.h - ay];
-      for (let i = 0; i < 4; i++) {
-        if (p[i] === 0) { if (q[i] < 0) return false; }
-        else { const u = q[i] / p[i]; if (p[i] < 0) t0 = Math.max(t0, u); else t1 = Math.min(t1, u); if (t0 > t1) return false; }
-      }
-      return true;
-    }
-    function pkSegDist(seg, c) {   // distance from a path segment to an obstacle's edge
-      const [ax, ay, bx, by] = seg;
-      if (c.type === "cone") return pkDistPtSeg(c.x, c.y, ax, ay, bx, by) - c.r;
-      if (pkSegHitsRect(ax, ay, bx, by, c)) return 0;
-      const corners = [[c.x, c.y], [c.x + c.w, c.y], [c.x, c.y + c.h], [c.x + c.w, c.y + c.h]];
-      return Math.min(pkDistPtRect(ax, ay, c), pkDistPtRect(bx, by, c), ...corners.map(([x, y]) => pkDistPtSeg(x, y, ax, ay, bx, by)));
-    }
-    function pkObjDist(a, b) {     // gap between two obstacles
-      if (a.type === "cone" && b.type === "cone") return Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
-      if (a.type === "cone") return pkDistPtRect(a.x, a.y, b) - a.r;
-      if (b.type === "cone") return pkDistPtRect(b.x, b.y, a) - b.r;
-      return Math.hypot(Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w)), Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h)));
-    }
-
-    // The net: mouth centre (mx, my) facing "left", "up" or "down" towards the player
-    function pkNet(mx, my, dir) {
-      const D = 30, Wn = 50, t = 6;
-      let inner, walls, out;
-      if (dir === "left") {
-        inner = { x: mx, y: my - Wn / 2, w: D, h: Wn }; out = [-1, 0];
-        walls = [{ x: mx + D, y: my - Wn / 2 - t, w: t, h: Wn + 2 * t }, { x: mx, y: my - Wn / 2 - t, w: D, h: t }, { x: mx, y: my + Wn / 2, w: D, h: t }];
-      } else if (dir === "up") {
-        inner = { x: mx - Wn / 2, y: my, w: Wn, h: D }; out = [0, -1];
-        walls = [{ x: mx - Wn / 2 - t, y: my + D, w: Wn + 2 * t, h: t }, { x: mx - Wn / 2 - t, y: my, w: t, h: D }, { x: mx + Wn / 2, y: my, w: t, h: D }];
-      } else {
-        inner = { x: mx - Wn / 2, y: my - D, w: Wn, h: D }; out = [0, 1];
-        walls = [{ x: mx - Wn / 2 - t, y: my - D - t, w: Wn + 2 * t, h: t }, { x: mx - Wn / 2 - t, y: my - D, w: t, h: D }, { x: mx + Wn / 2, y: my - D, w: t, h: D }];
-      }
-      walls = walls.map(w => ({ type: "rect", ...w, net: true }));
-      const xs = walls.flatMap(w => [w.x, w.x + w.w]), ys = walls.flatMap(w => [w.y, w.y + w.h]);
-      const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-      return { mx, my, dir, out, inner, walls, box, centre: [inner.x + inner.w / 2, inner.y + inner.h / 2] };
-    }
-
-    const PK_BOARDS = [
-      { type: "rect", x: -40, y: -40, w: PK.W + 80, h: 40 + PK.BOARD }, { type: "rect", x: -40, y: PK.H - PK.BOARD, w: PK.W + 80, h: 40 + PK.BOARD },
-      { type: "rect", x: -40, y: -40, w: 40 + PK.BOARD, h: PK.H + 80 }, { type: "rect", x: PK.W - PK.BOARD, y: -40, w: 40 + PK.BOARD, h: PK.H + 80 }
-    ].map(b => ({ ...b, board: true }));
-
-    // Play the planned route with the real physics: every shot must stop near its
-    // waypoint without touching anything, and the last one must go in.
-    function pkSolve(course) {
-      const s = { x: course.start[0], y: course.start[1], vx: 0, vy: 0, hits: 0 };
-      const shots = [];
-      const targets = [...course.route.slice(1), course.net.centre];
-      for (let i = 0; i < targets.length; i++) {
-        const [tx, ty] = targets[i], last = i === targets.length - 1;
-        const dist = Math.hypot(tx - s.x, ty - s.y);
-        const angle = Math.atan2(ty - s.y, tx - s.x);
-        const power = Math.sqrt(2 * PK.DECEL * dist) / PK.VMAX;
-        if (power > 1) return null;
-        s.hits = 0;
-        const res = pkSimShot(s, course, angle, power);
-        shots.push({ a: angle, p: power });
-        if (s.hits) return null;
-        if (last) return res === "goal" ? shots : null;
-        if (res === "goal" || Math.hypot(s.x - tx, s.y - ty) > 8) return null;
-      }
-      return null;
-    }
-
-    function pkTryCourse(r) {
-      const rnd = (a, b) => a + r() * (b - a);
-      const dir = pickOne(r, ["left", "left", "up", "down"]);
-      const net = dir === "left" ? pkNet(rnd(520, 565), rnd(95, 305), dir)
-        : dir === "up" ? pkNet(rnd(460, 575), rnd(235, 330), dir)
-        : pkNet(rnd(460, 575), rnd(70, 165), dir);
-      const approach = [net.mx + net.out[0] * 70, net.my + net.out[1] * 70];
-      const start = [rnd(55, 110), rnd(60, 340)];
-      const mids = Math.floor(rnd(1, 4));   // 1 to 3 turns
-      const route = [start];
-      for (let i = 1; i <= mids; i++) {
-        const x = start[0] + (approach[0] - start[0]) * i / (mids + 1) + rnd(-50, 50);
-        route.push([Math.max(45, Math.min(PK.W - 45, x)), rnd(45, PK.H - 45)]);
-      }
-      route.push(approach);
-      const segs = [];
-      for (let i = 0; i < route.length - 1; i++) segs.push([...route[i], ...route[i + 1]]);
-      segs.push([...approach, ...net.centre]);
-      for (const [ax, ay, bx, by] of segs) {
-        const L = Math.hypot(bx - ax, by - ay);
-        if (L > PK_LEG || (L < 70 && !(bx === net.centre[0] && by === net.centre[1]))) return null;
-      }
-
-      const CLEAR = PK.R + 14;
-      const keepOut = [...net.walls, { type: "rect", x: net.box.x - 28, y: net.box.y - 28, w: net.box.w + 56, h: net.box.h + 56 }];
-      const obstacles = [];
-      const fits = o => {
-        if (o.type === "rect" ? (o.x < PK.BOARD + 24 || o.y < PK.BOARD + 24 || o.x + o.w > PK.W - PK.BOARD - 24 || o.y + o.h > PK.H - PK.BOARD - 24)
-          : (o.x - o.r < PK.BOARD + 24 || o.y - o.r < PK.BOARD + 24 || o.x + o.r > PK.W - PK.BOARD - 24 || o.y + o.r > PK.H - PK.BOARD - 24)) return false;
-        if (segs.some(sg => pkSegDist(sg, o) < CLEAR)) return false;
-        if (keepOut.some(k => pkObjDist(o, k) <= 0)) return false;   // rectangles report 0 when they overlap
-        if (Math.hypot((o.type === "cone" ? o.x : o.x + o.w / 2) - start[0], (o.type === "cone" ? o.y : o.y + o.h / 2) - start[1]) < 45) return false;
-        // gaps between obstacles are either closed or wide enough for the puck, so it can't wedge in
-        return obstacles.every(b => pkObjDist(o, b) >= 3 * PK.R + 4);
-      };
-      const want = 7 + Math.floor(r() * 5);
-      for (let k = 0; k < want * 25 && obstacles.length < want; k++) {
-        let o;
-        if (r() < 0.65) {
-          const vertical = r() < 0.6, len = rnd(60, 150), th = rnd(14, 22);
-          o = { type: "rect", w: vertical ? th : len, h: vertical ? len : th };
-          o.x = rnd(PK.BOARD, PK.W - PK.BOARD - o.w); o.y = rnd(PK.BOARD, PK.H - PK.BOARD - o.h);
-        } else {
-          o = { type: "cone", r: rnd(9, 14) };
-          o.x = rnd(PK.BOARD + o.r, PK.W - PK.BOARD - o.r); o.y = rnd(PK.BOARD + o.r, PK.H - PK.BOARD - o.r);
-        }
-        if (fits(o)) obstacles.push(o);
-      }
-      // The straight shot from the start must be blocked, so the course takes some thought
-      const direct = [...start, ...net.centre];
-      const blocked = () => [...obstacles, ...net.walls].some(o => pkSegDist(direct, o) < PK.R + 1);
-      for (let k = 0; k < 60 && !blocked(); k++) {
-        const t = rnd(0.3, 0.7), cx = start[0] + (net.centre[0] - start[0]) * t, cy = start[1] + (net.centre[1] - start[1]) * t;
-        const vertical = Math.abs(net.centre[0] - start[0]) >= Math.abs(net.centre[1] - start[1]);
-        const len = rnd(70, 150), th = 18;
-        const o = { type: "rect", w: vertical ? th : len, h: vertical ? len : th };
-        o.x = cx - o.w / 2; o.y = cy - o.h / 2;
-        if (fits(o)) obstacles.push(o);
-      }
-      if (!blocked()) return null;
-
-      const course = { start, route, net, obstacles, colliders: [...PK_BOARDS, ...obstacles, ...net.walls] };
-      const solution = pkSolve(course);
-      if (!solution) return null;
-      course.solution = solution;
-      course.par = solution.length;
-      return course;
-    }
-
-    function pkCourse(seedText) {
-      const r = rng(seedText);
-      for (let attempt = 0; attempt < 600; attempt++) {
-        const c = pkTryCourse(r);
-        if (c) return c;
-      }
-      // never expected, but still guaranteed playable: an open rink with a checked route
-      const net = pkNet(540, 200, "left");
-      const course = { start: [90, 200], route: [[90, 200], [470, 200]], net, obstacles: [], colliders: [...PK_BOARDS, ...net.walls] };
-      course.solution = pkSolve(course);
-      course.par = course.solution ? course.solution.length : 2;
-      return course;
-    }
-
+    // Physics, course building and round checking live in files/js/puck-engine.js, which
+    // the scores server also uses, so a submitted round can be replayed exactly.
+    const PE = window.PuckEngine;
+    const PK = PE.PK;
+    const pkStep = PE.step, pkLaunch = PE.launch, pkSimShot = PE.simShot, pkCourse = PE.course;
+    // an aim (angle, power 0-1) as a shot velocity; trig is only used here, once per shot
+    const pkShotFromAim = (angle, power) => ({ vx: Math.cos(angle) * power * PK.VMAX, vy: Math.sin(angle) * power * PK.VMAX });
     // rounded rectangle path (falls back to square corners on older browsers)
     function pkRound(ctx, x, y, w, h, rad) {
       ctx.beginPath();
@@ -2073,11 +1856,13 @@
       async render(body) {
         const mode = "all";
         const base = seedFor("puck", mode);
-        const holes = Array.from({ length: PK_HOLES }, (_, k) => pkCourse(`${base}|hole${k + 1}`));
+        const holes = PE.round(base);
         const totalPar = holes.reduce((n, c) => n + c.par, 0);
         const key = stateKey("puck", mode);
         let state = store.get(key, null);
         if (!state || !Array.isArray(state.holes) || !state.holes.length) state = { holes: [[]] };   // shots on each hole so far
+        // shots saved by an earlier version as {a, p} (angle, power) become velocities
+        state.holes = state.holes.map(hs => hs.map(sh => sh && sh.vx == null && sh.a != null ? pkShotFromAim(sh.a, sh.p) : sh));
 
         // Replay every saved shot: which holes are finished, and where the puck is now
         const scores = [];            // shots taken on each finished hole
@@ -2085,7 +1870,7 @@
         for (let k = 0; k < Math.min(state.holes.length, PK_HOLES); k++) {
           const c = holes[k], p = { x: c.start[0], y: c.start[1], vx: 0, vy: 0, hits: 0 };
           let inK = false;
-          for (const sh of state.holes[k]) { if (pkSimShot(p, c, sh.a, sh.p) === "goal") { inK = true; break; } }
+          for (const sh of state.holes[k]) { if (pkSimShot(p, c, sh.vx, sh.vy) === "goal") { inK = true; break; } }
           cur = k; puck = p; holeDone = inK;
           if (!inK) break;
           scores[k] = state.holes[k].length;
@@ -2180,9 +1965,10 @@
 
         function shoot(angle, power) {
           if (!canShoot() || power < 0.03) return;
-          state.holes[cur].push({ a: angle, p: power });
+          const shot = pkShotFromAim(angle, power);
+          state.holes[cur].push(shot);
           store.set(key, state);
-          pkLaunch(puck, angle, power);
+          pkLaunch(puck, shot.vx, shot.vy);
           puck.hits = 0;
           moving = true;
           showAim = false;

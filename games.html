@@ -47,7 +47,6 @@
       padding: 24px;
     }
     .game-card[hidden] { display: none; }
-    .game-card { scroll-margin-top: 80px; }   /* stays clear of the sticky nav after "Play again" */
 
     .game-head { margin-bottom: 18px; }
     .game-head h2 {
@@ -2150,7 +2149,16 @@
       card.querySelector(".day").textContent = practice[game.id]
         ? "Practice round · random puzzle, doesn't count toward your stats"
         : `Today's puzzle · ${prettyDay(TODAY)}`;
-      if (scrollToCard) card.scrollIntoView({ block: "start", behavior: "smooth" });
+      // "Play again" / "Back to today's puzzle": bring the game itself (not the card's title
+      // and rules) to the top of the screen, so the whole board is in view
+      // Done after the new round has drawn, once the page has stopped changing height.
+      const scrollToGame = () => {
+        if (!scrollToCard) return;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const nav = document.querySelector(".site-nav");
+        const navH = nav ? nav.getBoundingClientRect().height : 0;   // the nav is taller on phones (its links wrap)
+        window.scrollTo({ top: Math.max(0, body.getBoundingClientRect().top + window.scrollY - navH - 12), behavior: reduce ? "auto" : "smooth" });
+      };
       let mode = "all";
       if (game.modes) {
         const saved = store.get(`mode:${game.id}`, null);
@@ -2162,7 +2170,7 @@
       Promise.resolve().then(() => game.render(body, mode)).catch(err => {
         if (card.dataset.token !== token) return;
         body.replaceChildren(h("p", { class: "error", text: `Couldn't load this puzzle right now (${err.message}). Try refreshing.` }));
-      });
+      }).then(() => { if (card.dataset.token === token) requestAnimationFrame(scrollToGame); });
     }
 
     for (const game of GAMES) {

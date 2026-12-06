@@ -53,6 +53,22 @@ body.theme-jays {
   --news-accent: #e8291c;
 }
 
+/* Detroit Lions: Honolulu blue and silver */
+body.theme-lions {
+  --blue: #0076b6;
+  --blue-mid: #005a8b;
+  --blue-bright: #0076b6;
+  --blue-light: #e3f0f8;
+  --page-bg: #f3f6fa;
+  --footer-bg: #00446b;
+  --banner-bg:
+    radial-gradient(circle at 85% 20%, rgba(255,255,255,0.14) 0, transparent 40%),
+    linear-gradient(135deg, #0076b6 0%, #00446b 100%);
+  --banner-stripe: #b0b7bc;
+  --banner-ring: #b0b7bc;
+  --news-accent: #0076b6;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {

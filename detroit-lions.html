@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detroit Lions 2026 Schedule · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="files/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="files/favicon-192.png">
+  <link rel="apple-touch-icon" href="files/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* summary tiles */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat .value {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.7rem;
+      color: var(--blue);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .stat .small { font-size: 0.9rem; color: var(--muted); }
+
+    /* Record + Games left: two compact tiles stacked in one column to save space */
+    .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(190px, 0.65fr); }
+    /* the stack fills the row's height, so its two tiles line up with the
+       tops and bottoms of the Last game / Next game tiles */
+    .stat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-self: stretch;
+      min-width: 0;
+    }
+    .stat-stack .stat { flex: 1 1 0; }
+    .stat.compact {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat.compact .label { font-size: 0.72rem; }
+    .stat.compact .value { font-size: 1.4rem; margin-top: 2px; }
+    .stat.compact .small { font-size: 0.82rem; line-height: 1.4; }
+
+    /* narrower screens: big tiles full width, the two compact tiles side by side */
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .stat-stack { flex-direction: row; align-self: stretch; }
+      .stat-stack .stat { flex: 1 1 0; min-width: 0; }
+    }
+
+    /* deep Honolulu blue, so the green/red/yellow results stay easy to read on it */
+    .stat.next {
+      background: #00446b;
+      border-color: #00446b;
+      color: var(--white);
+    }
+    .stat.next .label,
+    .stat.next .small { color: rgba(255,255,255,0.8); }
+    .stat.next .value { color: var(--white); }
+
+    /* big win/loss line in the "Last game" tile (bright shades so they read on the dark tile) */
+    .last-result {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 2rem;
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin: 6px 0 2px;
+    }
+    .last-result:empty { display: none; }
+
+    /* next opponent's form, inside the "Next game" tile */
+    .opp-info {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      display: grid;
+      gap: 4px;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.9);
+    }
+    .opp-info[hidden] { display: none; }
+    .opp-info .opp-head {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255,255,255,0.7);
+    }
+    .opp-info .opp-row { display: flex; gap: 8px; align-items: baseline; }
+    .opp-info .opp-k { flex: 0 0 72px; color: rgba(255,255,255,0.7); }
+    .opp-info .opp-w { color: #4ade80; font-weight: 700; }
+    .opp-info .opp-l { color: #ff8f8f; font-weight: 700; }
+    .opp-info .opp-t { color: #ffd23f; font-weight: 700; }
+    .last-result.win  { color: #4ade80; }
+    .last-result.loss { color: #ff8f8f; }
+    .last-result.tie  { color: #ffd23f; }
+
+    /* ===== Live game centre ===== */
+    .live-game {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-top: 5px solid #d62828;
+      border-radius: var(--radius);
+      padding: 18px 22px 14px;
+      margin-bottom: 24px;
+    }
+    .live-game[hidden] { display: none; }
+
+    .live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .live-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #d62828;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d62828;
+      animation: live-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes live-pulse { 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+    .live-clock {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--blue);
+    }
+
+    .live-board {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-team {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    #live-home { flex-direction: row-reverse; text-align: right; }
+
+    .live-team img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+
+    .live-team .lt-name {
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .live-team .lt-score {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--blue);
+      margin-left: auto;
+    }
+    #live-home .lt-score { margin-left: 0; margin-right: auto; }
+
+    /* "Possession" badge on the team with the ball; red once they're in the red zone */
+    .pp-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffd23f;
+      color: #3d2c00;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .pp-badge.rz { background: #d62828; color: var(--white); }
+
+    .live-dash {
+      font-family: "Oswald", sans-serif;
+      font-size: 2rem;
+      color: var(--muted);
+    }
+
+    /* down and distance + last play, under the scores */
+    .live-sit {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .live-sit[hidden] { display: none; }
+    .live-sit .ls-down { display: block; font-weight: 700; color: var(--blue); }
+    .live-sit .ls-play { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--muted); }
+
+    .live-stats {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f8;
+      font-size: 0.95rem;
+    }
+    .live-stats .ls-away { text-align: left; font-weight: 700; color: var(--blue); }
+    .live-stats .ls-home { text-align: right; font-weight: 700; color: var(--blue); }
+    .live-stats .ls-label {
+      text-align: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .live-foot { margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .live-game { padding: 14px 14px 12px; }
+      .live-team { flex-direction: column; text-align: center; gap: 6px; }
+      #live-home { flex-direction: column; text-align: center; }
+      /* score straight under the logo so both scores line up, name and badge below */
+      .live-team .lt-score, #live-home .lt-score { margin: 0; font-size: 2.4rem; order: 1; }
+      .live-team > div:not(.lt-score) { order: 2; }
+      .live-board { align-items: start; }
+      /* sit the dash level with the scores (40px logo + 6px gap above them) */
+      .live-dash { align-self: start; line-height: 1; margin-top: calc(46px + 0.2rem); }
+      .live-team img { width: 40px; height: 40px; }
+      .live-team .lt-name { font-size: 0.85rem; }
+    }
+
+    /* filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .filter[aria-pressed="true"] {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .filter:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    /* "Player stats" sits apart from the schedule filters: a full-width line starts a
+       new row for it (same on every screen size), and it has an icon and a tint */
+    .filter-sep {
+      flex-basis: 100%;
+      height: 1px;
+      margin: 4px 0;
+      background: #d5ddeb;
+    }
+    .filter.filter-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .filter.filter-stats svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .filter.filter-stats:not([aria-pressed="true"]) { background: var(--blue-light); }
+
+    /* month tables */
+    .month {
+      margin-bottom: 28px;
+    }
+
+    .month h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1) { width: 22%; }
+    th:nth-child(2) { width: 40%; }
+    th:nth-child(3) { width: 16%; }
+    th:nth-child(4) { width: 22%; }
+
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      background: #f8faff;
+      border-bottom: 1px solid #dfe5f0;
+    }
+
+    tbody tr + tr td { border-top: 1px solid #eef2f8; }
+
+    tr.is-next td { background: #eaf1ff; font-weight: 600; }
+
+    /* the NFL week, under the date */
+    .g-wk {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* the bye week (shown in "All games") */
+    tr.bye td { background: #fafbfd; color: var(--muted); font-style: italic; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tag.home { background: var(--blue); color: var(--white); }
+    .tag.away { background: var(--blue-light); color: var(--blue); }
+    .tag.neutral { background: #b0b7bc; color: #1a2233; }
+
+    .res { font-weight: 700; }
+    .res.w { color: #137a3a; }
+    .res.l { color: #b42318; }
+    .res.t { color: #9a5b00; }
+
+    .note {
+      margin-top: 32px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Results tab: one dropdown per month; the record badge is coloured by win % */
+    .month-drop { margin-bottom: 12px; }
+
+    .month-drop > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      user-select: none;
+    }
+    .month-drop > summary::-webkit-details-marker { display: none; }
+    .month-drop > summary:hover { border-color: var(--blue); }
+    .month-drop > summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .month-drop[open] > summary { border-color: var(--blue); margin-bottom: 10px; }
+
+    .month-drop .md-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--blue); }
+    .month-drop[open] .md-chev { transform: rotate(90deg); }
+
+    .month-drop .md-name {
+      flex: 1;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .month-drop .md-rec {
+      padding: 6px 20px;
+      border-radius: 999px;
+      color: var(--white);
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .month-drop .md-pct {
+      min-width: 46px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .month-drop > summary { gap: 8px; padding: 10px 12px; }
+      .month-drop .md-name { font-size: 1rem; }
+      .month-drop .md-rec { padding: 5px 14px; font-size: 1.2rem; }
+      .month-drop .md-pct { min-width: 40px; font-size: 0.9rem; }
+    }
+
+    .month-drop .table-wrap { margin-bottom: 18px; }
+
+    /* record colour by win %: green .750+, yellow .500-.749, dark red under .500 */
+    .md-rec.green,  .lg.green  { background: #1a7f3f; }
+    .md-rec.yellow, .lg.yellow { background: #f2c230; }
+    .md-rec.yellow             { color: #3a2c00; }        /* dark text: white is unreadable on yellow */
+    .md-rec.red,    .lg.red    { background: #7a1414; }
+
+    .month-legend {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .month-legend .lg-item { white-space: nowrap; }
+    .month-legend .lg {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin: 0 4px 0 8px;
+      vertical-align: -1px;
+    }
+
+    /* "Show the rest of the season" dropdown under the current month */
+    .more-games > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      margin-bottom: 0;
+      border: 2px solid var(--blue);
+      border-radius: var(--radius);
+      background: var(--white);
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+      user-select: none;
+    }
+    .more-games > summary::-webkit-details-marker { display: none; }
+    .more-games > summary:hover { background: var(--blue-light); }
+    .more-games > summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    .more-games[open] > summary { background: var(--blue); color: var(--white); margin-bottom: 28px; }
+
+    .more-games .chev { width: 18px; height: 18px; flex-shrink: 0; }
+    .more-games[open] .chev { transform: rotate(180deg); }
+
+    .more-games[open] .when-closed,
+    .more-games:not([open]) .when-open { display: none; }
+    /* ===== "Jump to" bar (only when the columns are stacked) ===== */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* land section headings just below the sticky nav + jump bar */
+    .col-schedule, .col-news, .standings {
+      scroll-margin-top: calc(var(--nav-h, 56px) + var(--toc-h, 60px) + 12px);
+    }
+
+    .toc { display: none; }
+
+    @media (max-width: 1280px) {
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        position: sticky;
+        top: var(--nav-h, 56px);
+        z-index: 5;
+        margin: -12px 0 24px;
+        padding: 10px 0;
+        background: var(--page-bg);
+        border-bottom: 1px solid #dfe5f0;
+      }
+
+      .toc .toc-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+        margin-right: 2px;
+      }
+
+      .toc a {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--blue);
+        background: var(--white);
+        color: var(--blue);
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-decoration: none;
+      }
+      .toc a:hover { background: var(--blue); color: var(--white); }
+      .toc a:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    }
+
+    /* phones: compact jump bar that fits on one row */
+    @media (max-width: 600px) {
+      .toc { gap: 6px; padding: 8px 0; flex-wrap: nowrap; }
+      .toc .toc-label { display: none; }
+      .toc a { flex: 1 1 0; text-align: center; padding: 6px 4px; font-size: 0.85rem; white-space: nowrap; }
+    }
+    /* ===== Layout: schedule with the standings right under it on the left,
+       news running down the right beside both ===== */
+    main.with-sidebar,
+    body.theme-lions .banner-inner { max-width: 1480px; }
+
+    .page-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      /* the first row is only as tall as the schedule, so the standings start right
+         under it; any extra height from a long news column goes to the second row */
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "schedule  news"
+        "standings news";
+      gap: 28px;
+      align-items: start;
+    }
+
+    .col-schedule { grid-area: schedule; }
+    .col-news     { grid-area: news; }
+    .standings    { grid-area: standings; }
+
+    /* the news list is the last thing in its column, so no gap below it */
+    .col-news .news { margin-bottom: 0; }
+
+    /* phones: one column (schedule, standings, news) */
+    @media (max-width: 1000px) {
+      .page-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas:
+          "schedule"
+          "standings"
+          "news";
+      }
+    }
+
+    /* phones: fit the schedule table to the screen so it never scrolls sideways */
+    @media (max-width: 600px) {
+      .col-schedule table {
+        min-width: 0;
+        font-size: 0.82rem;
+      }
+
+      .col-schedule th,
+      .col-schedule td {
+        padding: 10px 5px;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      .col-schedule th { font-size: 0.64rem; letter-spacing: 0.3px; }
+
+      .col-schedule th:nth-child(1) { width: 24%; }
+      .col-schedule th:nth-child(2) { width: 38%; }
+      .col-schedule th:nth-child(3) { width: 19%; }
+      .col-schedule th:nth-child(4) { width: 19%; }
+
+      .col-schedule .team-logo { width: 20px; height: 20px; margin-right: 5px; }
+
+      .col-schedule .tag { padding: 2px 5px; font-size: 0.66rem; letter-spacing: 0; white-space: nowrap; }
+      .col-schedule .g-wk { font-size: 0.7rem; }
+    }
+
+    /* very narrow phones: drop the small logos so long team names still fit */
+    @media (max-width: 370px) {
+      .col-schedule th,
+      .col-schedule td { padding: 9px 4px; }
+
+      .col-schedule th { font-size: 0.6rem; letter-spacing: 0; }
+
+      .col-schedule th:nth-child(1) { width: 22%; }
+      .col-schedule th:nth-child(2) { width: 40%; }
+      .col-schedule th:nth-child(3) { width: 19%; }
+      .col-schedule th:nth-child(4) { width: 19%; }
+
+      .col-schedule .team-logo { display: none; }
+      .col-schedule .tag { padding: 2px 4px; font-size: 0.6rem; }
+    }
+
+    /* ===== NFL standings ===== */
+    /* two conferences side by side: AFC left, NFC right, each with its East, North,
+       South and West divisions. Sized by the standings area's own width, which
+       depends on the layout, not just the window. */
+    .standings { container-type: inline-size; }
+    .standings-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    /* not enough room for two tables across: AFC, then NFC */
+    @container (max-width: 639px) {
+      .standings-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    }
+
+    .standings .conf h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .standings .div-block { margin-bottom: 20px; }
+
+    .standings .div-block h4 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .standings table {
+      min-width: 0;
+      table-layout: fixed;
+      font-size: 0.85rem;
+    }
+
+    .standings th,
+    .standings td { padding: 7px 6px; }
+
+    .standings th.c-rank { width: 28px; }
+    .standings th.c-team { width: auto; }
+    .standings th.c-w,
+    .standings th.c-l,
+    .standings th.c-t { width: 30px; }
+    .standings th.c-pct { width: 48px; }
+    .standings th.c-div { width: 48px; }
+    .standings th.c-strk { width: 48px; }
+
+    /* drop the extra columns when they won't fit: DIV and STRK on narrow screens,
+       DIV alone while the two conferences are squeezed side by side */
+    @container (max-width: 459px) {
+      .standings .c-div, .standings .c-strk { display: none; }
+    }
+    @container (min-width: 640px) and (max-width: 799px) {
+      .standings .c-div { display: none; }
+    }
+
+    .standings th.num,
+    .standings td.num { text-align: center; }
+
+    .standings td.rank { color: var(--muted); text-align: center; }
+    .standings td.pts { font-weight: 700; color: var(--blue); }
+
+    .standings .team-logo { width: 22px; height: 22px; }
+
+    /* full team names when there's room, abbreviations otherwise */
+    .standings .t-name { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    @container (min-width: 900px) {
+      .standings .t-name { display: block; }
+      .standings .t-abbr { display: none; }
+      .standings .team-cell { min-width: 0; max-width: 100%; }
+    }
+
+    .standings tr.is-us td { background: #eaf1ff; font-weight: 700; }
+
+    .standings-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ===== Player stats ===== */
+    .player-stats[hidden], #schedule-panel[hidden] { display: none; }
+
+    /* "Standings" tab: the section heading above the buttons already says "NFL Standings" */
+    .page-layout.standings-mode #standings-title { display: none; }
+    /* nothing else in this section below the buttons, so drop their bottom margin and
+       let the normal layout gap space the standings */
+    .page-layout.standings-mode .col-schedule .filters { margin-bottom: 0; }
+
+    /* wider screens: the stats tables need more room than the schedule column has, so
+       while the "Player stats" tab is open they take the full width, with the standings
+       and news side by side underneath */
+    @media (min-width: 1001px) {
+      .page-layout.players-mode {
+        grid-template-areas:
+          "schedule  schedule"
+          "standings news";
+      }
+    }
+    .player-stats .ps-status { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+
+    .player-stats .ps-sub {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 16px 0 6px;
+    }
+    .player-stats .ps-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .player-stats .table-wrap { margin-bottom: 8px; }
+    .player-stats .standings-note { margin-top: 12px; }
+
+    /* stat category picker (Passing, Rushing, ...) */
+    .ps-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 4px;
+    }
+    .ps-cat {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #c9d3e3;
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ps-cat:hover { border-color: var(--blue); color: var(--blue); }
+    .ps-cat[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--white); }
+    .ps-cat:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+
+    /* override the schedule table's fixed column widths */
+    .ps-table { table-layout: auto; min-width: 640px; font-size: 0.92rem; }
+    .ps-table th, .ps-table td { width: auto; padding: 10px 12px; white-space: nowrap; }
+    .ps-table th.num, .ps-table td.num { text-align: right; }
+    .ps-table td.rank { color: var(--muted); text-align: right; width: 1%; }
+
+    .ps-table .ps-name a { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .ps-table .ps-name a:hover { color: var(--blue); text-decoration: underline; }
+    .ps-table .ps-pos { color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
+
+    /* sortable headings are buttons */
+    .ps-table th button {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+    }
+    .ps-table th button:hover { color: var(--blue); }
+    .ps-table th button:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; border-radius: 4px; }
+    .ps-table th .arrow { font-size: 0.7rem; opacity: 0.35; }
+    .ps-table th[aria-sort] { color: var(--blue); }
+    .ps-table th[aria-sort] .arrow { opacity: 1; }
+    .ps-table td.sorted { font-weight: 700; color: var(--blue); background: #f4f7fd; }
+
+    /* keep the player's name in view when the table scrolls sideways on phones */
+    .ps-table th:nth-child(2), .ps-table td:nth-child(2) {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--white);
+    }
+    .ps-table th:nth-child(2) { background: #f8faff; }
+    .ps-table tbody tr:hover td:nth-child(2) { background: var(--blue-light); }
+
+    @media (max-width: 600px) {
+      .ps-table { font-size: 0.85rem; min-width: 560px; }
+      .ps-table th, .ps-table td { padding: 9px 8px; }
+    }
+  </style>
+</head>
+<body class="theme-lions">
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></span>Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link active" href="detroit-lions.html"><img class="nav-logo" src="files/logos/nfl/det.png" alt="">Lions</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap team">
+        <img src="files/logos/nfl/det.png" alt="Detroit Lions logo">
+      </div>
+      <div>
+        <h1>Detroit Lions 2026</h1>
+        <p>Full regular season schedule: 17 games, 8 at home, 8 on the road and 1 in Munich.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="with-sidebar">
+    <!-- Live game centre: only shown while a Lions game is being played -->
+    <section class="live-game" id="live-game" aria-labelledby="live-title" hidden>
+      <div class="live-head">
+        <h2 class="live-title" id="live-title"><span class="live-dot" aria-hidden="true"></span>Live</h2>
+        <span class="live-clock" id="live-clock"></span>
+      </div>
+      <div class="live-board">
+        <div class="live-team" id="live-away"></div>
+        <div class="live-dash" aria-hidden="true">–</div>
+        <div class="live-team" id="live-home"></div>
+      </div>
+      <p class="live-sit" id="live-sit" hidden></p>
+      <div class="live-stats">
+        <div class="ls-away" id="live-yds-away">–</div>
+        <div class="ls-label">Total yards</div>
+        <div class="ls-home" id="live-yds-home">–</div>
+        <div class="ls-away" id="live-to-away">–</div>
+        <div class="ls-label">Turnovers</div>
+        <div class="ls-home" id="live-to-home">–</div>
+        <div class="ls-away" id="live-tol-away">–</div>
+        <div class="ls-label">Timeouts left</div>
+        <div class="ls-home" id="live-tol-home">–</div>
+      </div>
+      <p class="live-foot" id="live-foot">Live from ESPN · updates every 20 seconds</p>
+    </section>
+
+    <div class="stats">
+      <div class="stat next">
+        <div class="label">Last game</div>
+        <div class="value" id="last-opp">–</div>
+        <div class="last-result" id="last-result"></div>
+        <div class="small" id="last-when"></div>
+      </div>
+      <div class="stat next">
+        <div class="label" id="next-label">Next game</div>
+        <div class="value" id="next-opp">–</div>
+        <div class="small" id="next-when"></div>
+        <div class="opp-info" id="opp-info" hidden></div>
+      </div>
+      <div class="stat-stack">
+        <div class="stat compact">
+          <div class="label" id="record-label">Record (W-L)</div>
+          <div class="value" id="record">–</div>
+          <div class="small" id="standing"></div>
+        </div>
+        <div class="stat compact">
+          <div class="label">Games left</div>
+          <div class="value" id="left">–</div>
+          <div class="small">Season ends Week 18 at Green Bay</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Jump to section">
+      <span class="toc-label">Jump to</span>
+      <a href="#sec-schedule">Schedule</a>
+      <a href="#standings">Standings</a>
+      <a href="#sec-news">News</a>
+    </nav>
+
+    <div class="page-layout">
+
+    <section class="col-news" id="sec-news" aria-labelledby="news-title">
+    <h2 class="section-title" id="news-title">Latest News</h2>
+    <p class="section-sub">What's been happening with the Lions.</p>
+    <p class="updated" id="news-status">Loading the latest news…</p>
+
+    <!-- hand-written stories below are a backup, replaced by the live feed when it loads -->
+    <div class="news" id="news-list">
+      <article class="news-item">
+        <div class="news-date">Dec 5, 2026</div>
+        <h3>Like Barry and Emmitt, Jahmyr Gibbs and Bijan Robinson push each other to the top</h3>
+        <p>The NFL's newest running back rivalry is reminiscent of one of the classics: Barry Sanders vs. Emmitt Smith. And the Hall of Fame RBs agree.</p>
+        <a class="source" href="https://www.espn.com/nfl/story/_/id/50687174/gibbs-robinson-barry-sanders-emmitt-smith-rb-rivalry" target="_blank" rel="noopener">Read more at ESPN &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Dec 4, 2026</div>
+        <h3>Falcons' Michael Penix getting MRI on back, iffy vs. Lions</h3>
+        <p>Falcons QB Michael Penix Jr. is getting an MRI for a "back thing" and is questionable for Sunday's game vs. Detroit. Andy Dalton will start if Penix can't go.</p>
+        <a class="source" href="https://www.espn.com/nfl/story/_/id/50686132/falcons-michael-penix-getting-mri-back-iffy-vs-lions" target="_blank" rel="noopener">Read more at ESPN &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Dec 3, 2026 · Game preview</div>
+        <h3>Lions look to get back on track after disappointing loss to Chicago, facing the struggling Falcons</h3>
+        <p>The Detroit Lions are eager to get cooking again after a fourth-quarter meltdown on Thanksgiving Day.</p>
+        <a class="source" href="https://www.espn.com/nfl/preview?gameId=401873098" target="_blank" rel="noopener">Read more at ESPN &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Dec 2, 2026</div>
+        <h3>Lions RB Jahmyr Gibbs making case to become NFL's first non-QB MVP since 2012</h3>
+        <p>Gibbs leads the NFL in rushing, scrimmage yards and touchdowns. He is making his case to be the first RB since 2012 to win MVP.</p>
+        <a class="source" href="https://www.espn.com/nfl/story/_/id/50667988/lions-rb-jahmyr-gibbs-nfl-mvp-case" target="_blank" rel="noopener">Read more at ESPN &rarr;</a>
+      </article>
+
+      <article class="news-item">
+        <div class="news-date">Dec 2, 2026</div>
+        <h3>Banged-up Lions sign 6-time All-Pro LB Bobby Wagner to practice squad</h3>
+        <p>The Lions have signed six-time first-team All-Pro linebacker Bobby Wagner to their practice squad, the team announced Wednesday.</p>
+        <a class="source" href="https://www.espn.com/nfl/story/_/id/50663787/sources-6-all-pro-lb-bobby-wagner-signing-lions" target="_blank" rel="noopener">Read more at ESPN &rarr;</a>
+      </article>
+    </div>
+    </section><!-- /.col-news -->
+
+    <section class="col-schedule" id="sec-schedule" aria-labelledby="schedule-title">
+    <h2 class="section-title" id="schedule-title">Schedule</h2>
+    <p class="section-sub" id="schedule-sub">Every regular season game.</p>
+
+    <div class="filters" role="group" aria-label="Choose what to show">
+      <button class="filter" data-filter="all" aria-pressed="false">All games</button>
+      <button class="filter" data-filter="upcoming" aria-pressed="true">Upcoming</button>
+      <button class="filter" data-filter="played" aria-pressed="false">Results</button>
+      <button class="filter" data-filter="home" aria-pressed="false">Home</button>
+      <button class="filter" data-filter="away" aria-pressed="false">Away</button>
+      <span class="filter-sep" aria-hidden="true"></span>
+      <button class="filter filter-stats" data-filter="players" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-7"/></svg>Player stats</button>
+      <button class="filter filter-stats" data-filter="standings" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Standings</button>
+    </div>
+
+    <div id="schedule-panel">
+    <div id="schedule"></div>
+
+    <p class="note">
+      All times are Eastern. Home games are at Ford Field; neutral-site games (like Week 10
+      against New England in Munich) show under All games and Results. Start times can change
+      (late-season games can be flexed), so check
+      <a href="https://www.detroitlions.com/schedule/" target="_blank" rel="noopener">detroitlions.com</a>
+      before heading out. <span id="results-asof">Loading the latest results…</span>
+    </p>
+    </div><!-- /#schedule-panel -->
+
+    <!-- "Player stats" tab: shown instead of the schedule when that button is picked -->
+    <div class="player-stats" id="players-panel" hidden>
+      <p class="ps-status" id="players-status">Loading the latest player stats…</p>
+
+      <div class="ps-cats" id="ps-cats" role="group" aria-label="Stat category"></div>
+      <h3 class="ps-sub" id="ps-cat-title">Passing</h3>
+      <p class="ps-hint">Each category starts sorted by its main stat. Click a column heading to sort by it; click again to flip the order.</p>
+      <div class="table-wrap"><table class="ps-table" id="ps-table"></table></div>
+
+      <p class="standings-note">
+        Regular season stats, live from ESPN and refreshed automatically while the page is open.
+        <a href="https://www.espn.com/nfl/team/stats/_/name/det/detroit-lions" target="_blank" rel="noopener">Full stats on ESPN</a>
+      </p>
+    </div>
+    </section><!-- /.col-schedule -->
+
+    <aside class="standings" id="standings" aria-labelledby="standings-title">
+      <h2 class="section-title" id="standings-title">NFL Standings</h2>
+      <p class="section-sub" id="standings-status">Loading the latest standings…</p>
+
+      <div class="standings-body" id="standings-body"></div>
+
+      <p class="standings-note">
+        Live from ESPN, refreshed automatically while the page is open. PCT counts a tie as half a win;
+        DIV is the record against division rivals; STRK is the current streak.
+        <a href="https://www.nfl.com/standings/" target="_blank" rel="noopener">Full standings on NFL.com</a>
+      </p>
+    </aside>
+
+    </div><!-- /.page-layout -->
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+  <script>
+    // Backup schedule, used only if the live ESPN feed below can't be reached.
+    // date (ET), opponent, home (true) or away (false), time (ET), result if played,
+    // NFL week, neutral site
+    let games = [
+      ["2026-09-13", "New Orleans Saints",    true,  "1:00 PM", "W 31-30 OT",  1, false],
+      ["2026-09-17", "Buffalo Bills",         false, "8:15 PM", "L 41-31",     2, false],
+      ["2026-09-27", "New York Jets",         true,  "1:00 PM", "W 31-24",     3, false],
+      ["2026-10-04", "Carolina Panthers",     false, "8:20 PM", "L 32-26",     4, false],
+      ["2026-10-11", "Arizona Cardinals",     false, "4:25 PM", "W 45-21",     5, false],
+      ["2026-10-25", "Green Bay Packers",     true,  "4:25 PM", "W 20-17",     7, false],
+      ["2026-11-01", "Minnesota Vikings",     true,  "1:00 PM", "W 19-15",     8, false],
+      ["2026-11-08", "Miami Dolphins",        false, "1:00 PM", "W 19-9",      9, false],
+      ["2026-11-15", "New England Patriots",  true,  "9:30 AM", "W 35-10",    10, true ],
+      ["2026-11-22", "Tampa Bay Buccaneers",  true,  "1:00 PM", "W 31-21",    11, false],
+      ["2026-11-26", "Chicago Bears",         true,  "1:00 PM", "L 39-35",    12, false],
+      ["2026-12-06", "Atlanta Falcons",       false, "1:00 PM", null,         13, false],
+      ["2026-12-13", "Tennessee Titans",      true,  "1:00 PM", null,         14, false],
+      ["2026-12-20", "Minnesota Vikings",     false, "8:20 PM", null,         15, false],
+      ["2026-12-28", "New York Giants",       true,  "8:15 PM", null,         16, false],
+      ["2027-01-03", "Chicago Bears",         false, "4:25 PM", null,         17, false],
+      ["2027-01-10", "Green Bay Packers",     false, "",        null,         18, false]
+    ].map(([date, opp, home, time, result, week, neutral]) => ({
+      date: new Date(date + "T12:00:00"),
+      opp, home, time, result: result || null, live: null, note: null,
+      week, neutral, venue: neutral ? "Munich" : ""
+    }));
+    let byeWeek = 6;                          // updated from the live feed
+    let standingText = "2nd in NFC North";    // updated from the live feed
+
+    // ESPN-style abbreviations used for the logo files in files/logos/nfl/
+    const logoCode = {
+      "Arizona Cardinals": "ari", "Atlanta Falcons": "atl", "Baltimore Ravens": "bal",
+      "Buffalo Bills": "buf", "Carolina Panthers": "car", "Chicago Bears": "chi",
+      "Cincinnati Bengals": "cin", "Cleveland Browns": "cle", "Dallas Cowboys": "dal",
+      "Denver Broncos": "den", "Detroit Lions": "det", "Green Bay Packers": "gb",
+      "Houston Texans": "hou", "Indianapolis Colts": "ind", "Jacksonville Jaguars": "jax",
+      "Kansas City Chiefs": "kc", "Las Vegas Raiders": "lv", "Los Angeles Chargers": "lac",
+      "Los Angeles Rams": "lar", "Miami Dolphins": "mia", "Minnesota Vikings": "min",
+      "New England Patriots": "ne", "New Orleans Saints": "no", "New York Giants": "nyg",
+      "New York Jets": "nyj", "Philadelphia Eagles": "phi", "Pittsburgh Steelers": "pit",
+      "San Francisco 49ers": "sf", "Seattle Seahawks": "sea", "Tampa Bay Buccaneers": "tb",
+      "Tennessee Titans": "ten", "Washington Commanders": "wsh"
+    };
+    const logo = name => logoCode[name]
+      ? `<img class="team-logo" src="files/logos/nfl/${logoCode[name]}.png" alt="">` : "";
+
+    const fmtDay = d => d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+    const fmtMonth = d => d.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+
+    // ESPN's Lions team id, and the time zone for dates and kickoff times
+    const TEAM_ID = "8";
+    const ET = "America/Detroit";
+    const etDate = iso => {
+      // calendar day in Detroit, stored at noon local time like the backup data
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date(iso)).reduce((o, x) => (o[x.type] = x.value, o), {});
+      return new Date(`${p.year}-${p.month}-${p.day}T12:00:00`);
+    };
+    const etTime = iso => new Date(iso)
+      .toLocaleTimeString("en-US", { timeZone: ET, hour: "numeric", minute: "2-digit" });
+
+    // "W 31-30 OT", "L 39-35", "T 20-20 OT" from our score, their score and ESPN's status
+    function resultText(ours, theirs, detail, period) {
+      const wl = ours > theirs ? "W" : ours < theirs ? "L" : "T";
+      const extra = (/OT/.test(detail || "") || (period || 0) > 4) ? " OT" : "";
+      return `${wl} ${Math.max(ours, theirs)}-${Math.min(ours, theirs)}${extra}`;
+    }
+
+    function resultClass(r) {
+      return r.startsWith("W") ? "w" : r.startsWith("T") ? "t" : "l";
+    }
+
+    // wins, losses, ties in a list of games; record shown as W-L, or W-L-T once there's a tie
+    function tally(list) {
+      let w = 0, l = 0, t = 0;
+      for (const g of list) {
+        if (!g.result) continue;
+        const c = resultClass(g.result);
+        if (c === "w") w++; else if (c === "t") t++; else l++;
+      }
+      return { w, l, t };
+    }
+    const recText = ({ w, l, t }) => t ? `${w}-${l}-${t}` : `${w}-${l}`;
+    // NFL win %: a tie counts as half a win
+    const winPct = ({ w, l, t }) => (w + l + t) ? (w + t / 2) / (w + l + t) : 0;
+    const pctText = p => p.toFixed(3).replace(/^0/, "");
+
+    // the game the tile and highlighted row point at; set by updateStats()
+    let next = null;
+
+    // Record, games left and the next (or live) game
+    function updateStats() {
+      const rec = tally(games);
+      document.getElementById("record").textContent = recText(rec);
+      document.getElementById("record-label").textContent = rec.t ? "Record (W-L-T)" : "Record (W-L)";
+      document.getElementById("standing").textContent = standingText ||
+        (rec.w + rec.l + rec.t ? `Win % ${pctText(winPct(rec))}` : "");
+
+      const upcoming = games.filter(g => !g.result);
+      document.getElementById("left").textContent = upcoming.length;
+
+      // A game in progress counts as "next". Otherwise skip any game from a past
+      // day that has no result yet (only possible with the backup data).
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      next = upcoming.find(g => g.live) || upcoming.find(g => g.date >= today) || null;
+
+      // Last game: the most recent game with a final result
+      const played = games.filter(g => g.result);
+      const last = played[played.length - 1];
+      const lastOpp = document.getElementById("last-opp");
+      const lastWhen = document.getElementById("last-when");
+      const lastResult = document.getElementById("last-result");
+      if (last) {
+        const [wl, score, extra] = last.result.split(" ");
+        const cls = { W: "win", L: "loss", T: "tie" }[wl];
+        lastOpp.innerHTML = `<span class="team-cell">${logo(last.opp)}${last.home || last.neutral ? "vs" : "@"} ${last.opp}</span>`;
+        lastResult.textContent = { W: "Won ", L: "Lost ", T: "Tied " }[wl] + score + (extra === "OT" ? " OT" : "");
+        lastResult.className = "last-result " + cls;
+        lastWhen.textContent = "Final · " + fmtDay(last.date) + (last.week ? " · Week " + last.week : "");
+      } else {
+        lastOpp.textContent = "No games yet";
+        lastResult.textContent = "";
+        lastResult.className = "last-result";
+        lastWhen.textContent = "";
+      }
+
+      const label = document.getElementById("next-label");
+      const opp = document.getElementById("next-opp");
+      const when = document.getElementById("next-when");
+      if (!next) {
+        label.textContent = "Next game";
+        opp.textContent = "Season complete";
+        when.textContent = "";
+        renderOppInfo();
+        return;
+      }
+      label.textContent = next.live ? "Live now" : "Next game";
+      opp.innerHTML = `<span class="team-cell">${logo(next.opp)}${next.opp}</span>`;
+      when.textContent = next.live
+        ? next.live
+        : fmtDay(next.date) + " · " + (next.time ? next.time + " ET" : "Time TBD") +
+          (next.neutral ? (next.venue ? " · " + next.venue : "") : next.home ? " · Ford Field" : "") +
+          (next.week ? " · Week " + next.week : "");
+      renderOppInfo();
+    }
+
+    // ===== Next opponent's form: record, streak and last result =====
+    // Worked out from the opponent's own ESPN schedule (regular season, finished games).
+    const OPP_TTL = 10 * 60 * 1000;
+    const oppCache = new Map();      // ESPN team id -> { at, info }
+    const oppLoading = new Set();
+
+    async function loadOppInfo(id) {
+      if (oppLoading.has(id)) return;
+      oppLoading.add(id);
+      try {
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/${id}/schedule?seasontype=2`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const done = (data.events || [])
+          .filter(ev => ev.seasonType && ev.seasonType.type === 2 &&
+            ev.competitions && ev.competitions[0] && ev.competitions[0].status &&
+            ev.competitions[0].status.type && ev.competitions[0].status.type.completed)
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        const rec = { w: 0, l: 0, t: 0 };
+        const seq = [];
+        let last = null;
+        for (const ev of done) {
+          const c = ev.competitions[0];
+          const me = c.competitors.find(t => String(t.team.id) === String(id));
+          const other = c.competitors.find(t => t !== me);
+          if (!me || !other) continue;
+          const ours = Number(me.score && me.score.displayValue), theirs = Number(other.score && other.score.displayValue);
+          if (!me.score || !other.score || isNaN(ours) || isNaN(theirs)) continue;
+          const result = resultText(ours, theirs, c.status.type.detail, c.status.period);
+          const k = result[0];
+          if (k === "W") rec.w++; else if (k === "T") rec.t++; else rec.l++;
+          seq.push(k);
+          last = {
+            result,
+            vs: (me.homeAway === "home" ? "vs " : "@ ") + (other.team.displayName || other.team.abbreviation || ""),
+            date: etDate(ev.date)
+          };
+        }
+        let streak = 0;
+        for (let i = seq.length - 1; i >= 0 && seq[i] === seq[seq.length - 1]; i--) streak++;
+
+        oppCache.set(id, { at: Date.now(), info: {
+          record: recText(rec) + (rec.t ? " (W-L-T)" : " (W-L)"),
+          streakType: seq.length ? seq[seq.length - 1] : null,
+          streak,
+          last
+        }});
+      } catch (err) {
+        // keep any earlier info; try again on the next refresh
+        const old = oppCache.get(id);
+        oppCache.set(id, { at: Date.now() - OPP_TTL + 60 * 1000, info: old ? old.info : null });  // retry in a minute
+      } finally {
+        oppLoading.delete(id);
+      }
+      renderOppInfo();
+    }
+
+    function renderOppInfo() {
+      const box = document.getElementById("opp-info");
+      const id = next && next.oppId;
+      if (!id) { box.hidden = true; return; }          // no next game, or only the backup schedule
+
+      const hit = oppCache.get(id);
+      if (!hit || Date.now() - hit.at > OPP_TTL) loadOppInfo(id);
+      const info = hit && hit.info;
+      if (!info) { box.hidden = true; return; }
+
+      const row = (label, valueNode) => {
+        const div = document.createElement("div");
+        div.className = "opp-row";
+        const k = document.createElement("span");
+        k.className = "opp-k";
+        k.textContent = label;
+        div.append(k, valueNode);
+        return div;
+      };
+      const span = (text, cls) => {
+        const s = document.createElement("span");
+        if (cls) s.className = cls;
+        s.textContent = text;
+        return s;
+      };
+      const cls = k => ({ W: "opp-w", L: "opp-l", T: "opp-t" }[k]);
+
+      const rows = [];
+      rows.push(span("Opponent form", "opp-head"));
+      rows.push(row("Record", span(info.record)));
+
+      if (info.streakType) {
+        // e.g. "W3" (green) for three wins in a row, "L2" (red) for two losses in a row
+        const k = info.streakType;
+        const streak = span(`${k}${info.streak}`, cls(k));
+        const word = { W: "win", L: "loss", T: "tie" }[k];
+        streak.title = `${info.streak} ${word}${info.streak === 1 ? "" : k === "L" ? "es" : "s"} in a row`;
+        rows.push(row("Streak", streak));
+      }
+
+      if (info.last) {
+        const v = document.createElement("span");
+        v.append(span(info.last.result, cls(info.last.result[0])),
+          document.createTextNode(` ${info.last.vs} · ${fmtDay(info.last.date)}`));
+        rows.push(row("Last game", v));
+      } else {
+        rows.push(row("Last game", span("No games yet this season")));
+      }
+
+      box.replaceChildren(...rows);
+      box.hidden = false;
+    }
+
+    // the Saturday/Sunday of the bye week, worked out from the games either side of it
+    function byeDate() {
+      if (!byeWeek) return null;
+      const before = games.find(g => g.week === byeWeek - 1);
+      const after = games.find(g => g.week === byeWeek + 1);
+      const base = after || before;
+      if (!base) return null;
+      const d = new Date(base.date);
+      // games either side are a week away; Thursday/Monday games shift to that week's Sunday
+      d.setDate(d.getDate() + (after ? -7 : 7));
+      d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+      return d;
+    }
+
+    function render(filter) {
+      // "Player stats" tab: swap the schedule for the stats tables (filled in by the
+      // player stats script further down) and retitle the section to match
+      const playersTab = filter === "players";
+      // "Standings" tab: hide the schedule so the standings (which already sit right
+      // under this section) come up straight below the buttons
+      const standingsTab = filter === "standings";
+      const layout = document.querySelector(".page-layout");
+      document.getElementById("schedule-panel").hidden = playersTab || standingsTab;
+      document.getElementById("players-panel").hidden = !playersTab;
+      layout.classList.toggle("players-mode", playersTab);
+      layout.classList.toggle("standings-mode", standingsTab);
+      document.getElementById("schedule-title").textContent =
+        playersTab ? "Player Stats" : standingsTab ? "NFL Standings" : "Schedule";
+      document.getElementById("schedule-sub").textContent =
+        playersTab ? "Every Lions player's stats this regular season."
+        : standingsTab ? "Every team, by conference and division."
+        : "Every regular season game." + (byeWeek ? ` Bye in Week ${byeWeek}.` : "");
+      if (playersTab || standingsTab) return;
+
+      const list = games.filter(g =>
+        filter === "all" ? true :
+        filter === "upcoming" ? !g.result :
+        filter === "played" ? !!g.result :
+        filter === "home" ? g.home && !g.neutral : !g.home && !g.neutral
+      );
+
+      // "All games" also shows the bye week, in date order
+      if (filter === "all") {
+        const bd = byeDate();
+        if (bd) {
+          const bye = { bye: true, date: bd, week: byeWeek };
+          const i = list.findIndex(g => g.date > bd);
+          list.splice(i === -1 ? list.length : i, 0, bye);
+        }
+      }
+
+      const box = document.getElementById("schedule");
+      if (!list.length) {
+        box.innerHTML = `<p class="section-sub">No games to show.</p>`;
+        return;
+      }
+
+      // Group games by month (the list is already in date order)
+      const groups = [];
+      for (const g of list) {
+        const key = g.date.getFullYear() * 12 + g.date.getMonth();
+        let grp = groups[groups.length - 1];
+        if (!grp || grp.key !== key) {
+          grp = { key, label: fmtMonth(g.date), rows: [] };
+          groups.push(grp);
+        }
+        grp.rows.push(g);
+      }
+
+      // Show this month's games; if this month has none, the next month that does;
+      // if the season is over, the last month.
+      const now = new Date();
+      const nowKey = now.getFullYear() * 12 + now.getMonth();
+      let fi = groups.findIndex(grp => grp.key === nowKey);
+      if (fi === -1) fi = groups.findIndex(grp => grp.key > nowKey);
+      if (fi === -1) fi = groups.length - 1;
+
+      const dateCell = g => `<td>${fmtDay(g.date)}${g.week ? `<span class="g-wk">Week ${g.week}</span>` : ""}</td>`;
+
+      const monthHtml = grp => {
+        const out = [`<section class="month"><h3>${grp.label}</h3><div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Opponent</th><th>Where</th><th>Time / Result</th></tr></thead><tbody>`];
+        for (const g of grp.rows) {
+          if (g.bye) {
+            out.push(`<tr class="bye">${dateCell(g)}<td colspan="3">Bye week, no game</td></tr>`);
+            continue;
+          }
+          const last = g.result
+            ? `<span class="res ${resultClass(g.result)}">${g.result}</span>`
+            : g.live ? `<strong>${g.live}</strong>`
+            : g.note ? g.note
+            : (g.time ? g.time + " ET" : "TBD");
+          const tag = g.neutral
+            ? `<span class="tag neutral" title="${g.venue ? "Neutral site: " + g.venue : "Neutral site"}">NEUTRAL</span>`
+            : `<span class="tag ${g.home ? "home" : "away"}">${g.home ? "HOME" : "AWAY"}</span>`;
+          out.push(`<tr class="${g === next ? "is-next" : ""}">
+            ${dateCell(g)}
+            <td><span class="team-cell">${logo(g.opp)}${g.home || g.neutral ? "vs" : "@"} ${g.opp}</span></td>
+            <td>${tag}</td>
+            <td>${last}</td></tr>`);
+        }
+        out.push(`</tbody></table></div></section>`);
+        return out.join("");
+      };
+
+      // "Results": each month is its own dropdown, with the Lions' record that month
+      // on the bar, coloured by win % (a tie counts as half a win). Click a month to
+      // open or close it; any number can be open at once. The latest month starts open.
+      if (filter === "played") {
+        if (openResultMonths === null) openResultMonths = new Set([groups[groups.length - 1].key]);
+
+        const tableHtml = grp => monthHtml(grp)
+          .replace(/^<section class="month"><h3>[^<]*<\/h3>/, "")   // the bar already names the month
+          .replace(/<\/section>$/, "");
+
+        const drops = groups.map(grp => {
+          const rec = tally(grp.rows);
+          const pct = winPct(rec);
+          const band = pct >= 0.75 ? "green" : pct >= 0.5 ? "yellow" : "red";
+          const words = `${rec.w} ${rec.w === 1 ? "win" : "wins"}, ${rec.l} ${rec.l === 1 ? "loss" : "losses"}` +
+            (rec.t ? `, ${rec.t} ${rec.t === 1 ? "tie" : "ties"}` : "");
+          return `<details class="month-drop" data-month="${grp.key}"${openResultMonths.has(grp.key) ? " open" : ""}>
+            <summary aria-label="${grp.label}: ${words}">
+              <svg class="md-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              <span class="md-name">${grp.label}</span>
+              <span class="md-rec ${band}">${recText(rec)}</span>
+              <span class="md-pct">${pctText(pct)}</span>
+            </summary>
+            ${tableHtml(grp)}
+          </details>`;
+        }).join("");
+
+        box.innerHTML = `<p class="month-legend">Click a month to show or hide its games. Record is W-L (W-L-T if there's a tie); win % is wins divided by games played, with a tie counting as half a win.
+          <span class="lg-item"><span class="lg green"></span>.750–1.000</span>
+          <span class="lg-item"><span class="lg yellow"></span>.500–.749</span>
+          <span class="lg-item"><span class="lg red"></span>.000–.499</span></p>` + drops;
+
+        box.querySelectorAll("details.month-drop").forEach(d => d.addEventListener("toggle", () => {
+          const key = Number(d.dataset.month);
+          if (d.open) openResultMonths.add(key); else openResultMonths.delete(key);
+        }));
+        return;
+      }
+
+      // "All games": the whole season in order, first game to last, every month open
+      if (filter === "all") {
+        box.innerHTML = groups.map(monthHtml).join("");
+        return;
+      }
+
+      const rest = groups.filter((_, i) => i !== fi);
+      const restCount = rest.reduce((n, grp) => n + grp.rows.length, 0);
+
+      box.innerHTML = monthHtml(groups[fi]) + (rest.length ? `
+        <details class="more-games"${restOpen ? " open" : ""}>
+          <summary>
+            <span class="when-closed">Show the rest of the season (${restCount} more ${restCount === 1 ? "game" : "games"})</span>
+            <span class="when-open">Hide the rest of the season</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          ${rest.map(monthHtml).join("")}
+        </details>` : "");
+
+      const det = box.querySelector("details.more-games");
+      if (det) det.addEventListener("toggle", () => { restOpen = det.open; });
+    }
+
+    // remembers whether "rest of the season" is open when switching filters
+    let restOpen = false;
+    // months open on the Results tab (null = not set yet, so the latest month opens)
+    let openResultMonths = null;
+    let currentFilter = "upcoming";
+
+    document.querySelectorAll(".filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const before = btn.getBoundingClientRect().top;
+        document.querySelectorAll(".filter").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        currentFilter = btn.dataset.filter;
+        render(currentFilter);
+        // The new view can be much shorter or longer than the old one, which made the
+        // page jump (e.g. down to the news). Keep the clicked button where it was on
+        // screen so the new view starts right below it.
+        const after = btn.getBoundingClientRect().top;
+        if (Math.abs(after - before) > 1) {
+          window.scrollTo({ top: window.scrollY + after - before, behavior: "instant" });
+        }
+      });
+    });
+
+    updateStats();
+    render(currentFilter);
+
+    // ===== Live schedule and results from ESPN's public feed =====
+    // Replaces the backup list above, so results, kickoff times and the next game
+    // stay current without editing this file. Checks again every minute during a
+    // game and every 10 minutes otherwise.
+    const SCHEDULE_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/det/schedule?seasontype=2";
+    const knownFinals = new Map();   // game id -> result seen by the live box, in case the schedule feed lags
+
+    function fromEspn(ev) {
+      const c = (ev.competitions || [])[0];
+      if (!c || !c.competitors) return null;
+      const us = c.competitors.find(t => t.team && String(t.team.id) === TEAM_ID);
+      const them = c.competitors.find(t => t !== us);
+      if (!us || !them || !them.team) return null;
+
+      const st = (c.status && c.status.type) || {};
+      const score = t => t.score && t.score.displayValue != null && t.score.displayValue !== ""
+        ? Number(t.score.displayValue) : null;
+      const ours = score(us), theirs = score(them);
+      const venue = c.venue || {};
+      const g = {
+        date: etDate(ev.date),
+        opp: them.team.displayName,
+        home: us.homeAway === "home",
+        neutral: !!c.neutralSite,
+        venue: (venue.address && venue.address.city) || venue.fullName || "",
+        week: ev.week && ev.week.number,
+        time: c.timeValid === false ? "" : etTime(ev.date),
+        result: null, live: null, note: null,
+        id: ev.id, start: new Date(ev.date),      // used by the live game centre
+        oppId: them.team.id                       // used for the next opponent's form
+      };
+
+      if (st.completed && ours != null && theirs != null && !isNaN(ours) && !isNaN(theirs)) {
+        g.result = resultText(ours, theirs, st.detail, c.status.period);
+      } else if (st.state === "in") {
+        g.live = `DET ${ours ?? 0}–${theirs ?? 0} ${them.team.abbreviation} · ${(st.shortDetail || "Live").replace(/\s+-\s+/, " · ")}`;
+      } else if (/POSTPONED|CANCELED|SUSPENDED/.test(st.name || "")) {
+        g.note = st.description || "Postponed";
+      }
+      return g;
+    }
+
+    let refreshTimer = null;
+    async function loadLiveSchedule() {
+      let liveNow = false;
+      try {
+        const res = await fetch(SCHEDULE_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const fresh = (data.events || [])
+          .filter(ev => !ev.seasonType || ev.seasonType.type === 2)   // regular season only
+          .map(fromEspn).filter(Boolean)
+          .sort((a, b) => a.start - b.start);
+        if (fresh.length) {
+          for (const g of fresh) {
+            if (!g.result && knownFinals.has(g.id)) { g.result = knownFinals.get(g.id); g.live = null; }
+          }
+          games = fresh;
+          if (data.byeWeek) byeWeek = Number(data.byeWeek);
+          if (data.team && data.team.standingSummary) standingText = data.team.standingSummary;
+          liveNow = games.some(g => g.live);
+          updateStats();
+          render(currentFilter);
+          const t = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          document.getElementById("results-asof").textContent = `Results update automatically (last checked ${t}).`;
+          checkLiveGame();   // the live game centre needs ESPN's game ids from this feed
+        }
+      } catch (err) {
+        // keep showing the backup schedule
+        const note = document.getElementById("results-asof");
+        if (/^Loading/.test(note.textContent)) note.textContent = "Couldn't reach the live results feed, so results may be out of date.";
+      }
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadLiveSchedule, liveNow ? 60 * 1000 : 10 * 60 * 1000);
+    }
+
+    // ===== Live game centre: score, clock, possession, down and distance =====
+    // While a Lions game is on, reads ESPN's game summary (score, clock, team stats)
+    // and the day's scoreboard (who has the ball, down and distance, timeouts, last
+    // play) every 20 seconds. The section stays hidden the rest of the time.
+    const LIVE_POLL = 20 * 1000;
+    const IDLE_CHECK = 60 * 1000;
+    const liveBox = document.getElementById("live-game");
+    const finishedIds = new Set();
+    let liveTimer = null, liveBusy = false;
+
+    const liveLogo = abbr => `files/logos/nfl/${abbr.toLowerCase()}.png`;
+    const statVal = (box, name) => {
+      const s = ((box && box.statistics) || []).find(x => x.name === name);
+      return s ? s.displayValue : null;
+    };
+    const ymd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+
+    // The game to watch: started (or about to), not finished, under 6 hours old.
+    function liveCandidate() {
+      const now = Date.now();
+      return games.find(g => g.id && g.start && !g.result && !g.note && !finishedIds.has(g.id) &&
+        now >= g.start.getTime() - 5 * 60 * 1000 &&
+        now - g.start.getTime() < 6 * 60 * 60 * 1000) || null;
+    }
+
+    function teamBlock(el, comp, badge) {
+      const t = comp.team || {};
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = liveLogo(t.abbreviation || "");
+      const fallback = (t.logos && t.logos[0] && t.logos[0].href) || t.logo;
+      img.addEventListener("error", () => {
+        if (fallback && img.src !== fallback) img.src = fallback;
+        else img.style.visibility = "hidden";
+      });
+
+      const info = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "lt-name";
+      name.textContent = t.displayName || t.abbreviation || "";
+      info.appendChild(name);
+      if (badge) {
+        const b = document.createElement("span");
+        b.className = "pp-badge" + (badge === "Red zone" ? " rz" : "");
+        b.textContent = badge;
+        b.title = badge === "Red zone" ? "Has the ball inside the opponent's 20" : "Has the ball";
+        info.appendChild(b);
+      }
+
+      const score = document.createElement("div");
+      score.className = "lt-score";
+      score.textContent = comp.score != null && comp.score !== "" ? comp.score : "0";
+
+      el.replaceChildren(img, info, score);
+    }
+
+    function hideLive() { liveBox.hidden = true; }
+
+    async function checkLiveGame() {
+      if (liveBusy) return;
+      liveBusy = true;
+      let wait = IDLE_CHECK;
+      try {
+        const game = liveCandidate();
+        if (!game) { hideLive(); return; }
+
+        const getJson = url => fetch(url, { cache: "no-store" })
+          .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+        const [sumRes, sbRes] = await Promise.allSettled([
+          getJson(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${game.id}`),
+          getJson(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${ymd(game.date)}`)
+        ]);
+        if (sumRes.status !== "fulfilled") { wait = LIVE_POLL; return; }  // try again soon, keep what's shown
+        const data = sumRes.value;
+        const sbEvent = sbRes.status === "fulfilled"
+          ? ((sbRes.value && sbRes.value.events) || []).find(e => String(e.id) === String(game.id)) : null;
+        const sbComp = sbEvent && sbEvent.competitions && sbEvent.competitions[0];
+        const situation = (sbComp && sbComp.situation) || data.situation || null;
+
+        const comp = data.header && data.header.competitions && data.header.competitions[0];
+        const status = (comp && comp.status) || {};
+        const st = status.type || {};
+        const away = comp && comp.competitors.find(c => c.homeAway === "away");
+        const home = comp && comp.competitors.find(c => c.homeAway === "home");
+        if (!away || !home) { hideLive(); return; }
+
+        const us = home.team && String(home.team.id) === TEAM_ID ? home : away;
+        const them = us === home ? away : home;
+
+        if (st.state === "post" || st.completed) {
+          // game over: hide the live box, show the final straight away, then
+          // reload the schedule so everything else matches ESPN
+          finishedIds.add(game.id);
+          hideLive();
+          const ours = Number(us.score), theirs = Number(them.score);
+          if (us.score != null && us.score !== "" && them.score != null && them.score !== "" &&
+              !isNaN(ours) && !isNaN(theirs)) {
+            game.result = resultText(ours, theirs, st.detail, status.period);
+            game.live = null;
+            knownFinals.set(game.id, game.result);
+            updateStats();
+            render(currentFilter);
+          }
+          loadLiveSchedule();
+          return;
+        }
+        if (st.state !== "in") { hideLive(); wait = IDLE_CHECK; return; }   // not started yet (or delayed)
+
+        wait = LIVE_POLL;
+
+        // who has the ball (none shown at halftime)
+        const halftime = /HALFTIME/.test(st.name || "") || /^half/i.test(st.shortDetail || "");
+        let ballId = null;
+        if (!halftime) {
+          if (situation && situation.possession != null && situation.possession !== "") ballId = String(situation.possession);
+          else {
+            const p = comp.competitors.find(c => c.possession === true);
+            if (p) ballId = String(p.id);
+          }
+        }
+        const redZone = !!(situation && situation.isRedZone);
+        const badgeFor = c => ballId && String(c.id) === ballId ? (redZone ? "Red zone" : "Possession") : null;
+
+        teamBlock(document.getElementById("live-away"), away, badgeFor(away));
+        teamBlock(document.getElementById("live-home"), home, badgeFor(home));
+
+        const clock = (st.shortDetail || st.detail || "In progress").replace(/\s+-\s+/, " · ");
+        document.getElementById("live-clock").textContent = clock;
+
+        // down and distance, then the last play
+        const sit = document.getElementById("live-sit");
+        const down = !halftime && situation && (situation.downDistanceText || situation.shortDownDistanceText);
+        const play = situation && situation.lastPlay && situation.lastPlay.text;
+        const parts = [];
+        if (down) {
+          const holder = ballId && [away, home].find(c => String(c.id) === ballId);
+          const s = document.createElement("span");
+          s.className = "ls-down";
+          s.textContent = (holder && holder.team ? holder.team.abbreviation + " ball · " : "") + down;
+          parts.push(s);
+        }
+        if (play) {
+          const s = document.createElement("span");
+          s.className = "ls-play";
+          s.textContent = "Last play: " + play;
+          parts.push(s);
+        }
+        sit.replaceChildren(...parts);
+        sit.hidden = !parts.length;
+
+        const boxFor = c => ((data.boxscore && data.boxscore.teams) || [])
+          .find(b => b.team && String(b.team.id) === String(c.id));
+        const awayBox = boxFor(away), homeBox = boxFor(home);
+        document.getElementById("live-yds-away").textContent = statVal(awayBox, "totalYards") ?? "–";
+        document.getElementById("live-yds-home").textContent = statVal(homeBox, "totalYards") ?? "–";
+        document.getElementById("live-to-away").textContent = statVal(awayBox, "turnovers") ?? "–";
+        document.getElementById("live-to-home").textContent = statVal(homeBox, "turnovers") ?? "–";
+        const tol = n => n != null && n !== "" && !isNaN(Number(n)) ? String(n) : "–";
+        document.getElementById("live-tol-away").textContent = tol(situation && situation.awayTimeouts);
+        document.getElementById("live-tol-home").textContent = tol(situation && situation.homeTimeouts);
+
+        const t = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+        document.getElementById("live-foot").textContent = `Live from ESPN · updates every 20 seconds · last update ${t}`;
+        liveBox.hidden = false;
+
+        // keep the "Live now" tile and schedule row in step with the live score
+        const liveText = `DET ${us.score || 0}–${them.score || 0} ${them.team.abbreviation} · ${clock}`;
+        if (game.live !== liveText) {
+          game.live = liveText;
+          updateStats();
+          render(currentFilter);
+        }
+      } catch (err) {
+        wait = LIVE_POLL;   // something went wrong: keep what's shown and try again soon
+      } finally {
+        liveBusy = false;
+        clearTimeout(liveTimer);
+        liveTimer = setTimeout(checkLiveGame, wait);
+      }
+    }
+
+    loadLiveSchedule();
+    // catch up straight away when someone comes back to an open tab
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { loadLiveSchedule(); checkLiveGame(); }
+    });
+  </script>
+
+  <script>
+    // Live NFL standings by division, from ESPN's public standings feed.
+    (function () {
+    let loadedOnce = false;
+    async function loadStandings() {
+      const status = document.getElementById("standings-status");
+      const body = document.getElementById("standings-body");
+      const URL = "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?level=3";
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+
+      const statOf = (entry, name) => (entry.stats || []).find(s => s.name === name);
+      const num = (entry, name) => { const s = statOf(entry, name); return s ? Number(s.value) : 0; };
+      const show = (entry, name) => { const s = statOf(entry, name); return s && s.displayValue != null ? s.displayValue : "–"; };
+
+      // ESPN abbreviation -> local logo file in files/logos/nfl/
+      const localLogo = abbr => `files/logos/nfl/${abbr.toLowerCase()}.png`;
+
+      function renderDivision(div) {
+        // ESPN's playoff seed already applies the NFL's official tiebreakers,
+        // so order by it; fall back to win % if a seed is missing.
+        const seed = e => { const s = statOf(e, "playoffSeed"); const v = s ? Number(s.value) : NaN; return v > 0 ? v : Infinity; };
+        const entries = [...((div.standings && div.standings.entries) || [])].sort((a, b) =>
+          (seed(a) - seed(b)) || (num(b, "winPercent") - num(a, "winPercent")));
+
+        const block = el("div", "div-block");
+        block.appendChild(el("h4", null, div.name || ""));
+
+        const wrap = el("div", "table-wrap");
+        const table = el("table");
+        const thead = el("thead");
+        const hr = el("tr");
+        [["#", "num c-rank", "Rank in division"], ["Team", "c-team", ""], ["W", "num c-w", "Wins"],
+         ["L", "num c-l", "Losses"], ["T", "num c-t", "Ties"], ["PCT", "num c-pct", "Win percentage (a tie counts as half a win)"],
+         ["DIV", "num c-div", "Record against division rivals"], ["STRK", "num c-strk", "Current streak"]]
+          .forEach(([label, cls, tip]) => { const th = el("th", cls, label); if (tip) th.title = tip; hr.appendChild(th); });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el("tbody");
+        entries.forEach((e, i) => {
+          const team = e.team || {};
+          const abbr = team.abbreviation || "";
+          const tr = el("tr", String(team.id) === "8" ? "is-us" : "");
+
+          tr.appendChild(el("td", "rank", String(i + 1)));
+
+          const teamTd = el("td");
+          const cell = el("span", "team-cell");
+          const img = el("img", "team-logo");
+          img.alt = "";
+          img.src = localLogo(abbr);
+          const fallback = team.logos && team.logos[0] && team.logos[0].href;
+          img.addEventListener("error", () => {
+            if (fallback && img.src !== fallback) img.src = fallback;
+            else img.style.visibility = "hidden";
+          });
+          cell.appendChild(img);
+          cell.appendChild(el("span", "t-abbr", abbr));
+          cell.appendChild(el("span", "t-name", team.displayName || abbr));   // shown on wider screens
+          cell.title = team.displayName || abbr;
+          teamTd.appendChild(cell);
+          tr.appendChild(teamTd);
+
+          tr.appendChild(el("td", "num", show(e, "wins")));
+          tr.appendChild(el("td", "num", show(e, "losses")));
+          tr.appendChild(el("td", "num", show(e, "ties")));
+          tr.appendChild(el("td", "num pts", show(e, "winPercent")));
+          tr.appendChild(el("td", "num c-div", show(e, "divisionRecord")));
+          tr.appendChild(el("td", "num c-strk", show(e, "streak")));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        block.appendChild(wrap);
+        return block;
+      }
+
+      try {
+        const res = await fetch(URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        // Two columns: AFC on the left, NFC on the right, each East, North, South, West
+        const confs = data.children || [];
+        const order = [/East/i, /North/i, /South/i, /West/i];
+        const layout = [
+          { match: c => /AFC|American/i.test((c.abbreviation || "") + " " + (c.name || "")), label: "American Football Conference" },
+          { match: c => /NFC|National/i.test((c.abbreviation || "") + " " + (c.name || "")), label: "National Football Conference" }
+        ];
+        const columns = [];
+        let count = 0;
+        for (const spec of layout) {
+          const conf = confs.find(spec.match);
+          if (!conf) continue;
+          const divs = conf.children || [];
+          // the divisions in the order above, then any others ESPN sends
+          const ordered = [
+            ...order.map(re => divs.find(d => re.test(d.name || ""))).filter(Boolean),
+            ...divs.filter(d => !order.some(re => re.test(d.name || "")))
+          ];
+          const col = el("div", "conf");
+          col.appendChild(el("h3", null, conf.abbreviation || conf.name || spec.label));
+          ordered.forEach(d => { col.appendChild(renderDivision(d)); count++; });
+          columns.push(col);
+        }
+        if (!count) throw new Error("No standings data");
+
+        body.replaceChildren(...columns);
+
+        const season = data.season && data.season.displayName ? data.season.displayName + " season · " : "";
+        const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+        status.textContent = `${season}Updated ${time}`;
+        loadedOnce = true;
+      } catch (err) {
+        // if a later refresh fails, keep showing the standings already on screen
+        if (!loadedOnce) status.textContent = "Couldn't load the standings right now. Try refreshing, or use the NFL.com link below.";
+      }
+    }
+    loadStandings();
+    setInterval(loadStandings, 10 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadStandings();
+    });
+    })();
+  </script>
+
+  <script>
+    // Latest Lions news from ESPN's public news feed. Keeps Lions stories, game
+    // recaps and previews; skips video clips and league-wide roundups.
+    (function () {
+      const URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?team=8&limit=30";
+      const MAX = 6;
+      const status = document.getElementById("news-status");
+      const list = document.getElementById("news-list");
+      let loadedOnce = false;
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      const fmt = d => d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+      const kind = { Recap: "Game recap", Preview: "Game preview" };
+
+      function isLionsStory(a) {
+        if (a.type === "Media" || !a.headline) return false;
+        const teams = (a.categories || []).filter(c => c.type === "team");
+        const lions = teams.some(c => c.teamId === 8 || /Detroit Lions/.test(c.description || ""));
+        return lions && teams.length <= 4;   // more teams than that is a league roundup
+      }
+
+      async function loadNews() {
+        try {
+          const res = await fetch(URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const articles = (data.articles || []).filter(isLionsStory)
+            .sort((a, b) => new Date(b.published) - new Date(a.published))
+            .slice(0, MAX);
+          if (!articles.length) throw new Error("No articles");
+
+          list.replaceChildren(...articles.map(a => {
+            const item = el("article", "news-item");
+            const when = new Date(a.published);
+            item.appendChild(el("div", "news-date", fmt(when) + (kind[a.type] ? " · " + kind[a.type] : "")));
+            item.appendChild(el("h3", null, a.headline));
+            const desc = (a.description || "").replace(/^[\s—–-]+/, "");
+            if (desc && desc !== a.headline) item.appendChild(el("p", null, desc));
+            const href = a.links && a.links.web && a.links.web.href;
+            if (href) {
+              const link = el("a", "source", "Read more at ESPN →");
+              link.href = href.replace(/^http:/, "https:");
+              link.target = "_blank";
+              link.rel = "noopener";
+              item.appendChild(link);
+            }
+            return item;
+          }));
+
+          const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          status.textContent = `Live from ESPN · updated ${time}`;
+          loadedOnce = true;
+        } catch (err) {
+          // keep the stories already on screen (the backup ones on first load)
+          if (!loadedOnce) status.textContent = "Couldn't load the latest news, so these stories may be out of date.";
+        }
+      }
+
+      loadNews();
+      setInterval(loadNews, 15 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadNews();
+      });
+    })();
+  </script>
+  <script>
+    // Lions player stats from ESPN's team stats feed, one category at a time
+    // (Passing, Rushing, ...). Each starts sorted by its main stat, most to least;
+    // any column heading can be clicked to sort by it instead.
+    (function () {
+      const URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/8/athletes/statistics";
+      const status = document.getElementById("players-status");
+      const catBox = document.getElementById("ps-cats");
+      const catTitle = document.getElementById("ps-cat-title");
+      const table = document.getElementById("ps-table");
+      let loadedOnce = false;
+
+      // ESPN group, button label, default sort, columns: label, stat name, tooltip
+      const CATS = [
+        { group: "passing", label: "Passing", sort: "passingYards", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["CMP", "completions", "Completions"],
+          ["ATT", "passingAttempts", "Pass attempts"],
+          ["CMP%", "completionPct", "Completion percentage"],
+          ["YDS", "passingYards", "Passing yards"],
+          ["AVG", "yardsPerPassAttempt", "Yards per pass attempt"],
+          ["TD", "passingTouchdowns", "Passing touchdowns"],
+          ["INT", "interceptions", "Interceptions thrown"],
+          ["SCK", "sacks", "Times sacked"],
+          ["RTG", "QBRating", "Passer rating"]
+        ]},
+        { group: "rushing", label: "Rushing", sort: "rushingYards", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["ATT", "rushingAttempts", "Rushing attempts"],
+          ["YDS", "rushingYards", "Rushing yards"],
+          ["AVG", "yardsPerRushAttempt", "Yards per carry"],
+          ["TD", "rushingTouchdowns", "Rushing touchdowns"],
+          ["LNG", "longRushing", "Longest run"],
+          ["YDS/G", "rushingYardsPerGame", "Rushing yards per game"],
+          ["FUM", "rushingFumbles", "Fumbles"],
+          ["LST", "rushingFumblesLost", "Fumbles lost"]
+        ]},
+        { group: "receiving", label: "Receiving", sort: "receivingYards", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["REC", "receptions", "Receptions"],
+          ["TGT", "receivingTargets", "Targets"],
+          ["YDS", "receivingYards", "Receiving yards"],
+          ["AVG", "yardsPerReception", "Yards per catch"],
+          ["TD", "receivingTouchdowns", "Receiving touchdowns"],
+          ["LNG", "longReception", "Longest catch"],
+          ["YAC", "receivingYardsAfterCatch", "Yards after catch"],
+          ["YDS/G", "receivingYardsPerGame", "Receiving yards per game"]
+        ]},
+        { group: "defensive", label: "Defense", sort: "totalTackles", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["TOT", "totalTackles", "Total tackles"],
+          ["SOLO", "soloTackles", "Solo tackles"],
+          ["AST", "assistTackles", "Assisted tackles"],
+          ["SACK", "sacks", "Sacks"],
+          ["TFL", "tacklesForLoss", "Tackles for loss"],
+          ["PD", "passesDefended", "Passes defended"],
+          ["INT", "interceptions", "Interceptions"],
+          ["FF", "fumblesForced", "Forced fumbles"],
+          ["FR", "fumblesRecovered", "Fumbles recovered"]
+        ]},
+        { group: "kicking", label: "Kicking", sort: "fieldGoalsMade", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["FGM", "fieldGoalsMade", "Field goals made"],
+          ["FGA", "fieldGoalAttempts", "Field goal attempts"],
+          ["FG%", "fieldGoalPct", "Field goal percentage"],
+          ["LNG", "longFieldGoalMade", "Longest field goal"],
+          ["50+", "fg50", "Field goals from 50+ yards (made/attempts)"],
+          ["XPM", "extraPointsMade", "Extra points made"],
+          ["XPA", "extraPointAttempts", "Extra point attempts"],
+          ["PTS", "totalKickingPoints", "Kicking points"]
+        ]},
+        { group: "punting", label: "Punting", sort: "punts", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["PUNTS", "punts", "Punts"],
+          ["YDS", "puntYards", "Punt yards"],
+          ["AVG", "grossAvgPuntYards", "Gross average"],
+          ["NET", "netAvgPuntYards", "Net average"],
+          ["LNG", "longPunt", "Longest punt"],
+          ["IN20", "puntsInside20", "Punts inside the 20"],
+          ["TB", "touchbacks", "Touchbacks"]
+        ]},
+        { group: "returning", label: "Returns", sort: "kickReturnYards", cols: [
+          ["GP", "gamesPlayed", "Games played"],
+          ["KR", "kickReturns", "Kick returns"],
+          ["KR YDS", "kickReturnYards", "Kick return yards"],
+          ["KR AVG", "yardsPerKickReturn", "Yards per kick return"],
+          ["PR", "puntReturns", "Punt returns"],
+          ["PR YDS", "puntReturnYards", "Punt return yards"],
+          ["PR AVG", "yardsPerPuntReturn", "Yards per punt return"],
+          ["TD", "returnTDs", "Return touchdowns (kick + punt)"]
+        ]}
+      ];
+
+      let players = {};          // group -> [player]
+      let cat = CATS[0];
+      let sort = { key: cat.sort, dir: "desc" };
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+
+      // flatten ESPN's grouped stats into { name: { value, display } }
+      function statsOf(leader) {
+        const out = {};
+        for (const c of leader.statistics || []) {
+          for (const s of c.stats || []) {
+            if (!(s.name in out)) out[s.name] = { value: Number(s.value), display: s.displayValue };
+          }
+        }
+        const v = name => out[name] ? out[name].value : 0;
+        if (out.fieldGoalAttempts50 || out.fieldGoalsMade50) {
+          // sorts by made, then attempts
+          out.fg50 = { value: v("fieldGoalsMade50") + v("fieldGoalAttempts50") / 1000,
+            display: `${v("fieldGoalsMade50")}/${v("fieldGoalAttempts50")}` };
+        }
+        if (out.kickReturnTouchdowns || out.puntReturnTouchdowns) {
+          const td = v("kickReturnTouchdowns") + v("puntReturnTouchdowns");
+          out.returnTDs = { value: td, display: String(td) };
+        }
+        return out;
+      }
+
+      function toPlayer(leader) {
+        const a = leader.athlete || {};
+        const card = (a.links || []).find(l => (l.rel || []).includes("playercard"));
+        return {
+          name: a.displayName || "",
+          pos: (a.position && a.position.abbreviation) || "",
+          href: card ? card.href : "",
+          stats: statsOf(leader)
+        };
+      }
+
+      function nameCell(p) {
+        const td = el("td", "ps-name");
+        if (p.href) {
+          const link = el("a", null, p.name);
+          link.href = p.href;
+          link.target = "_blank";
+          link.rel = "noopener";
+          td.appendChild(link);
+        } else {
+          td.appendChild(el("span", null, p.name));
+        }
+        if (p.pos) td.appendChild(el("span", "ps-pos", p.pos));
+        return td;
+      }
+
+      const val = (p, key) => p.stats[key] && !isNaN(p.stats[key].value) ? p.stats[key].value : -Infinity;
+      const show = (p, key) => p.stats[key] && p.stats[key].display != null ? p.stats[key].display : "–";
+
+      // category buttons: only the ones ESPN has players for
+      function renderCats() {
+        const avail = CATS.filter(c => (players[c.group] || []).length);
+        if (!avail.includes(cat) && avail.length) { cat = avail[0]; sort = { key: cat.sort, dir: "desc" }; }
+        catBox.replaceChildren(...avail.map(c => {
+          const b = el("button", "ps-cat", c.label);
+          b.type = "button";
+          b.setAttribute("aria-pressed", c === cat ? "true" : "false");
+          b.addEventListener("click", () => {
+            if (c === cat) return;
+            cat = c;
+            sort = { key: c.sort, dir: "desc" };
+            catBox.querySelectorAll(".ps-cat").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+            renderTable();
+          });
+          return b;
+        }));
+      }
+
+      function renderTable() {
+        catTitle.textContent = cat.label;
+        // ties: the category's main stat, then fewer games, then name
+        const dir = sort.dir === "desc" ? -1 : 1;
+        const rows = [...(players[cat.group] || [])].sort((a, b) =>
+          (val(a, sort.key) - val(b, sort.key)) * dir ||
+          val(b, cat.sort) - val(a, cat.sort) ||
+          val(a, "gamesPlayed") - val(b, "gamesPlayed") ||
+          a.name.localeCompare(b.name));
+
+        const thead = el("thead");
+        const hr = el("tr");
+        hr.appendChild(el("th", "num", "#"));
+        hr.appendChild(el("th", null, "Player"));
+        for (const [label, key, tip] of cat.cols) {
+          const th = el("th", "num");
+          const btn = el("button");
+          btn.type = "button";
+          btn.title = `${tip} — click to sort`;
+          btn.append(el("span", null, label), el("span", "arrow", sort.key === key ? (sort.dir === "desc" ? "▼" : "▲") : "▼"));
+          if (sort.key === key) th.setAttribute("aria-sort", sort.dir === "desc" ? "descending" : "ascending");
+          btn.addEventListener("click", () => {
+            // first click sorts high to low; clicking the same column again flips it
+            sort = sort.key === key ? { key, dir: sort.dir === "desc" ? "asc" : "desc" } : { key, dir: "desc" };
+            renderTable();
+            table.querySelector(`th[aria-sort] button`).focus();
+          });
+          th.appendChild(btn);
+          hr.appendChild(th);
+        }
+        thead.appendChild(hr);
+
+        const tbody = el("tbody");
+        rows.forEach((p, i) => {
+          const tr = el("tr");
+          tr.appendChild(el("td", "rank", String(i + 1)));
+          tr.appendChild(nameCell(p));
+          for (const [, key] of cat.cols) {
+            tr.appendChild(el("td", "num" + (key === sort.key ? " sorted" : ""), show(p, key)));
+          }
+          tbody.appendChild(tr);
+        });
+        table.replaceChildren(thead, tbody);
+      }
+
+      async function loadPlayers() {
+        try {
+          const res = await fetch(URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const fresh = {};
+          for (const r of data.results || []) {
+            fresh[r.name] = (r.leaders || []).map(toPlayer);
+          }
+          if (!CATS.some(c => (fresh[c.group] || []).length)) throw new Error("No players");
+
+          players = fresh;
+          renderCats();
+          renderTable();
+
+          const season = data.season && data.season.displayName ? data.season.displayName + " regular season · " : "";
+          const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          status.textContent = `${season}Updated ${time}`;
+          loadedOnce = true;
+        } catch (err) {
+          // if a later refresh fails, keep the stats already on screen
+          if (!loadedOnce) status.textContent = "Couldn't load the player stats right now. Try refreshing, or use the ESPN link below.";
+        }
+      }
+
+      loadPlayers();
+      setInterval(loadPlayers, 10 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadPlayers();
+      });
+    })();
+  </script>
+
+  <script>
+    // Keep the "Jump to" bar and jump targets just below the sticky nav,
+    // whose height changes when its links wrap on small screens.
+    (function () {
+      const nav = document.querySelector(".site-nav");
+      const toc = document.querySelector(".toc");
+      const root = document.documentElement.style;
+      const update = () => {
+        if (nav) root.setProperty("--nav-h", nav.offsetHeight + "px");
+        if (toc) root.setProperty("--toc-h", toc.offsetHeight + "px");
+      };
+      update();
+      window.addEventListener("resize", update);
+      window.addEventListener("load", update);
+      if ("ResizeObserver" in window) {
+        const ro = new ResizeObserver(update);
+        if (nav) ro.observe(nav);
+        if (toc) ro.observe(toc);
+      }
+    })();
+  </script>
+</body>
+</html>

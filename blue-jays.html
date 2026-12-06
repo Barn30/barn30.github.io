@@ -64,6 +64,7 @@
     .stat.compact .label { font-size: 0.72rem; }
     .stat.compact .value { font-size: 1.4rem; margin-top: 2px; }
     .stat.compact .small { font-size: 0.82rem; line-height: 1.4; }
+    .stat .nowrap { white-space: nowrap; }
 
     /* narrower screens: big tiles full width, the two compact tiles side by side */
     @media (max-width: 760px) {
@@ -94,6 +95,29 @@
     .last-result:empty { display: none; }
     .last-result.win  { color: #4ade80; }
     .last-result.loss { color: #ff8a8a; }
+
+    /* next opponent's form, inside the "Next game" tile */
+    .opp-info {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      display: grid;
+      gap: 4px;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.9);
+    }
+    .opp-info[hidden] { display: none; }
+    .opp-info .opp-head {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255,255,255,0.7);
+    }
+    .opp-info .opp-row { display: flex; gap: 8px; align-items: baseline; }
+    .opp-info .opp-k { flex: 0 0 72px; color: rgba(255,255,255,0.7); }
+    .opp-info .opp-w { color: #4ade80; font-weight: 700; }
+    .opp-info .opp-l { color: #ff8a8a; font-weight: 700; }
 
     /* results inside the schedule */
     .res { font-weight: 700; }
@@ -307,6 +331,22 @@
 
     .filter:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
 
+    /* "Player stats" and "Standings" sit apart from the schedule filters: a full-width
+       line starts a new row for them (same on every screen size), with icons and a tint */
+    .filter-sep {
+      flex-basis: 100%;
+      height: 1px;
+      margin: 4px 0;
+      background: #d5ddeb;
+    }
+    .filter.filter-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .filter.filter-stats svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .filter.filter-stats:not([aria-pressed="true"]) { background: var(--blue-light); }
+
     .month { margin-bottom: 28px; }
 
     .month h3 {
@@ -376,6 +416,89 @@
       margin-top: 32px;
       font-size: 0.85rem;
       color: var(--muted);
+    }
+
+    /* Results tab: one dropdown per month; the record badge is coloured by win % */
+    .month-drop { margin-bottom: 12px; }
+
+    .month-drop > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--white);
+      border: 1px solid #dfe5f0;
+      border-radius: var(--radius);
+      user-select: none;
+    }
+    .month-drop > summary::-webkit-details-marker { display: none; }
+    .month-drop > summary:hover { border-color: var(--blue); }
+    .month-drop > summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; }
+    .month-drop[open] > summary { border-color: var(--blue); margin-bottom: 10px; }
+
+    .month-drop .md-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--blue); }
+    .month-drop[open] .md-chev { transform: rotate(90deg); }
+
+    .month-drop .md-name {
+      flex: 1;
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .month-drop .md-rec {
+      padding: 6px 20px;
+      border-radius: 999px;
+      color: var(--white);
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .month-drop .md-pct {
+      min-width: 46px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .month-drop > summary { gap: 8px; padding: 10px 12px; }
+      .month-drop .md-name { font-size: 1rem; }
+      .month-drop .md-rec { padding: 5px 14px; font-size: 1.2rem; }
+      .month-drop .md-pct { min-width: 40px; font-size: 0.9rem; }
+    }
+
+    .month-drop .table-wrap { margin-bottom: 18px; }
+
+    /* record colour by win %: green .750+, yellow .500-.749, dark red under .500 */
+    .md-rec.green,  .lg.green  { background: #1a7f3f; }
+    .md-rec.yellow, .lg.yellow { background: #f2c230; }
+    .md-rec.yellow             { color: #3a2c00; }        /* dark text: white is unreadable on yellow */
+    .md-rec.red,    .lg.red    { background: #7a1414; }
+
+    .month-legend {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .month-legend .lg-item { white-space: nowrap; }
+    .month-legend .lg {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin: 0 4px 0 8px;
+      vertical-align: -1px;
     }
 
     /* "Show the rest of the season" dropdown under the current month */
@@ -463,14 +586,20 @@
       .toc .toc-label { display: none; }
       .toc a { flex: 1 1 0; text-align: center; padding: 6px 4px; font-size: 0.85rem; white-space: nowrap; }
     }
-    /* ===== Three-column layout: schedule left, news middle, standings right ===== */
+    /* ===== Layout: schedule with the standings right under it on the left,
+       news running down the right beside both ===== */
     main.with-sidebar,
     body.theme-jays .banner-inner { max-width: 1480px; }
 
     .page-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px 320px;
-      grid-template-areas: "schedule news standings";
+      grid-template-columns: minmax(0, 1fr) 340px;
+      /* the first row is only as tall as the schedule, so the standings start right
+         under it; any extra height from a long news column goes to the second row */
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "schedule  news"
+        "standings news";
       gap: 28px;
       align-items: start;
     }
@@ -482,21 +611,11 @@
     /* the news list is the last thing in its column, so no gap below it */
     .col-news .news { margin-bottom: 0; }
 
-    /* medium screens: news above the schedule on the left, standings on the right
-       (news first so it isn't buried under the whole schedule) */
-    @media (max-width: 1280px) {
-      .page-layout {
-        grid-template-columns: minmax(0, 1fr) 320px;
-        grid-template-areas:
-          "news     standings"
-          "schedule standings";
-      }
-    }
-
     /* phones: one column (schedule, standings, news) */
     @media (max-width: 1000px) {
       .page-layout {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
         grid-template-areas:
           "schedule"
           "standings"
@@ -549,9 +668,35 @@
     }
 
     /* ===== MLB standings ===== */
+    /* two leagues side by side: American League (East, Central, West) left, National League right.
+       Sized by the standings area's own width, which depends on the layout, not just the window. */
+    .standings { container-type: inline-size; }
+    .standings-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    /* not enough room for two tables across: AL, then NL */
+    @container (max-width: 639px) {
+      .standings-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    }
+
+    .standings .conf h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--blue);
+    }
+
     .standings .div-block { margin-bottom: 20px; }
 
-    .standings .div-block h3 {
+    .standings .div-block h4 {
       font-family: "Oswald", sans-serif;
       font-weight: 500;
       font-size: 1.05rem;
@@ -585,11 +730,98 @@
 
     .standings .team-logo { width: 22px; height: 22px; }
 
+    /* full team names when there's room, abbreviations otherwise */
+    .standings .t-name { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    @container (min-width: 900px) {
+      .standings .t-name { display: block; }
+      .standings .t-abbr { display: none; }
+      .standings .team-cell { min-width: 0; max-width: 100%; }
+    }
+
     .standings tr.is-jays td { background: #e5edf7; font-weight: 700; }
 
     .standings-note {
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    /* ===== Player stats ===== */
+    .player-stats[hidden], #schedule-panel[hidden] { display: none; }
+
+    /* "Standings" tab: the section heading above the buttons already says "MLB Standings" */
+    .page-layout.standings-mode #standings-title { display: none; }
+    /* nothing else in this section below the buttons, so drop their bottom margin and
+       let the normal layout gap space the standings */
+    .page-layout.standings-mode .col-schedule .filters { margin-bottom: 0; }
+
+    /* wider screens: the stats tables need more room than the schedule column has, so
+       while the "Player stats" tab is open they take the full width, with the standings
+       and news side by side underneath */
+    @media (min-width: 1001px) {
+      .page-layout.players-mode {
+        grid-template-areas:
+          "schedule  schedule"
+          "standings news";
+      }
+    }
+    .player-stats .ps-status { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+
+    .player-stats .ps-sub {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 16px 0 6px;
+    }
+    .player-stats .ps-sub:first-of-type { margin-top: 4px; }
+    .player-stats .ps-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .player-stats .table-wrap { margin-bottom: 8px; }
+    .player-stats .standings-note { margin-top: 12px; }
+
+    /* override the schedule table's fixed column widths */
+    .ps-table { table-layout: auto; min-width: 760px; font-size: 0.9rem; }
+    .ps-table th, .ps-table td { width: auto; padding: 10px 9px; white-space: nowrap; }
+    .ps-table th.num, .ps-table td.num { text-align: right; }
+    .ps-table td.rank { color: var(--muted); text-align: right; width: 1%; }
+
+    .ps-table .ps-name a { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .ps-table .ps-name a:hover { color: var(--blue); text-decoration: underline; }
+    .ps-table .ps-pos { color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
+
+    /* sortable headings are buttons */
+    .ps-table th button {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+    }
+    .ps-table th button:hover { color: var(--blue); }
+    .ps-table th button:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 2px; border-radius: 4px; }
+    .ps-table th .arrow { font-size: 0.7rem; opacity: 0.35; }
+    .ps-table th[aria-sort] { color: var(--blue); }
+    .ps-table th[aria-sort] .arrow { opacity: 1; }
+    .ps-table td.sorted { font-weight: 700; color: var(--blue); background: #f4f7fd; }
+
+    /* keep the player's name in view when the table scrolls sideways on phones */
+    .ps-table th:nth-child(2), .ps-table td:nth-child(2) {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--white);
+    }
+    .ps-table th:nth-child(2) { background: #f8faff; }
+    .ps-table tbody tr:hover td:nth-child(2) { background: var(--blue-light); }
+
+    @media (max-width: 600px) {
+      .ps-table { font-size: 0.85rem; min-width: 640px; }
+      .ps-table th, .ps-table td { padding: 9px 7px; }
     }
   </style>
 </head>
@@ -603,6 +835,7 @@
       <a class="nav-link active" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
       <a class="nav-link" href="detroit-lions.html"><img class="nav-logo" src="files/logos/nfl/det.png" alt="">Lions</a>
       <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+      <a class="nav-link" href="games.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.24-.7 1.71l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-1.7.7 2.4 2.4 0 0 1-1.71-.7l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.47-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57A2.4 2.4 0 0 1 2 12c0-.62.24-1.23.7-1.7l1.53-1.53c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7A2.4 2.4 0 0 1 12 2c.62 0 1.23.24 1.7.7l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.47.18-.9.53-.97 1.02Z"/></svg></span>Daily Games</a>
     </div>
   </nav>
 
@@ -672,6 +905,7 @@
         <div class="label" id="next-label">Next game</div>
         <div class="value" id="next-opp">–</div>
         <div class="small" id="next-when"></div>
+        <div class="opp-info" id="opp-info" hidden></div>
       </div>
       <div class="stat-stack">
         <div class="stat compact">
@@ -756,15 +990,20 @@
 
     <section class="col-schedule" id="sec-schedule" aria-labelledby="schedule-title">
     <h2 class="section-title" id="schedule-title">2027 Schedule</h2>
-    <p class="section-sub">Listed by series, with results added as games are played.</p>
+    <p class="section-sub" id="schedule-sub">Listed by series, with results added as games are played.</p>
 
-    <div class="filters" role="group" aria-label="Filter series">
+    <div class="filters" role="group" aria-label="Choose what to show">
       <button class="filter" data-filter="all" aria-pressed="false">All series</button>
       <button class="filter" data-filter="upcoming" aria-pressed="true">Upcoming</button>
+      <button class="filter" data-filter="played" aria-pressed="false">Results</button>
       <button class="filter" data-filter="home" aria-pressed="false">Home</button>
       <button class="filter" data-filter="away" aria-pressed="false">Away</button>
+      <span class="filter-sep" aria-hidden="true"></span>
+      <button class="filter filter-stats" data-filter="players" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-7"/></svg>Player stats</button>
+      <button class="filter filter-stats" data-filter="standings" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Standings</button>
     </div>
 
+    <div id="schedule-panel">
     <div id="schedule"></div>
 
     <p class="note">
@@ -772,13 +1011,32 @@
       Check <a href="https://www.mlb.com/bluejays/schedule" target="_blank" rel="noopener">mlb.com/bluejays</a> for game times as they're announced.
       <span id="results-asof">Loading the latest schedule and results…</span>
     </p>
+    </div><!-- /#schedule-panel -->
+
+    <!-- "Player stats" tab: shown instead of the schedule when that button is picked -->
+    <div class="player-stats" id="players-panel" hidden>
+      <p class="ps-status" id="players-status">Loading the latest player stats…</p>
+
+      <h3 class="ps-sub">Batting</h3>
+      <p class="ps-hint">Starts sorted by hits, most to least. Click a column heading to sort by it; click again to flip the order.</p>
+      <div class="table-wrap"><table class="ps-table" id="batting-table"></table></div>
+
+      <h3 class="ps-sub">Pitching</h3>
+      <p class="ps-hint">Starts sorted by innings pitched, most to least. ERA and WHIP sort lowest first.</p>
+      <div class="table-wrap"><table class="ps-table" id="pitching-table"></table></div>
+
+      <p class="standings-note">
+        Regular season stats, live from ESPN and refreshed automatically while the page is open.
+        <a href="https://www.mlb.com/bluejays/stats" target="_blank" rel="noopener">Full stats on MLB.com</a>
+      </p>
+    </div>
     </section><!-- /.col-schedule -->
 
     <aside class="standings" id="standings" aria-labelledby="standings-title">
       <h2 class="section-title" id="standings-title">MLB Standings</h2>
       <p class="section-sub" id="standings-status">Loading the latest standings…</p>
 
-      <div id="standings-body"></div>
+      <div class="standings-body" id="standings-body"></div>
 
       <p class="standings-note">
         Live from ESPN, refreshed automatically while the page is open.
@@ -959,6 +1217,7 @@
         $("left").textContent = backupSeries.filter(x => x.end >= today).reduce((n, x) => n + x.count, 0);
         const fin = backupSeries[backupSeries.length - 1];
         $("season-end").textContent = `Season ends ${fmtDay(fin.end)} ${fin.home ? "vs" : "@"} ${fin.opp}`;
+        renderOppInfo();
         return;
       }
 
@@ -971,7 +1230,11 @@
         $("record-sub").textContent = `${(wins / played.length).toFixed(3).replace(/^0/, "")} winning percentage`;
       } else if (prevPlayed.length) {
         const pw = prevPlayed.filter(g => g.result.startsWith("W")).length;
-        $("record-sub").textContent = `${prevPlayed[0].date.getFullYear()} season: ${pw}-${prevPlayed.length - pw}`;
+        // keep the record itself on one line ("79-83" was splitting at the hyphen on phones)
+        const rec = document.createElement("span");
+        rec.className = "nowrap";
+        rec.textContent = `${pw}-${prevPlayed.length - pw}`;
+        $("record-sub").replaceChildren(`${prevPlayed[0].date.getFullYear()} season: `, rec);
       } else {
         $("record-sub").textContent = "";
       }
@@ -1003,6 +1266,7 @@
         nextLabel.textContent = "Next game";
         nextOpp.textContent = "Season complete";
         nextWhen.textContent = "";
+        renderOppInfo();
         return;
       }
       nextLabel.textContent = next.live ? "Live now" : "Next game";
@@ -1021,9 +1285,210 @@
         nextWhen.textContent = [tag, fmtDay(next.date), next.time ? next.time + " ET" : "Time TBA",
           next.venue || (next.home ? "Rogers Centre" : ""), countdown].filter(Boolean).join(" · ");
       }
+      renderOppInfo();
+    }
+
+    // ===== Next opponent's form: record, streak and last result =====
+    // Worked out from the opponent's own ESPN schedule (regular season, finished games).
+    // Before they've played this season (e.g. before Opening Day), last season's
+    // record, streak and last game are shown instead, labelled with the year.
+    const OPP_TTL = 10 * 60 * 1000;
+    const oppCache = new Map();      // ESPN team id -> { at, info }
+    const oppLoading = new Set();
+
+    // record, streak and last game from one season's schedule (null if no finished games)
+    function oppSummary(data, id) {
+      const done = (data.events || [])
+        .filter(ev => ev.seasonType && ev.seasonType.type === 2 &&
+          ev.competitions && ev.competitions[0] && ev.competitions[0].status &&
+          ev.competitions[0].status.type && ev.competitions[0].status.type.completed)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      let w = 0, l = 0;
+      const seq = [];
+      let last = null;
+      for (const ev of done) {
+        const c = ev.competitions[0];
+        const me = c.competitors.find(t => String(t.team.id) === String(id));
+        const other = c.competitors.find(t => t !== me);
+        if (!me || !other) continue;
+        const ours = Number(me.score && me.score.displayValue), theirs = Number(other.score && other.score.displayValue);
+        if (isNaN(ours) || isNaN(theirs) || ours === theirs) continue;
+        const won = ours > theirs;
+        if (won) w++; else l++;
+        seq.push(won ? "W" : "L");
+        last = {
+          result: `${won ? "W" : "L"} ${Math.max(ours, theirs)}-${Math.min(ours, theirs)}${inningsNote(c.status.type.detail)}`,
+          vs: (me.homeAway === "home" ? "vs " : "@ ") + (other.team.displayName || other.team.abbreviation || ""),
+          date: etDate(ev.date)
+        };
+      }
+      if (!seq.length) return null;
+      let streak = 0;
+      for (let i = seq.length - 1; i >= 0 && seq[i] === seq[seq.length - 1]; i--) streak++;
+      return { record: `${w}-${l}`, streakType: seq[seq.length - 1], streak, last };
+    }
+
+    async function loadOppInfo(id) {
+      if (oppLoading.has(id)) return;
+      oppLoading.add(id);
+      try {
+        const base = `https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/${id}/schedule`;
+        let info = oppSummary(await getJSON(base), id);
+        let season = null;
+        if (!info) {
+          // no finished games this season yet: use last season
+          season = (next && next.date ? next.date.getFullYear() : new Date().getFullYear()) - 1;
+          info = oppSummary(await getJSON(`${base}?season=${season}`), id);
+        }
+        oppCache.set(id, { at: Date.now(), info: info ? Object.assign(info, { season }) : { none: true } });
+      } catch (err) {
+        // keep any earlier info; try again in a minute
+        const old = oppCache.get(id);
+        oppCache.set(id, { at: Date.now() - OPP_TTL + 60 * 1000, info: old ? old.info : null });
+      } finally {
+        oppLoading.delete(id);
+      }
+      renderOppInfo();
+    }
+
+    function renderOppInfo() {
+      const box = document.getElementById("opp-info");
+      const id = next && next.oppId;
+      if (!id) { box.hidden = true; return; }          // no next game, or only the backup schedule
+
+      const hit = oppCache.get(id);
+      if (!hit || Date.now() - hit.at > OPP_TTL) loadOppInfo(id);
+      const info = hit && hit.info;
+      if (!info) { box.hidden = true; return; }
+
+      const row = (label, valueNode) => {
+        const div = document.createElement("div");
+        div.className = "opp-row";
+        const k = document.createElement("span");
+        k.className = "opp-k";
+        k.textContent = label;
+        div.append(k, valueNode);
+        return div;
+      };
+      const span = (text, cls) => {
+        const s = document.createElement("span");
+        if (cls) s.className = cls;
+        s.textContent = text;
+        return s;
+      };
+
+      const rows = [];
+      rows.push(span("Opponent form" + (info.season ? ` · ${info.season} season` : ""), "opp-head"));
+      if (info.none) {
+        rows.push(row("Last game", span("No games yet")));
+      } else {
+        rows.push(row("Record", span(info.record + " (W-L)")));
+
+        // e.g. "W3" (green) for three wins in a row, "L2" (red) for two losses in a row
+        const won = info.streakType === "W";
+        const streak = span(`${info.streakType}${info.streak}`, won ? "opp-w" : "opp-l");
+        streak.title = `${info.streak} ${won ? "win" : "loss"}${info.streak === 1 ? "" : won ? "s" : "es"} in a row`;
+        rows.push(row("Streak", streak));
+
+        const v = document.createElement("span");
+        v.append(span(info.last.result, info.last.result.startsWith("W") ? "opp-w" : "opp-l"),
+          document.createTextNode(` ${info.last.vs} · ${fmtDay(info.last.date)}${info.season ? ", " + info.last.date.getFullYear() : ""}`));
+        rows.push(row("Last game", v));
+      }
+
+      box.replaceChildren(...rows);
+      box.hidden = false;
+    }
+
+    // the schedule section's own heading and description, for switching back from the tabs
+    const SCHEDULE_TITLE = document.getElementById("schedule-title").textContent;
+    const SCHEDULE_SUB = document.getElementById("schedule-sub").textContent;
+
+    // "Results": each month is its own dropdown, with the Jays' record that month on
+    // the bar, coloured by win % (wins / games played). Click a month to open or close
+    // it; any number can be open at once. The latest month starts open.
+    function renderResults(box) {
+      const played = games.filter(g => g.result);
+      if (!played.length) {
+        const first = games[0];
+        box.innerHTML = `<p class="section-sub">${
+          games.length ? `No games have been played yet this season. Results will show here from Opening Day${first ? ` (${fmtDay(first.date)})` : ""}.`
+          : scheduleFailed ? "Couldn't load the results right now." : "Loading the results…"}</p>`;
+        return;
+      }
+
+      const groups = [];
+      for (const g of played) {
+        const key = g.date.getFullYear() * 12 + g.date.getMonth();
+        let grp = groups[groups.length - 1];
+        if (!grp || grp.key !== key) {
+          grp = { key, label: fmtMonth(g.date), rows: [] };
+          groups.push(grp);
+        }
+        grp.rows.push(g);
+      }
+      if (openResultMonths === null) openResultMonths = new Set([groups[groups.length - 1].key]);
+
+      const drops = groups.map(grp => {
+        const w = grp.rows.filter(g => g.result.startsWith("W")).length;
+        const l = grp.rows.length - w;
+        const pct = w / grp.rows.length;
+        const band = pct >= 0.75 ? "green" : pct >= 0.5 ? "yellow" : "red";
+        const rows = grp.rows.map(g => `<tr>
+            <td>${fmtDay(g.date)}</td>
+            <td><span class="team-cell">${logo(g.opp)}${g.home ? "vs" : "@"} ${g.opp}</span></td>
+            <td><span class="tag ${g.home ? "home" : "away"}">${g.home ? "HOME" : "AWAY"}</span></td>
+            <td><span class="res ${g.result.startsWith("W") ? "w" : "l"}">${g.result}</span></td></tr>`).join("");
+        return `<details class="month-drop" data-month="${grp.key}"${openResultMonths.has(grp.key) ? " open" : ""}>
+            <summary aria-label="${grp.label}: ${w} wins, ${l} losses">
+              <svg class="md-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              <span class="md-name">${grp.label}</span>
+              <span class="md-rec ${band}">${w}-${l}</span>
+              <span class="md-pct">${pct.toFixed(3).replace(/^0/, "")}</span>
+            </summary>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Date</th><th>Opponent</th><th>Where</th><th>Result</th></tr></thead>
+              <tbody>${rows}</tbody></table></div>
+          </details>`;
+      }).join("");
+
+      box.innerHTML = `<p class="month-legend">Click a month to show or hide its games. Record is W-L; win % is wins divided by games played.
+          <span class="lg-item"><span class="lg green"></span>.750–1.000</span>
+          <span class="lg-item"><span class="lg yellow"></span>.500–.749</span>
+          <span class="lg-item"><span class="lg red"></span>.000–.499</span></p>` + drops;
+
+      box.querySelectorAll("details.month-drop").forEach(d => d.addEventListener("toggle", () => {
+        const key = Number(d.dataset.month);
+        if (d.open) openResultMonths.add(key); else openResultMonths.delete(key);
+      }));
     }
 
     function render(filter) {
+      // "Player stats" tab: swap the schedule for the stats tables (filled in by the
+      // player stats script further down) and retitle the section to match.
+      // "Standings" tab: hide the schedule so the standings (which already sit right
+      // under this section) come up straight below the buttons.
+      const playersTab = filter === "players";
+      const standingsTab = filter === "standings";
+      const layout = document.querySelector(".page-layout");
+      document.getElementById("schedule-panel").hidden = playersTab || standingsTab;
+      document.getElementById("players-panel").hidden = !playersTab;
+      layout.classList.toggle("players-mode", playersTab);
+      layout.classList.toggle("standings-mode", standingsTab);
+      document.getElementById("schedule-title").textContent =
+        playersTab ? "Player Stats" : standingsTab ? "MLB Standings" : SCHEDULE_TITLE;
+      document.getElementById("schedule-sub").textContent =
+        playersTab ? "Blue Jays batting and pitching stats."
+        : standingsTab ? "Every team, by league and division."
+        : SCHEDULE_SUB;
+      if (playersTab || standingsTab) return;
+
+      if (filter === "played") {
+        renderResults(document.getElementById("schedule"));
+        return;
+      }
+
       const today = startOfToday();
       const all = buildSeries();
       // "upcoming" = series with a game still to play (includes one in progress)
@@ -1108,6 +1573,8 @@
 
     // remembers whether "rest of the season" is open when switching filters
     let restOpen = false;
+    // months open on the Results tab (null = not set yet, so the latest month opens)
+    let openResultMonths = null;
     let currentFilter = "upcoming";
 
     document.querySelectorAll(".filter").forEach(btn => {
@@ -1174,7 +1641,8 @@
         venue: (c.venue && c.venue.fullName) || "",
         neutral: !!c.neutralSite,
         result: null, live: null, note: null,
-        id: ev.id
+        id: ev.id,
+        oppId: them.team.id                       // used for the next opponent's form
       };
 
       if (st.completed && ours != null && theirs != null && ours !== theirs) {
@@ -1442,7 +1910,7 @@
           (num(b, "winPercent") - num(a, "winPercent")) || (seed(a) - seed(b)) || 0);
 
         const block = el("div", "div-block");
-        block.appendChild(el("h3", null, shortName(div.name)));
+        block.appendChild(el("h4", null, shortName(div.name)));
 
         const wrap = el("div", "table-wrap");
         const table = el("table");
@@ -1472,7 +1940,8 @@
             else img.style.visibility = "hidden";
           });
           cell.appendChild(img);
-          cell.appendChild(el("span", null, abbr));
+          cell.appendChild(el("span", "t-abbr", abbr));
+          cell.appendChild(el("span", "t-name", team.displayName || abbr));   // shown when there's room
           cell.title = team.displayName || abbr;
           teamTd.appendChild(cell);
           tr.appendChild(teamTd);
@@ -1500,10 +1969,32 @@
         }
         if (!divisions.length) throw new Error("No standings data");
 
-        // Jays' division (AL East) first, the rest in ESPN's order
-        divisions.sort((a, b) => /American League East/.test(b.name) - /American League East/.test(a.name));
+        // Two columns: American League on the left, National League on the right,
+        // each with its East, Central and West divisions in that order
+        const leagues = data.children || [];
+        const layout = [
+          { match: /American/i, label: "American League" },
+          { match: /National/i, label: "National League" }
+        ];
+        const order = [/East/i, /Central/i, /West/i];
+        const columns = [];
+        for (const spec of layout) {
+          const league = leagues.find(l => spec.match.test(l.name || ""));
+          if (!league) continue;
+          const divs = league.children || [];
+          // the named divisions in the order above, then any others ESPN sends
+          const ordered = [
+            ...order.map(re => divs.find(d => re.test(d.name || ""))).filter(Boolean),
+            ...divs.filter(d => !order.some(re => re.test(d.name || "")))
+          ];
+          const col = el("div", "conf");
+          col.appendChild(el("h3", null, league.name || spec.label));
+          ordered.forEach(d => col.appendChild(renderDivision(d)));
+          columns.push(col);
+        }
+        if (!columns.length) throw new Error("No standings data");
 
-        body.replaceChildren(...divisions.map(renderDivision));
+        body.replaceChildren(...columns);
 
         // In the offseason (Oct–Mar) ESPN keeps showing last season's final table,
         // so label it. A full season is ~162 games (some teams end at 161 after rainouts).
@@ -1602,6 +2093,215 @@
       setInterval(loadNews, 15 * 60 * 1000);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") loadNews();
+      });
+    })();
+  </script>
+  <script>
+    // Blue Jays player stats from ESPN's team stats feed: batting and pitching tables.
+    // Batting starts sorted by hits, pitching by innings pitched (most first); any column
+    // heading can be clicked to sort by it. ERA and WHIP sort lowest first, since lower
+    // is better. Before Opening Day ESPN serves last season's stats.
+    (function () {
+      const URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/14/athletes/statistics";
+      const status = document.getElementById("players-status");
+      let loadedOnce = false;
+
+      // label, stat name, tooltip, lowerIsBetter. Sorting uses ESPN's raw value.
+      const BATTING_COLS = [
+        ["G", "gamesPlayed", "Games played"],
+        ["AB", "atBats", "At bats"],
+        ["R", "runs", "Runs"],
+        ["H", "hits", "Hits"],
+        ["2B", "doubles", "Doubles"],
+        ["HR", "homeRuns", "Home runs"],
+        ["RBI", "RBIs", "Runs batted in"],
+        ["BB", "walks", "Walks"],
+        ["SO", "strikeouts", "Strikeouts"],
+        ["SB", "stolenBases", "Stolen bases"],
+        ["AVG", "avg", "Batting average"],
+        ["OBP", "onBasePct", "On-base percentage"],
+        ["SLG", "slugAvg", "Slugging percentage"],
+        ["OPS", "OPS", "On-base plus slugging"]
+      ];
+      const PITCHING_COLS = [
+        ["G", "gamesPlayed", "Games pitched"],
+        ["GS", "gamesStarted", "Games started"],
+        ["W", "wins", "Wins"],
+        ["L", "losses", "Losses"],
+        ["SV", "saves", "Saves"],
+        ["HLD", "holds", "Holds"],
+        ["IP", "innings", "Innings pitched"],
+        ["H", "hits", "Hits allowed"],
+        ["ER", "earnedRuns", "Earned runs"],
+        ["BB", "walks", "Walks"],
+        ["SO", "strikeouts", "Strikeouts"],
+        ["ERA", "ERA", "Earned run average (lower is better)", true],
+        ["WHIP", "WHIP", "Walks plus hits per inning pitched (lower is better)", true]
+      ];
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+
+      // flatten ESPN's grouped stats into { name: { value, display } }
+      function statsOf(leader) {
+        const out = {};
+        for (const cat of leader.statistics || []) {
+          for (const s of cat.stats || []) out[s.name] = { value: Number(s.value), display: s.displayValue };
+        }
+        return out;
+      }
+
+      function toPlayer(leader) {
+        const a = leader.athlete || {};
+        const card = (a.links || []).find(l => (l.rel || []).includes("playercard"));
+        const stats = statsOf(leader);
+        return {
+          name: a.displayName || "",
+          pos: (a.position && a.position.abbreviation) || "",
+          href: card ? card.href : "",
+          stats,
+          // every stat value in order (except WAR, which ESPN leaves at 0 on a stale
+          // duplicate entry): two entries with the same line are the same player
+          sig: (leader.statistics || []).map(c => (c.stats || [])
+            .filter(s => !/WAR/i.test(s.name)).map(s => s.value).join(",")).join("|")
+        };
+      }
+
+      // ESPN sometimes lists one player twice under two ids (e.g. "Mason Lynn Fluharty"
+      // and "Mason Fluharty"), with identical stats. Keep one: drop an entry only when its
+      // whole stat line matches another player's AND they share a last name.
+      function dedupe(players) {
+        const seen = new Map();
+        const out = [];
+        for (const p of players) {
+          const last = p.name.trim().split(/\s+/).pop().toLowerCase();
+          const key = last + "#" + p.sig;
+          const prev = seen.get(key);
+          if (prev === undefined) {
+            seen.set(key, out.length);
+            out.push(p);
+          } else if (out[prev].pos === "P" && p.pos !== "P") {
+            out[prev] = p;   // keep the entry with the more specific position (SP/RP)
+          }
+        }
+        return out;
+      }
+
+      function nameCell(p) {
+        const td = el("td", "ps-name");
+        if (p.href) {
+          const link = el("a", null, p.name);
+          link.href = p.href;
+          link.target = "_blank";
+          link.rel = "noopener";
+          td.appendChild(link);
+        } else {
+          td.appendChild(el("span", null, p.name));
+        }
+        if (p.pos) td.appendChild(el("span", "ps-pos", p.pos));
+        return td;
+      }
+
+      const val = (p, key) => p.stats[key] && !isNaN(p.stats[key].value) ? p.stats[key].value : null;
+      const show = (p, key) => p.stats[key] ? p.stats[key].display : "–";
+
+      // A sortable table. tiebreak: stat names compared (most first) when values tie.
+      function makeTable(tableEl, cols, defaultSort, tiebreak) {
+        let players = [];
+        let sort = { ...defaultSort };
+
+        function render() {
+          const col = cols.find(c => c[1] === sort.key);
+          const dir = sort.dir === "desc" ? -1 : 1;
+          const rows = [...players].sort((a, b) => {
+            const va = val(a, sort.key), vb = val(b, sort.key);
+            // players without the stat always go last
+            if (va === null || vb === null) return (va === null) - (vb === null);
+            return (va - vb) * dir ||
+              tiebreak.reduce((r, k) => r || ((val(b, k) || 0) - (val(a, k) || 0)), 0) ||
+              a.name.localeCompare(b.name);
+          });
+
+          const thead = el("thead");
+          const hr = el("tr");
+          hr.appendChild(el("th", "num", "#"));
+          hr.appendChild(el("th", null, "Player"));
+          for (const [label, key, tip, lowerBetter] of cols) {
+            const th = el("th", "num");
+            const btn = el("button");
+            btn.type = "button";
+            btn.title = `${tip} — click to sort`;
+            const first = lowerBetter ? "asc" : "desc";
+            btn.append(el("span", null, label),
+              el("span", "arrow", sort.key === key ? (sort.dir === "desc" ? "▼" : "▲") : (first === "desc" ? "▼" : "▲")));
+            if (sort.key === key) th.setAttribute("aria-sort", sort.dir === "desc" ? "descending" : "ascending");
+            btn.addEventListener("click", () => {
+              // first click sorts best first (high to low, or low to high for ERA/WHIP);
+              // clicking the same column again flips it
+              sort = sort.key === key ? { key, dir: sort.dir === "desc" ? "asc" : "desc" } : { key, dir: first };
+              render();
+              tableEl.querySelector("th[aria-sort] button").focus();
+            });
+            th.appendChild(btn);
+            hr.appendChild(th);
+          }
+          thead.appendChild(hr);
+
+          const tbody = el("tbody");
+          rows.forEach((p, i) => {
+            const tr = el("tr");
+            tr.appendChild(el("td", "rank", String(i + 1)));
+            tr.appendChild(nameCell(p));
+            for (const [, key] of cols) {
+              tr.appendChild(el("td", "num" + (key === sort.key ? " sorted" : ""), show(p, key)));
+            }
+            tbody.appendChild(tr);
+          });
+          tableEl.replaceChildren(thead, tbody);
+        }
+
+        return { set(list) { players = list; render(); } };
+      }
+
+      const batting = makeTable(document.getElementById("batting-table"), BATTING_COLS,
+        { key: "hits", dir: "desc" }, ["hits", "homeRuns", "atBats"]);
+      const pitching = makeTable(document.getElementById("pitching-table"), PITCHING_COLS,
+        { key: "innings", dir: "desc" }, ["innings", "strikeouts", "gamesPlayed"]);
+
+      async function loadPlayers() {
+        try {
+          const res = await fetch(URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const results = data.results || [];
+          const group = name => {
+            const g = results.find(r => r.name === name);
+            return dedupe(((g && g.leaders) || []).map(toPlayer));
+          };
+          const bat = group("batting"), pit = group("pitching");
+          if (!bat.length && !pit.length) throw new Error("No players");
+
+          batting.set(bat);
+          pitching.set(pit);
+
+          const season = data.season && data.season.displayName ? data.season.displayName + " regular season · " : "";
+          const time = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+          status.textContent = `${season}Updated ${time}`;
+          loadedOnce = true;
+        } catch (err) {
+          // if a later refresh fails, keep the stats already on screen
+          if (!loadedOnce) status.textContent = "Couldn't load the player stats right now. Try refreshing, or use the MLB.com link below.";
+        }
+      }
+
+      loadPlayers();
+      setInterval(loadPlayers, 10 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadPlayers();
       });
     })();
   </script>

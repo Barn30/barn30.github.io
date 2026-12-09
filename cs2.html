@@ -197,6 +197,31 @@
     .rm .res.W { color: #4ade80; }
     .rm .res.L { color: #ff8f8f; }
     .rm .res.T { color: #ffd23f; }
+    .rm tr[hidden] { display: none; }
+
+    /* "Show 5 more matches" under the recent matches table */
+    .rm-more {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 2px solid var(--cs-orange);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--cs-orange);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rm-more:hover { background: rgba(222,155,53,0.12); }
+    .rm-more:focus-visible { outline: 3px solid var(--cs-orange); outline-offset: 2px; }
+    .rm-more svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .rm-more[aria-expanded="true"] { background: var(--cs-orange); color: #0e1420; }
+    .rm-more[aria-expanded="true"] svg { transform: rotate(180deg); }
 
     .stats-note { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
 
@@ -467,7 +492,12 @@
         return box.childElementCount ? box : null;
       }
 
-      function recentTable(recent) {
+      // the first few recent matches show; the rest open with the button under the table
+      const RECENT_FIRST = 5;
+      const openRecent = new Set();   // players whose full list is open (kept across refreshes)
+
+      function recentTable(recent, key) {
+        const box = el("div");
         const wrap = el("div", "rm-wrap");
         const table = el("table", "rm");
         const thead = el("thead");
@@ -476,8 +506,10 @@
           .forEach(([t, c]) => hr.appendChild(el("th", c, t)));
         thead.appendChild(hr);
         const tbody = el("tbody");
-        for (const m of recent) {
+        const extra = [];
+        for (const [i, m] of recent.entries()) {
           const tr = el("tr");
+          if (i >= RECENT_FIRST) { tr.hidden = !openRecent.has(key); extra.push(tr); }
           tr.appendChild(el("td", null, fmtDay(m.finished_at)));
           const map = el("td", null, mapName(m.map));
           if (m.source) map.appendChild(el("span", "src", srcName(m.source)));
@@ -496,7 +528,32 @@
         }
         table.append(thead, tbody);
         wrap.appendChild(table);
-        return wrap;
+        box.appendChild(wrap);
+
+        if (extra.length) {
+          const n = extra.length;
+          const btn = el("button", "rm-more");
+          btn.type = "button";
+          const label = el("span");
+          const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          chev.setAttribute("viewBox", "0 0 24 24");
+          chev.setAttribute("aria-hidden", "true");
+          chev.innerHTML = '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+          btn.append(label, chev);
+          const sync = () => {
+            const open = openRecent.has(key);
+            extra.forEach(tr => { tr.hidden = !open; });
+            btn.setAttribute("aria-expanded", open ? "true" : "false");
+            label.textContent = open ? "Show fewer matches" : `Show ${n} more ${n === 1 ? "match" : "matches"}`;
+          };
+          btn.addEventListener("click", () => {
+            if (openRecent.has(key)) openRecent.delete(key); else openRecent.add(key);
+            sync();
+          });
+          sync();
+          box.appendChild(btn);
+        }
+        return box;
       }
 
       function playerCard(p, r) {
@@ -552,7 +609,7 @@
 
         if (Array.isArray(e.recent) && e.recent.length) {
           card.appendChild(heading("Recent matches"));
-          card.appendChild(recentTable(e.recent));
+          card.appendChild(recentTable(e.recent, anchorId(p)));
         }
         return card;
       }

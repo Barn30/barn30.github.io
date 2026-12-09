@@ -33,36 +33,6 @@
 
     body.theme-cs2 footer { border-top: 2px solid var(--cs-orange); }
 
-    .rank {
-      font-family: "Oswald", sans-serif;
-      font-size: 1.6rem;
-      color: var(--cs-orange);
-      width: 32px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    /* ===== CS2 Premier leaderboard ===== */
-    .premier-list {
-      list-style: none;
-      display: grid;
-      gap: 12px;
-      margin-top: 8px;
-    }
-
-    .premier-list li {
-      display: grid;
-      grid-template-columns: 32px 44px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 20px;
-      background: var(--cs-card);
-      border: 1px solid rgba(222,155,53,0.25);
-      border-radius: var(--radius);
-    }
-
-    .premier-list .rank { width: auto; }
-
     /* round initial in place of a profile picture */
     .pl-avatar {
       width: 44px;
@@ -118,33 +88,9 @@
     .pr-change.down { color: #ff8f8f; }
     .pr-change.same { color: var(--muted); font-weight: 600; }
 
-    .premier-legend { margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
-    .premier-legend .lg-item { white-space: nowrap; margin-right: 10px; }
-    .premier-legend .sw {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      margin-right: 4px;
-      vertical-align: -1px;
-    }
-
     @media (max-width: 600px) {
-      .premier-list li {
-        grid-template-columns: 24px minmax(0, 1fr) auto;
-        gap: 10px;
-        padding: 12px 14px;
-      }
-      .premier-list .pl-avatar { display: none; }
-      .premier-list .rank { font-size: 1.3rem; }
       .pr-badge { font-size: 1.2rem; padding: 3px 11px; }
     }
-
-    section + section { margin-top: 48px; }
-
-    .premier-list .pl-name a { color: inherit; text-decoration: none; }
-    .premier-list .pl-name a:hover { color: var(--cs-orange); }
-    .premier-msg { color: var(--muted); }
 
     /* ===== Player stats: one card per player ===== */
     .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 24px; }
@@ -292,29 +238,12 @@
 
   <main>
 
-    <section aria-labelledby="premier-title">
-      <h2 class="section-title" id="premier-title">Leaderboard</h2>
-      <p class="section-sub">Ranked by Premier rating. <span id="premier-updated"></span></p>
-
-      <ol class="premier-list" id="premier-list"><li class="premier-msg">Loading…</li></ol>
-
-      <p class="premier-legend">
-        <span class="lg-item"><span class="sw" style="background:#b0c3d9"></span>0–4,999</span>
-        <span class="lg-item"><span class="sw" style="background:#8cc6ff"></span>5,000+</span>
-        <span class="lg-item"><span class="sw" style="background:#6a7dff"></span>10,000+</span>
-        <span class="lg-item"><span class="sw" style="background:#c166ff"></span>15,000+</span>
-        <span class="lg-item"><span class="sw" style="background:#f03cff"></span>20,000+</span>
-        <span class="lg-item"><span class="sw" style="background:#eb4b4b"></span>25,000+</span>
-        <span class="lg-item"><span class="sw" style="background:#ffd700"></span>30,000+</span>
-      </p>
-    </section>
-
     <section aria-labelledby="players-title">
       <h2 class="section-title" id="players-title">Player Stats</h2>
       <p class="section-sub">K/D, ADR, headshots, aim, utility and more for each of us, from Leetify. <span id="stats-updated"></span></p>
 
       <nav class="jump" id="player-jump" aria-label="Jump to a player"></nav>
-      <div id="player-cards"></div>
+      <div id="player-cards"><p class="pc-msg">Loading…</p></div>
 
       <p class="stats-note">
         Match averages cover each player's most recent tracked matches (up to 30). Skill ratings and
@@ -344,7 +273,6 @@
       let players = null;   // [{ name, steamId, rating }]
       let stats = null;     // { updated_at, players: { steamId: entry } }
 
-      const list = document.getElementById("premier-list");
       const cards = document.getElementById("player-cards");
       const jump = document.getElementById("player-jump");
 
@@ -440,42 +368,6 @@
         return players
           .map((p, i) => ({ p, i, r: ratingOf(p) }))
           .sort((a, b) => (has(b.r) ? b.r : -1) - (has(a.r) ? a.r : -1) || a.i - b.i);
-      }
-
-      // ---------- leaderboard ----------
-      function renderLeaderboard(rows) {
-        let place = 0;
-        list.replaceChildren(...rows.map(({ p, r }) => {
-          const li = el("li");
-          if (has(r)) place++;
-          li.appendChild(el("div", "rank", has(r) ? String(place) : "–"));
-          li.appendChild(avatar(p.name));
-
-          const mid = el("div");
-          const name = el("div", "pl-name");
-          const a = el("a", null, p.name);
-          a.href = "#" + anchorId(p);
-          name.appendChild(a);
-          mid.appendChild(name);
-          const e = entryFor(p);
-          const last = e && e.last;
-          if (last && last.matches) {
-            const bits = [];
-            if (has(last.kd)) bits.push(`K/D ${fix(last.kd, 2)}`);
-            if (has(last.adr)) bits.push(`ADR ${fix(last.adr, 1)}`);
-            if (has(last.win_pct)) bits.push(`${fix(last.win_pct, 0)}% wins`);
-            if (bits.length) mid.appendChild(el("div", "pl-sub", `${bits.join(" · ")} (last ${last.matches})`));
-          }
-          if (validId(p.steamId)) mid.appendChild(profileLinks(String(p.steamId).trim()));
-          li.appendChild(mid);
-
-          const right = el("div", "pl-right");
-          right.appendChild(premierBadge(r));
-          const ch = premierChange(p);
-          if (ch) right.appendChild(ch);
-          li.appendChild(right);
-          return li;
-        }));
       }
 
       // ---------- player cards ----------
@@ -668,13 +560,12 @@
       function render() {
         if (!players) return;
         if (!players.length) {
-          list.replaceChildren(el("li", "premier-msg", "No players yet. Add them to data/cs2-players.json."));
-          cards.replaceChildren();
+          cards.replaceChildren(el("p", "pc-msg", "No players yet. Add them to data/cs2-players.json."));
           jump.replaceChildren();
           return;
         }
+        // cards in Premier rating order, highest first
         const rows = ordered();
-        renderLeaderboard(rows);
         cards.replaceChildren(...rows.map(({ p, r }) => playerCard(p, r)));
         jump.replaceChildren(...rows.map(({ p }) => {
           const a = el("a", null, p.name);
@@ -684,7 +575,6 @@
 
         // en-CA times end in "p.m." already, so drop that dot before adding our own full stop
         const when = stats && stats.updated_at ? fmtStamp(stats.updated_at).replace(/\.$/, "") : "";
-        document.getElementById("premier-updated").textContent = when ? `Ratings from Leetify, last changed ${when}.` : "";
         document.getElementById("stats-updated").textContent = when ? `Last changed ${when}.` : "";
       }
 
@@ -696,7 +586,7 @@
         if (pRes.status === "fulfilled" && pRes.value && Array.isArray(pRes.value.players)) {
           players = pRes.value.players.filter(p => p && p.name);
         } else if (!players) {
-          list.replaceChildren(el("li", "premier-msg", "Couldn't load the player list. Try refreshing the page."));
+          cards.replaceChildren(el("p", "pc-msg", "Couldn't load the player list. Try refreshing the page."));
           return;
         }
         // keep the last good stats if a refresh fails

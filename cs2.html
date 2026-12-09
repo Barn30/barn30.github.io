@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS2 Premier · The Barn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="files/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="files/favicon-192.png">
+  <link rel="apple-touch-icon" href="files/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ===== CS2 theme: dark slate with Counter-Strike orange ===== */
+    body.theme-cs2 {
+      --cs-card: #18212f;
+      --cs-orange: #de9b35;
+
+      --blue: var(--cs-orange);
+      --blue-mid: #c4821f;
+      --blue-bright: var(--cs-orange);
+      --blue-light: rgba(222,155,53,0.15);
+      --page-bg: #0e1420;
+      --footer-bg: #080c13;
+      --ink: #eef2f7;
+      --muted: #9aa7b8;
+      --banner-bg:
+        radial-gradient(circle at 85% 20%, rgba(222,155,53,0.28) 0, transparent 45%),
+        linear-gradient(135deg, #1f2c42 0%, #0e1420 100%);
+      --banner-stripe: var(--cs-orange);
+      --banner-ring: var(--cs-orange);
+    }
+
+    body.theme-cs2 footer { border-top: 2px solid var(--cs-orange); }
+
+    .rank {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.6rem;
+      color: var(--cs-orange);
+      width: 32px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* ===== CS2 Premier leaderboard ===== */
+    .premier-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .premier-list li {
+      display: grid;
+      grid-template-columns: 32px 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--cs-card);
+      border: 1px solid rgba(222,155,53,0.25);
+      border-radius: var(--radius);
+    }
+
+    .premier-list .rank { width: auto; }
+
+    /* round initial in place of a profile picture */
+    .pl-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--white);
+      background: linear-gradient(135deg, #de9b35, #9c5a14);
+    }
+
+    .pl-name { font-weight: 600; font-size: 1.05rem; color: var(--ink); overflow-wrap: anywhere; }
+    .pl-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .pl-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 0.82rem; }
+    .pl-links a { color: #f5c66b; font-weight: 600; text-decoration: none; }
+    .pl-links a:hover { text-decoration: underline; }
+
+    .pl-right { text-align: right; }
+
+    /* the rating, drawn like the slanted badge in CS2, coloured by tier */
+    .pr-badge {
+      display: inline-block;
+      padding: 4px 16px;
+      transform: skewX(-12deg);
+      border-left: 5px solid currentColor;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.45);
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .pr-badge > span { display: inline-block; transform: skewX(12deg); }
+    .pr-badge .k { font-size: 0.9em; opacity: 0.85; }
+
+    .pr-badge.t0 { color: #b0c3d9; }   /* under 5,000: grey */
+    .pr-badge.t1 { color: #8cc6ff; }   /* 5,000+: light blue */
+    .pr-badge.t2 { color: #6a7dff; }   /* 10,000+: blue */
+    .pr-badge.t3 { color: #c166ff; }   /* 15,000+: purple */
+    .pr-badge.t4 { color: #f03cff; }   /* 20,000+: pink */
+    .pr-badge.t5 { color: #eb4b4b; }   /* 25,000+: red */
+    .pr-badge.t6 { color: #ffd700; }   /* 30,000+: gold */
+    .pr-badge.none { color: var(--muted); font-size: 1rem; }
+
+    .pr-change { margin-top: 6px; font-size: 0.85rem; font-weight: 700; }
+    .pr-change.up { color: #4ade80; }
+    .pr-change.down { color: #ff8f8f; }
+    .pr-change.same { color: var(--muted); font-weight: 600; }
+
+    .premier-legend { margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
+    .premier-legend .lg-item { white-space: nowrap; margin-right: 10px; }
+    .premier-legend .sw {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    @media (max-width: 600px) {
+      .premier-list li {
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+      .premier-list .pl-avatar { display: none; }
+      .premier-list .rank { font-size: 1.3rem; }
+      .pr-badge { font-size: 1.2rem; padding: 3px 11px; }
+    }
+
+    section + section { margin-top: 48px; }
+
+    .premier-list .pl-name a { color: inherit; text-decoration: none; }
+    .premier-list .pl-name a:hover { color: var(--cs-orange); }
+    .premier-msg { color: var(--muted); }
+
+    /* ===== Player stats: one card per player ===== */
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 24px; }
+    .jump a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--cs-orange);
+      color: var(--cs-orange);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .jump a:hover { background: var(--cs-orange); color: #0e1420; }
+    .jump a:focus-visible { outline: 3px solid var(--cs-orange); outline-offset: 2px; }
+
+    .player-card {
+      background: var(--cs-card);
+      border: 1px solid rgba(222,155,53,0.25);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      scroll-margin-top: calc(var(--nav-h, 56px) + 16px);
+    }
+
+    .pc-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .pc-head .pl-avatar { width: 56px; height: 56px; font-size: 1.6rem; flex-shrink: 0; }
+    .pc-title { flex: 1 1 220px; min-width: 0; }
+    .pc-title h3 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      line-height: 1.1;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .pc-meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .pc-head .pl-right { margin-left: auto; }
+
+    .pc-msg {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .pc-msg a { color: #f5c66b; }
+
+    .pc-h {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--cs-orange);
+      margin: 22px 0 10px;
+    }
+
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px; }
+    .tile { background: rgba(0,0,0,0.25); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .tile .k { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+    .tile .v {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin-top: 2px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tile .s { font-size: 0.75rem; color: var(--muted); }
+    .tile .v.good { color: #4ade80; }
+    .tile .v.bad { color: #ff8f8f; }
+
+    .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+    .bar { height: 8px; margin-top: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9c5a14, var(--cs-orange)); }
+
+    .adv { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; }
+    .adv h4 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .adv dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .adv dt, .adv dd { padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; color: var(--ink); }
+    .adv dd { text-align: right; font-weight: 700; padding-left: 12px; white-space: nowrap; }
+
+    .rm-wrap { overflow-x: auto; border-radius: 10px; background: rgba(0,0,0,0.25); }
+    .rm { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 0.88rem; }
+    .rm th {
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 0.7rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: transparent;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .rm td { padding: 9px 12px; border-top: 1px solid rgba(255,255,255,0.05); color: var(--ink); white-space: nowrap; }
+    .rm .num { text-align: right; }
+    .rm .src { margin-left: 6px; font-size: 0.78rem; color: var(--muted); }
+    .rm .res { font-weight: 700; }
+    .rm .res.W { color: #4ade80; }
+    .rm .res.L { color: #ff8f8f; }
+    .rm .res.T { color: #ffd23f; }
+
+    .stats-note { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .player-card { padding: 16px 14px; }
+      .pc-head .pl-avatar { width: 44px; height: 44px; font-size: 1.3rem; }
+      .pc-title h3 { font-size: 1.3rem; }
+      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tile .v { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body class="theme-cs2">
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="index.html">The Barn</a>
+      <a class="nav-link" href="index.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg></span>Home</a>
+      <a class="nav-link" href="leafs-schedule.html"><img class="nav-logo" src="files/logos/nhl/tor.png" alt="">Maple Leafs</a>
+      <a class="nav-link" href="blue-jays.html"><img class="nav-logo" src="files/logos/mlb/tor.png" alt="">Blue Jays</a>
+      <a class="nav-link" href="detroit-lions.html"><img class="nav-logo" src="files/logos/nfl/det.png" alt="">Lions</a>
+      <a class="nav-link" href="gaming.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="12" r="1"/><circle cx="18" cy="10" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.97 3.5l-.7 5.6A3 3 0 0 0 5 17.5c1 0 1.9-.5 2.5-1.3L9 14h6l1.5 2.2c.6.8 1.5 1.3 2.5 1.3a3 3 0 0 0 2.97-3.4l-.7-5.6A4 4 0 0 0 17.3 5Z"/></svg></span>Gaming</a>
+      <a class="nav-link active" href="cs2.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></span>CS2</a>
+      <a class="nav-link" href="games.html"><span class="nav-logo icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.24-.7 1.71l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-1.7.7 2.4 2.4 0 0 1-1.71-.7l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.47-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57A2.4 2.4 0 0 1 2 12c0-.62.24-1.23.7-1.7l1.53-1.53c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7A2.4 2.4 0 0 1 12 2c.62 0 1.23.24 1.7.7l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.47.18-.9.53-.97 1.02Z"/></svg></span>Daily Games</a>
+    </div>
+  </nav>
+
+  <header class="banner">
+    <div class="banner-inner">
+      <div class="logo-wrap">
+        <img src="files/thebarn.png" alt="The Barn logo">
+      </div>
+      <div>
+        <h1>CS2 Premier</h1>
+        <p>Me and the boys, ranked by Counter-Strike 2 Premier rating.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section aria-labelledby="premier-title">
+      <h2 class="section-title" id="premier-title">Leaderboard</h2>
+      <p class="section-sub">Ranked by Premier rating. <span id="premier-updated"></span></p>
+
+      <ol class="premier-list" id="premier-list"><li class="premier-msg">Loading…</li></ol>
+
+      <p class="premier-legend">
+        <span class="lg-item"><span class="sw" style="background:#b0c3d9"></span>0–4,999</span>
+        <span class="lg-item"><span class="sw" style="background:#8cc6ff"></span>5,000+</span>
+        <span class="lg-item"><span class="sw" style="background:#6a7dff"></span>10,000+</span>
+        <span class="lg-item"><span class="sw" style="background:#c166ff"></span>15,000+</span>
+        <span class="lg-item"><span class="sw" style="background:#f03cff"></span>20,000+</span>
+        <span class="lg-item"><span class="sw" style="background:#eb4b4b"></span>25,000+</span>
+        <span class="lg-item"><span class="sw" style="background:#ffd700"></span>30,000+</span>
+      </p>
+    </section>
+
+    <section aria-labelledby="players-title">
+      <h2 class="section-title" id="players-title">Player Stats</h2>
+      <p class="section-sub">K/D, ADR, headshots, aim, utility and more for each of us, from Leetify. <span id="stats-updated"></span></p>
+
+      <nav class="jump" id="player-jump" aria-label="Jump to a player"></nav>
+      <div id="player-cards"></div>
+
+      <p class="stats-note">
+        Match averages cover each player's most recent tracked matches (up to 30). Skill ratings and
+        advanced stats are Leetify's figures for the player. Stats update automatically: they're
+        refreshed from Leetify every 30 minutes, and this page checks for new numbers every 5 minutes.
+        A player needs a free Leetify account (sign in with Steam at leetify.com) for their stats to show.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    &copy; 2026 · The Barn
+  </footer>
+
+  <script>
+    // CS2 page: the leaderboard and one stats card per player.
+    // The players are listed in data/cs2-players.json. Their stats are in
+    // data/cs2-stats.json, which a GitHub Action refreshes from Leetify every
+    // 30 minutes (see .github/workflows/cs2-stats.yml); this page re-reads it every
+    // 5 minutes, so it updates without anyone editing it.
+    (function () {
+      const PLAYERS_URL = "data/cs2-players.json";
+      const STATS_URL = "data/cs2-stats.json";
+      const REFRESH = 5 * 60 * 1000;
+
+      let players = null;   // [{ name, steamId, rating }]
+      let stats = null;     // { updated_at, players: { steamId: entry } }
+
+      const list = document.getElementById("premier-list");
+      const cards = document.getElementById("player-cards");
+      const jump = document.getElementById("player-jump");
+
+      // ---------- small helpers ----------
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      const has = v => typeof v === "number" && Number.isFinite(v);
+      const fmtInt = n => Math.round(n).toLocaleString("en-CA");
+      const fix = (v, d) => has(v) ? v.toFixed(d) : "–";
+      const pct = (v, d = 1) => has(v) ? v.toFixed(d) + "%" : "–";
+      // Leetify ratings: signed, two decimals (e.g. +1.76, −0.24)
+      const signed = v => {
+        if (!has(v)) return "–";
+        const r = Math.round(v * 100) / 100;
+        return r === 0 ? "0.00" : (r > 0 ? "+" : "−") + Math.abs(r).toFixed(2);
+      };
+      const lr = v => has(v) ? signed(v * 100) : "–";   // per-match / side ratings are stored ×0.01
+      const tier = r => Math.min(6, Math.max(0, Math.floor(r / 5000)));
+      const mapName = m => {
+        const s = String(m || "").replace(/^(de|cs|ar|dz|gd)_/i, "").replace(/_/g, " ").trim();
+        return s ? s.charAt(0).toUpperCase() + s.slice(1) : "–";
+      };
+      const SOURCES = { matchmaking: "Matchmaking", premier: "Premier", competitive: "Competitive",
+        faceit: "FACEIT", renown: "Renown", wingman: "Wingman" };
+      const srcName = s => {
+        const k = String(s || "").toLowerCase();
+        return SOURCES[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : "");
+      };
+      const fmtDay = iso => {
+        const d = new Date(iso);
+        return isNaN(d) ? "–" : d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+      };
+      const fmtStamp = iso => {
+        const d = new Date(iso);
+        return isNaN(d) ? "" : d.toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      };
+      const validId = id => /^\d{17}$/.test(String(id || "").trim());
+      const entryFor = p => (stats && stats.players && validId(p.steamId) && stats.players[String(p.steamId).trim()]) || null;
+      const ratingOf = p => {
+        const e = entryFor(p);
+        if (e && has(e.premier)) return e.premier;
+        return has(p.rating) && p.rating > 0 ? p.rating : null;
+      };
+
+      // the Premier rating, drawn like CS2's slanted badge, coloured by tier
+      function premierBadge(r) {
+        if (!has(r)) return el("div", "pr-badge none", "Unranked");
+        const badge = el("div", "pr-badge t" + tier(r));
+        const inner = el("span");
+        const s = fmtInt(r);
+        const cut = s.lastIndexOf(",");
+        if (cut > 0) { inner.append(s.slice(0, cut + 1)); inner.appendChild(el("span", "k", s.slice(cut + 1))); }
+        else inner.textContent = s;
+        badge.appendChild(inner);
+        badge.title = `Premier rating ${s}`;
+        return badge;
+      }
+
+      // up/down since the rating last changed (only once Leetify has seen a change)
+      function premierChange(p) {
+        const e = entryFor(p);
+        if (!e || !has(e.premier) || !has(e.premier_previous)) return null;
+        const d = e.premier - e.premier_previous;
+        if (!d) return null;
+        const ch = el("div", "pr-change " + (d > 0 ? "up" : "down"), d > 0 ? `▲ +${fmtInt(d)}` : `▼ −${fmtInt(-d)}`);
+        ch.title = `Change since the last rating (was ${fmtInt(e.premier_previous)})`;
+        return ch;
+      }
+
+      function profileLinks(id) {
+        const links = el("div", "pl-links");
+        [["Steam", `https://steamcommunity.com/profiles/${id}`],
+         ["csstats.gg", `https://csstats.gg/player/${id}`],
+         ["Leetify", `https://leetify.com/app/profile/${id}`]].forEach(([label, href]) => {
+          const a = el("a", null, label);
+          a.href = href;
+          a.target = "_blank";
+          a.rel = "noopener";
+          links.appendChild(a);
+        });
+        return links;
+      }
+
+      const avatar = name => el("div", "pl-avatar", (String(name || "?").trim().charAt(0) || "?").toUpperCase());
+      const anchorId = p => "p-" + (validId(p.steamId) ? String(p.steamId).trim() : String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+
+      // highest rating first; unranked at the bottom, in list order
+      function ordered() {
+        return players
+          .map((p, i) => ({ p, i, r: ratingOf(p) }))
+          .sort((a, b) => (has(b.r) ? b.r : -1) - (has(a.r) ? a.r : -1) || a.i - b.i);
+      }
+
+      // ---------- leaderboard ----------
+      function renderLeaderboard(rows) {
+        let place = 0;
+        list.replaceChildren(...rows.map(({ p, r }) => {
+          const li = el("li");
+          if (has(r)) place++;
+          li.appendChild(el("div", "rank", has(r) ? String(place) : "–"));
+          li.appendChild(avatar(p.name));
+
+          const mid = el("div");
+          const name = el("div", "pl-name");
+          const a = el("a", null, p.name);
+          a.href = "#" + anchorId(p);
+          name.appendChild(a);
+          mid.appendChild(name);
+          const e = entryFor(p);
+          const last = e && e.last;
+          if (last && last.matches) {
+            const bits = [];
+            if (has(last.kd)) bits.push(`K/D ${fix(last.kd, 2)}`);
+            if (has(last.adr)) bits.push(`ADR ${fix(last.adr, 1)}`);
+            if (has(last.win_pct)) bits.push(`${fix(last.win_pct, 0)}% wins`);
+            if (bits.length) mid.appendChild(el("div", "pl-sub", `${bits.join(" · ")} (last ${last.matches})`));
+          }
+          if (validId(p.steamId)) mid.appendChild(profileLinks(String(p.steamId).trim()));
+          li.appendChild(mid);
+
+          const right = el("div", "pl-right");
+          right.appendChild(premierBadge(r));
+          const ch = premierChange(p);
+          if (ch) right.appendChild(ch);
+          li.appendChild(right);
+          return li;
+        }));
+      }
+
+      // ---------- player cards ----------
+      const tile = (k, v, s, cls) => {
+        const t = el("div", "tile");
+        t.appendChild(el("div", "k", k));
+        t.appendChild(el("div", "v" + (cls ? " " + cls : ""), v));
+        if (s) t.appendChild(el("div", "s", s));
+        return t;
+      };
+      const heading = text => el("h4", "pc-h", text);
+
+      function matchTiles(last) {
+        const box = el("div", "tiles");
+        const rec = `${last.wins}-${last.losses}` + (last.ties ? `-${last.ties}` : "");
+        box.append(
+          tile("K/D", fix(last.kd, 2), `${fmtInt(last.kills)} K · ${fmtInt(last.deaths)} D`, has(last.kd) ? (last.kd >= 1 ? "good" : "bad") : ""),
+          tile("ADR", fix(last.adr, 1), "Damage per round"),
+          tile("Headshot %", pct(last.hs_pct), "Of kills"),
+          tile("Win rate", pct(last.win_pct, 0), `${rec} (W-L${last.ties ? "-T" : ""})`, has(last.win_pct) ? (last.win_pct >= 50 ? "good" : "bad") : ""),
+          tile("Kills / round", fix(last.kpr, 2)),
+          tile("Avg rating", lr(last.rating), "Leetify, per match", has(last.rating) ? (last.rating >= 0 ? "good" : "bad") : ""),
+          tile("Assists", fmtInt(last.assists)),
+          tile("3K / 4K / 5K", `${fmtInt(last.k3)} / ${fmtInt(last.k4)} / ${fmtInt(last.k5)}`, "Multi-kill rounds"),
+          tile("MVPs", fmtInt(last.mvps))
+        );
+        return box;
+      }
+
+      function skillBlock(rating) {
+        const frag = document.createDocumentFragment();
+        const bars = el("div", "bars");
+        for (const [key, label] of [["aim", "Aim"], ["positioning", "Positioning"], ["utility", "Utility"]]) {
+          const v = rating[key];
+          if (!has(v)) continue;
+          const row = el("div", "bar-row");
+          const top = el("div", "bar-top");
+          top.append(el("span", null, label), el("span", null, fix(v, 0)));
+          const bar = el("div", "bar");
+          const fill = el("span");
+          fill.style.width = Math.max(0, Math.min(100, v)) + "%";
+          bar.appendChild(fill);
+          bar.setAttribute("role", "img");
+          bar.setAttribute("aria-label", `${label} ${fix(v, 0)} out of 100`);
+          row.append(top, bar);
+          bars.appendChild(row);
+        }
+        if (bars.childElementCount) frag.appendChild(bars);
+
+        const sides = el("div", "tiles");
+        for (const [key, label] of [["ct_leetify", "CT side"], ["t_leetify", "T side"], ["opening", "Opening duels"], ["clutch", "Clutching"]]) {
+          const v = rating[key];
+          if (!has(v)) continue;
+          sides.appendChild(tile(label, lr(v), "Leetify rating", v >= 0 ? "good" : "bad"));
+        }
+        if (sides.childElementCount) frag.appendChild(sides);
+        return frag.childNodes.length ? frag : null;
+      }
+
+      function advancedBlock(s) {
+        const groups = [
+          ["Aim", [
+            ["Reaction time", s.reaction_time_ms, v => fix(v, 0) + " ms"],
+            ["Pre-aim (crosshair placement)", s.preaim, v => fix(v, 1) + "°"],
+            ["Headshot accuracy", s.accuracy_head, v => pct(v)],
+            ["Accuracy (enemy spotted)", s.accuracy_enemy_spotted, v => pct(v)],
+            ["Spray accuracy", s.spray_accuracy, v => pct(v)],
+            ["Counter-strafing", s.counter_strafing_good_shots_ratio, v => pct(v)]
+          ]],
+          ["Duels and trades", [
+            ["Opening duels won (CT)", s.ct_opening_duel_success_percentage, v => pct(v)],
+            ["Opening duels won (T)", s.t_opening_duel_success_percentage, v => pct(v)],
+            ["Trade kills made", s.trade_kills_success_percentage, v => pct(v)],
+            ["Deaths traded by team", s.traded_deaths_success_percentage, v => pct(v)],
+            ["Trade chances per round", s.trade_kill_opportunities_per_round, v => fix(v, 2)]
+          ]],
+          ["Utility", [
+            ["Enemies flashed per flash", s.flashbang_hit_foe_per_flashbang, v => fix(v, 2)],
+            ["Avg enemy blind time", s.flashbang_hit_foe_avg_duration, v => fix(v, 2) + " s"],
+            ["Teammates flashed per flash", s.flashbang_hit_friend_per_flashbang, v => fix(v, 2)],
+            ["Avg HE damage to enemies", s.he_foes_damage_avg, v => fix(v, 1)],
+            ["Avg HE damage to teammates", s.he_friends_damage_avg, v => fix(v, 1)],
+            ["Unused utility at death", s.utility_on_death_avg, v => "$" + fmtInt(v)]
+          ]]
+        ];
+        const box = el("div", "adv");
+        for (const [title, rows] of groups) {
+          const shown = rows.filter(([, v]) => has(v));
+          if (!shown.length) continue;
+          const g = el("div");
+          g.appendChild(el("h4", null, title));
+          const dl = el("dl");
+          for (const [label, v, f] of shown) dl.append(el("dt", null, label), el("dd", null, f(v)));
+          g.appendChild(dl);
+          box.appendChild(g);
+        }
+        return box.childElementCount ? box : null;
+      }
+
+      function recentTable(recent) {
+        const wrap = el("div", "rm-wrap");
+        const table = el("table", "rm");
+        const thead = el("thead");
+        const hr = el("tr");
+        [["Date", ""], ["Map", ""], ["Result", ""], ["K / D / A", "num"], ["ADR", "num"], ["HS %", "num"], ["Rating", "num"]]
+          .forEach(([t, c]) => hr.appendChild(el("th", c, t)));
+        thead.appendChild(hr);
+        const tbody = el("tbody");
+        for (const m of recent) {
+          const tr = el("tr");
+          tr.appendChild(el("td", null, fmtDay(m.finished_at)));
+          const map = el("td", null, mapName(m.map));
+          if (m.source) map.appendChild(el("span", "src", srcName(m.source)));
+          tr.appendChild(map);
+          const res = el("td");
+          if (m.result) {
+            res.appendChild(el("span", "res " + m.result, m.result));
+            if (has(m.us) && has(m.them)) res.append(` ${m.us}–${m.them}`);
+          } else res.textContent = "–";
+          tr.appendChild(res);
+          tr.appendChild(el("td", "num", [m.kills, m.deaths, m.assists].map(v => has(v) ? v : "–").join(" / ")));
+          tr.appendChild(el("td", "num", fix(m.adr, 1)));
+          tr.appendChild(el("td", "num", pct(m.hs_pct, 0)));
+          tr.appendChild(el("td", "num", lr(m.rating)));
+          tbody.appendChild(tr);
+        }
+        table.append(thead, tbody);
+        wrap.appendChild(table);
+        return wrap;
+      }
+
+      function playerCard(p, r) {
+        const card = el("article", "player-card");
+        card.id = anchorId(p);
+        const e = entryFor(p);
+
+        const head = el("div", "pc-head");
+        head.appendChild(avatar(p.name));
+        const title = el("div", "pc-title");
+        title.appendChild(el("h3", null, p.name));
+        const meta = [];
+        if (e && (!e.error || e.error === "unavailable")) {
+          if (e && has(e.leetify)) meta.push(`Leetify rating ${signed(e.leetify)}`);
+          if (e && has(e.total_matches)) meta.push(`${fmtInt(e.total_matches)} matches on Leetify`);
+          if (e && has(e.winrate)) meta.push(`${fix(e.winrate * 100, 1)}% win rate overall`);
+          if (e && has(e.faceit) && e.faceit > 0) meta.push(`FACEIT level ${e.faceit}`);
+        }
+        if (meta.length) title.appendChild(el("div", "pc-meta", meta.join(" · ")));
+        if (validId(p.steamId)) title.appendChild(profileLinks(String(p.steamId).trim()));
+        head.appendChild(title);
+        const right = el("div", "pl-right");
+        right.appendChild(premierBadge(r));
+        const ch = premierChange(p);
+        if (ch) right.appendChild(ch);
+        head.appendChild(right);
+        card.appendChild(head);
+
+        const msg = text => { const m = el("p", "pc-msg"); m.textContent = text; card.appendChild(m); };
+
+        if (!validId(p.steamId)) { msg("Add this player's SteamID64 to data/cs2-players.json to show their stats."); return card; }
+        if (!stats || !stats.updated_at) { msg("Stats will show here after the first automatic update from Leetify."); return card; }
+        if (!e) { msg("Stats will show here after the next automatic update (every 30 minutes)."); return card; }
+        if (e.error === "not_found") {
+          msg(`No Leetify stats for ${p.name} yet. They need to sign in once at leetify.com with Steam (it's free), then their stats will show here after the next update.`);
+          return card;
+        }
+        if (e.error === "unavailable") msg("Leetify couldn't be reached at the last check, so these are the most recent saved stats.");
+
+        const last = e.last || {};
+        if (last.matches) {
+          card.appendChild(heading(`Last ${last.matches} ${last.matches === 1 ? "match" : "matches"}`));
+          card.appendChild(matchTiles(last));
+        } else {
+          msg("No recent matches on Leetify yet. Matches show up here once Leetify has processed them.");
+        }
+
+        const skills = e.rating ? skillBlock(e.rating) : null;
+        if (skills) { card.appendChild(heading("Skill ratings")); card.appendChild(skills); }
+
+        const adv = e.stats ? advancedBlock(e.stats) : null;
+        if (adv) { card.appendChild(heading("Advanced stats")); card.appendChild(adv); }
+
+        if (Array.isArray(e.recent) && e.recent.length) {
+          card.appendChild(heading("Recent matches"));
+          card.appendChild(recentTable(e.recent));
+        }
+        return card;
+      }
+
+      function render() {
+        if (!players) return;
+        if (!players.length) {
+          list.replaceChildren(el("li", "premier-msg", "No players yet. Add them to data/cs2-players.json."));
+          cards.replaceChildren();
+          jump.replaceChildren();
+          return;
+        }
+        const rows = ordered();
+        renderLeaderboard(rows);
+        cards.replaceChildren(...rows.map(({ p, r }) => playerCard(p, r)));
+        jump.replaceChildren(...rows.map(({ p }) => {
+          const a = el("a", null, p.name);
+          a.href = "#" + anchorId(p);
+          return a;
+        }));
+
+        // en-CA times end in "p.m." already, so drop that dot before adding our own full stop
+        const when = stats && stats.updated_at ? fmtStamp(stats.updated_at).replace(/\.$/, "") : "";
+        document.getElementById("premier-updated").textContent = when ? `Ratings from Leetify, last changed ${when}.` : "";
+        document.getElementById("stats-updated").textContent = when ? `Last changed ${when}.` : "";
+      }
+
+      const getJson = url => fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+
+      async function load() {
+        const [pRes, sRes] = await Promise.allSettled([getJson(PLAYERS_URL), getJson(STATS_URL)]);
+        if (pRes.status === "fulfilled" && pRes.value && Array.isArray(pRes.value.players)) {
+          players = pRes.value.players.filter(p => p && p.name);
+        } else if (!players) {
+          list.replaceChildren(el("li", "premier-msg", "Couldn't load the player list. Try refreshing the page."));
+          return;
+        }
+        // keep the last good stats if a refresh fails
+        if (sRes.status === "fulfilled" && sRes.value && typeof sRes.value === "object") stats = sRes.value;
+        render();
+      }
+
+      let firstLoad = true;
+      load().then(() => {
+        // landed on a player's link (e.g. cs2.html#p-7656...): scroll there once the cards exist
+        if (firstLoad && location.hash) {
+          const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (target) target.scrollIntoView();
+        }
+        firstLoad = false;
+      });
+      setInterval(load, REFRESH);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") load();
+      });
+    })();
+  </script>
+
+  <script>
+    // keep jump targets clear of the sticky menu, whose height changes when it wraps
+    (function () {
+      const nav = document.querySelector(".site-nav");
+      const update = () => { if (nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px"); };
+      update();
+      window.addEventListener("resize", update);
+      if ("ResizeObserver" in window && nav) new ResizeObserver(update).observe(nav);
+    })();
+  </script>
+
+</body>
+</html>

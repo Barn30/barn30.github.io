@@ -1,0 +1,50 @@
+# Refreshes data/cs2-stats.json from the Leetify Public API for the CS2 page.
+# Needs a repository secret named LEETIFY_API_KEY (Settings > Secrets and variables > Actions).
+name: Update CS2 stats
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"        # every 30 minutes (GitHub may start it a few minutes late)
+  workflow_dispatch:               # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - data/cs2-players.json      # run straight away when the player list changes
+      - scripts/cs2-lib.mjs
+      - scripts/update-cs2-stats.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cs2-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch stats from Leetify
+        run: node scripts/update-cs2-stats.mjs
+        env:
+          LEETIFY_API_KEY: ${{ secrets.LEETIFY_API_KEY }}
+
+      - name: Commit the new stats (only if they changed)
+        run: |
+          if git diff --quiet -- data/cs2-stats.json; then
+            echo "Stats unchanged, nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cs2-stats.json
+          git commit -m "Update CS2 stats"
+          git pull --rebase origin main
+          git push origin HEAD:main

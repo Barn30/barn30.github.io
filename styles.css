@@ -88,7 +88,7 @@ body {
 }
 
 .site-nav-inner {
-  max-width: 1000px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
@@ -130,6 +130,12 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+/* mid-size screens: tighter links so all the tabs stay on one row */
+@media (min-width: 601px) and (max-width: 1150px) {
+  .site-nav-inner { gap: 2px; }
+  .site-nav a.nav-link { padding: 14px 9px; gap: 6px; font-size: 0.9rem; }
 }
 
 /* small team logo in a white circle so it shows on dark backgrounds */

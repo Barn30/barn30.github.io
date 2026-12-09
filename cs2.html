@@ -59,14 +59,14 @@
     /* the rating, drawn like the slanted badge in CS2, coloured by tier */
     .pr-badge {
       display: inline-block;
-      padding: 4px 16px;
+      padding: 3px 12px;
       transform: skewX(-12deg);
       border-left: 5px solid currentColor;
       border-radius: 4px;
       background: rgba(0,0,0,0.45);
       font-family: "Oswald", sans-serif;
       font-weight: 700;
-      font-size: 1.5rem;
+      font-size: 1.25rem;
       line-height: 1.2;
       letter-spacing: 0.5px;
       white-space: nowrap;
@@ -106,29 +106,49 @@
     .jump a:hover { background: var(--cs-orange); color: #0e1420; }
     .jump a:focus-visible { outline: 3px solid var(--cs-orange); outline-offset: 2px; }
 
+    /* wider page so three player cards fit side by side */
+    body.theme-cs2 main,
+    body.theme-cs2 .banner-inner { max-width: 1440px; }
+
+    /* player cards: 3 in a row on wide screens, 2 on medium, 1 on phones */
+    #player-cards {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+    #player-cards > .pc-msg { grid-column: 1 / -1; margin-top: 0; }
+    @media (min-width: 860px) {
+      #player-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    }
+    @media (min-width: 1200px) {
+      #player-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     .player-card {
+      min-width: 0;
       background: var(--cs-card);
       border: 1px solid rgba(222,155,53,0.25);
       border-radius: 18px;
-      padding: 22px 24px;
-      margin-bottom: 24px;
+      padding: 20px 18px;
       scroll-margin-top: calc(var(--nav-h, 56px) + 16px);
     }
 
-    .pc-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .pc-head .pl-avatar { width: 56px; height: 56px; font-size: 1.6rem; flex-shrink: 0; }
-    .pc-title { flex: 1 1 220px; min-width: 0; }
+    .pc-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+    .pc-head .pl-avatar { width: 44px; height: 44px; font-size: 1.3rem; flex-shrink: 0; }
+    .pc-title { flex: 1 1 200px; min-width: 0; }
     .pc-title h3 {
       font-family: "Oswald", sans-serif;
       font-weight: 700;
-      font-size: 1.6rem;
+      font-size: 1.35rem;
       line-height: 1.1;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       color: var(--ink);
       overflow-wrap: anywhere;
     }
-    .pc-meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .pc-meta { font-size: 0.78rem; line-height: 1.35; color: var(--muted); margin-top: 2px; }
     .pc-head .pl-right { margin-left: auto; }
 
     .pc-msg {
@@ -144,45 +164,65 @@
     .pc-h {
       font-family: "Oswald", sans-serif;
       font-weight: 500;
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: var(--cs-orange);
-      margin: 22px 0 10px;
+      margin: 16px 0 8px;
     }
 
-    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px; }
-    .tile { background: rgba(0,0,0,0.25); border-radius: 10px; padding: 10px 12px; min-width: 0; }
-    .tile .k { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+    /* compact stat tiles: 3 across (4 across for the side ratings) */
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tiles.tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tile { background: rgba(0,0,0,0.25); border-radius: 8px; padding: 6px 9px; min-width: 0; }
+    .tile .k { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tile .v {
       font-family: "Oswald", sans-serif;
       font-weight: 700;
-      font-size: 1.45rem;
+      font-size: 1.12rem;
       line-height: 1.2;
-      margin-top: 2px;
+      margin-top: 1px;
       color: var(--ink);
       white-space: nowrap;
     }
-    .tile .s { font-size: 0.75rem; color: var(--muted); }
+    .tile .s { font-size: 0.66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tile .v.good { color: #4ade80; }
     .tile .v.bad { color: #ff8f8f; }
 
-    .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
-    .bar-top { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
-    .bar { height: 8px; margin-top: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    /* the three skill bars side by side */
+    .bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-bottom: 8px; }
+    .bar-top { display: flex; justify-content: space-between; gap: 6px; font-size: 0.78rem; font-weight: 600; color: var(--ink); }
+    .bar { height: 6px; margin-top: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
     .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9c5a14, var(--cs-orange)); }
 
-    .adv { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; }
-    .adv h4 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-    .adv dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .adv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .adv-group { border-radius: 10px; background: rgba(0,0,0,0.25); }
+    .adv-group summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      list-style: none;
+      border-radius: 10px;
+    }
+    .adv-group summary::-webkit-details-marker { display: none; }
+    .adv-group summary:hover { background: rgba(222,155,53,0.08); }
+    .adv-group summary:focus-visible { outline: 3px solid var(--cs-orange); outline-offset: 2px; }
+    .adv-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink); }
+    .adv-count { margin-left: auto; font-size: 0.75rem; color: var(--muted); }
+    .adv-group summary svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--cs-orange); transition: transform 0.15s; }
+    .adv-group[open] summary svg { transform: rotate(180deg); }
+    .adv-group[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .adv dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 0 12px 6px; }
     .adv dt, .adv dd { padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; color: var(--ink); }
     .adv dd { text-align: right; font-weight: 700; padding-left: 12px; white-space: nowrap; }
 
     .rm-wrap { overflow-x: auto; border-radius: 10px; background: rgba(0,0,0,0.25); }
-    .rm { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 0.88rem; }
+    .rm { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .rm th {
       text-align: left;
-      padding: 9px 12px;
+      padding: 8px 5px;
       font-size: 0.7rem;
       letter-spacing: 0.6px;
       text-transform: uppercase;
@@ -190,9 +230,11 @@
       background: transparent;
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .rm td { padding: 9px 12px; border-top: 1px solid rgba(255,255,255,0.05); color: var(--ink); white-space: nowrap; }
+    .rm td { padding: 7px 5px; border-top: 1px solid rgba(255,255,255,0.05); color: var(--ink); white-space: nowrap; }
+    .rm th:first-child, .rm td:first-child { padding-left: 10px; }
+    .rm th:last-child, .rm td:last-child { padding-right: 10px; }
     .rm .num { text-align: right; }
-    .rm .src { margin-left: 6px; font-size: 0.78rem; color: var(--muted); }
+    .rm .src { display: block; font-size: 0.7rem; color: var(--muted); white-space: normal; }
     .rm .res { font-weight: 700; }
     .rm .res.W { color: #4ade80; }
     .rm .res.L { color: #ff8f8f; }
@@ -227,10 +269,15 @@
 
     @media (max-width: 600px) {
       .player-card { padding: 16px 14px; }
-      .pc-head .pl-avatar { width: 44px; height: 44px; font-size: 1.3rem; }
-      .pc-title h3 { font-size: 1.3rem; }
-      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .tile .v { font-size: 1.25rem; }
+      .pc-head .pl-avatar { width: 40px; height: 40px; font-size: 1.2rem; }
+      .pc-title h3 { font-size: 1.25rem; }
+      .tile { padding: 6px 7px; }
+      .tile .v { font-size: 1.05rem; }
+      .rm { font-size: 0.76rem; }
+      .rm th, .rm td { padding-left: 3px; padding-right: 3px; }
+      .rm th { font-size: 0.64rem; letter-spacing: 0.3px; }
+      .rm th:first-child, .rm td:first-child { padding-left: 6px; }
+      .rm th:last-child, .rm td:last-child { padding-right: 6px; }
     }
   </style>
 </head>
@@ -325,10 +372,13 @@
         return s ? s.charAt(0).toUpperCase() + s.slice(1) : "–";
       };
       const SOURCES = { matchmaking: "Matchmaking", premier: "Premier", competitive: "Competitive",
-        faceit: "FACEIT", renown: "Renown", wingman: "Wingman" };
+        faceit: "FACEIT", renown: "Renown", wingman: "Wingman",
+        matchmaking_wingman: "Wingman", matchmaking_competitive: "Competitive", matchmaking_premier: "Premier" };
       const srcName = s => {
         const k = String(s || "").toLowerCase();
-        return SOURCES[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : "");
+        if (SOURCES[k]) return SOURCES[k];
+        const t = k.replace(/^matchmaking_/, "").replace(/_/g, " ");
+        return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
       };
       const fmtDay = iso => {
         const d = new Date(iso);
@@ -389,10 +439,24 @@
       const anchorId = p => "p-" + (validId(p.steamId) ? String(p.steamId).trim() : String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 
       // highest rating first; unranked at the bottom, in list order
+      // highest Premier rating first; a player with a "position" in cs2-players.json
+      // is pinned to that spot (1 = first) and everyone else fills the gaps by rating
       function ordered() {
-        return players
-          .map((p, i) => ({ p, i, r: ratingOf(p) }))
-          .sort((a, b) => (has(b.r) ? b.r : -1) - (has(a.r) ? a.r : -1) || a.i - b.i);
+        const all = players.map((p, i) => ({ p, i, r: ratingOf(p) }));
+        const n = all.length;
+        const slot = x => {
+          const v = Number(x.p.position);
+          return Number.isInteger(v) && v >= 1 && v <= n ? v : null;
+        };
+        const out = new Array(n).fill(null);
+        const rest = [];
+        for (const x of all) {
+          const s = slot(x);
+          if (s && !out[s - 1]) out[s - 1] = x; else rest.push(x);
+        }
+        rest.sort((a, b) => (has(b.r) ? b.r : -1) - (has(a.r) ? a.r : -1) || a.i - b.i);
+        for (let k = 0; k < n; k++) if (!out[k]) out[k] = rest.shift();
+        return out;
       }
 
       // ---------- player cards ----------
@@ -410,11 +474,11 @@
         const rec = `${last.wins}-${last.losses}` + (last.ties ? `-${last.ties}` : "");
         box.append(
           tile("K/D", fix(last.kd, 2), `${fmtInt(last.kills)} K · ${fmtInt(last.deaths)} D`, has(last.kd) ? (last.kd >= 1 ? "good" : "bad") : ""),
-          tile("ADR", fix(last.adr, 1), "Damage per round"),
+          tile("ADR", fix(last.adr, 1), "Dmg per round"),
           tile("Headshot %", pct(last.hs_pct), "Of kills"),
           tile("Win rate", pct(last.win_pct, 0), `${rec} (W-L${last.ties ? "-T" : ""})`, has(last.win_pct) ? (last.win_pct >= 50 ? "good" : "bad") : ""),
           tile("Kills / round", fix(last.kpr, 2)),
-          tile("Avg rating", lr(last.rating), "Leetify, per match", has(last.rating) ? (last.rating >= 0 ? "good" : "bad") : ""),
+          tile("Avg rating", lr(last.rating), "Per match", has(last.rating) ? (last.rating >= 0 ? "good" : "bad") : ""),
           tile("Assists", fmtInt(last.assists)),
           tile("3K / 4K / 5K", `${fmtInt(last.k3)} / ${fmtInt(last.k4)} / ${fmtInt(last.k5)}`, "Multi-kill rounds"),
           tile("MVPs", fmtInt(last.mvps))
@@ -442,17 +506,19 @@
         }
         if (bars.childElementCount) frag.appendChild(bars);
 
-        const sides = el("div", "tiles");
-        for (const [key, label] of [["ct_leetify", "CT side"], ["t_leetify", "T side"], ["opening", "Opening duels"], ["clutch", "Clutching"]]) {
+        const sides = el("div", "tiles tiles-4");
+        for (const [key, label] of [["ct_leetify", "CT side"], ["t_leetify", "T side"], ["opening", "Opening"], ["clutch", "Clutch"]]) {
           const v = rating[key];
           if (!has(v)) continue;
-          sides.appendChild(tile(label, lr(v), "Leetify rating", v >= 0 ? "good" : "bad"));
+          sides.appendChild(tile(label, lr(v), null, v >= 0 ? "good" : "bad"));
         }
         if (sides.childElementCount) frag.appendChild(sides);
         return frag.childNodes.length ? frag : null;
       }
 
-      function advancedBlock(s) {
+      const openAdv = new Set();   // "player|group" keys of open advanced-stat dropdowns (kept across refreshes)
+
+      function advancedBlock(s, key) {
         const groups = [
           ["Aim", [
             ["Reaction time", s.reaction_time_ms, v => fix(v, 0) + " ms"],
@@ -482,11 +548,23 @@
         for (const [title, rows] of groups) {
           const shown = rows.filter(([, v]) => has(v));
           if (!shown.length) continue;
-          const g = el("div");
-          g.appendChild(el("h4", null, title));
+          // each group is a dropdown, closed until clicked
+          const id = key + "|" + title;
+          const g = el("details", "adv-group");
+          g.open = openAdv.has(id);
+          const sum = el("summary");
+          sum.appendChild(el("span", "adv-title", title));
+          sum.appendChild(el("span", "adv-count", `${shown.length} stats`));
+          const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          chev.setAttribute("viewBox", "0 0 24 24");
+          chev.setAttribute("aria-hidden", "true");
+          chev.innerHTML = '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+          sum.appendChild(chev);
+          g.appendChild(sum);
           const dl = el("dl");
           for (const [label, v, f] of shown) dl.append(el("dt", null, label), el("dd", null, f(v)));
           g.appendChild(dl);
+          g.addEventListener("toggle", () => { if (g.open) openAdv.add(id); else openAdv.delete(id); });
           box.appendChild(g);
         }
         return box.childElementCount ? box : null;
@@ -502,7 +580,7 @@
         const table = el("table", "rm");
         const thead = el("thead");
         const hr = el("tr");
-        [["Date", ""], ["Map", ""], ["Result", ""], ["K / D / A", "num"], ["ADR", "num"], ["HS %", "num"], ["Rating", "num"]]
+        [["Match", ""], ["Result", ""], ["K/D/A", "num"], ["ADR", "num"], ["HS%", "num"], ["Rating", "num"]]
           .forEach(([t, c]) => hr.appendChild(el("th", c, t)));
         thead.appendChild(hr);
         const tbody = el("tbody");
@@ -510,9 +588,9 @@
         for (const [i, m] of recent.entries()) {
           const tr = el("tr");
           if (i >= RECENT_FIRST) { tr.hidden = !openRecent.has(key); extra.push(tr); }
-          tr.appendChild(el("td", null, fmtDay(m.finished_at)));
+          // map name, with the date and match type underneath
           const map = el("td", null, mapName(m.map));
-          if (m.source) map.appendChild(el("span", "src", srcName(m.source)));
+          map.appendChild(el("span", "src", [fmtDay(m.finished_at), m.source ? srcName(m.source) : ""].filter(Boolean).join(" · ")));
           tr.appendChild(map);
           const res = el("td");
           if (m.result) {
@@ -520,7 +598,7 @@
             if (has(m.us) && has(m.them)) res.append(` ${m.us}–${m.them}`);
           } else res.textContent = "–";
           tr.appendChild(res);
-          tr.appendChild(el("td", "num", [m.kills, m.deaths, m.assists].map(v => has(v) ? v : "–").join(" / ")));
+          tr.appendChild(el("td", "num", [m.kills, m.deaths, m.assists].map(v => has(v) ? v : "–").join("/")));
           tr.appendChild(el("td", "num", fix(m.adr, 1)));
           tr.appendChild(el("td", "num", pct(m.hs_pct, 0)));
           tr.appendChild(el("td", "num", lr(m.rating)));
@@ -604,7 +682,7 @@
         const skills = e.rating ? skillBlock(e.rating) : null;
         if (skills) { card.appendChild(heading("Skill ratings")); card.appendChild(skills); }
 
-        const adv = e.stats ? advancedBlock(e.stats) : null;
+        const adv = e.stats ? advancedBlock(e.stats, anchorId(p)) : null;
         if (adv) { card.appendChild(heading("Advanced stats")); card.appendChild(adv); }
 
         if (Array.isArray(e.recent) && e.recent.length) {

@@ -1,11 +1,11 @@
 {
-  "_how_to_edit": "One entry per player. steamId is the SteamID64 (the long number in steamcommunity.com/profiles/...). rating is a backup Premier rating, only shown until Leetify has one for that player. To add someone, copy a line; to remove someone, delete their line (watch the commas).",
+  "_how_to_edit": "One entry per player. steamId is the SteamID64 (the long number in steamcommunity.com/profiles/...). rating is a backup Premier rating, only shown until Leetify has one for that player. Cards are ordered by Premier rating, highest first; add \"position\": 3 (for example) to pin a player to that spot, or remove it to go back to rating order. To add someone, copy a line; to remove someone, delete their line (watch the commas).",
   "players": [
     { "name": "Barn",            "steamId": "76561198057159851", "rating": 16614 },
     { "name": "Steezy",          "steamId": "76561198092669555", "rating": 18828 },
     { "name": "Dragon",          "steamId": "76561197994894738", "rating": 15815 },
-    { "name": "Loi the Boi",     "steamId": "76561198130770116", "rating": 15094 },
-    { "name": "Soju",            "steamId": "76561198186017831", "rating": 15941 },
+    { "name": "Loi the Boi",     "steamId": "76561198130770116", "rating": 15094, "position": 3 },
+    { "name": "Soju",            "steamId": "76561198186017831", "rating": 15941, "position": 6 },
     { "name": "Really Out Here", "steamId": "76561198134563868", "rating": 15487 }
   ]
 }

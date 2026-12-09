@@ -4,7 +4,10 @@ name: Update CS2 stats
 
 on:
   schedule:
-    - cron: "*/30 * * * *"        # every 30 minutes (GitHub may start it a few minutes late)
+    # every 30 minutes, at :17 and :47. GitHub's servers are busiest at :00 and :30 and
+    # often drop scheduled runs then, so off-peak minutes run far more reliably.
+    # (GitHub can still start a run late or skip one now and then.)
+    - cron: "17,47 * * * *"
   workflow_dispatch:               # "Run workflow" button on the Actions tab
   push:
     branches: [main]
@@ -12,6 +15,7 @@ on:
       - data/cs2-players.json      # run straight away when the player list changes
       - scripts/cs2-lib.mjs
       - scripts/update-cs2-stats.mjs
+      - .github/workflows/cs2-stats.yml
 
 permissions:
   contents: write

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T10:30:45.427Z",
+  "updated_at": "2026-12-25T09:31:49.269Z",
   "players": {
     "76561198057159851": {
       "error": null,
@@ -8,8 +8,8 @@
       "premier": 18052,
       "premier_previous": 18338,
       "leetify": 1.28,
-      "faceit": null,
-      "faceit_elo": null,
+      "faceit": 6,
+      "faceit_elo": 1215,
       "wingman": null,
       "total_matches": 609,
       "winrate": 0.6071,
@@ -416,7 +416,7 @@
       "premier_previous": 15375,
       "leetify": -0.98,
       "faceit": 4,
-      "faceit_elo": null,
+      "faceit_elo": 918,
       "wingman": null,
       "total_matches": 609,
       "winrate": 0.4828,
